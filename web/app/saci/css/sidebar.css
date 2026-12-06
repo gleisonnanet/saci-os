@@ -1,0 +1,239 @@
+/* ==========================================================================
+   Saci — Barra lateral: locais, árvore de pastas e armazenamento
+   ========================================================================== */
+
+saci-sidebar {
+  flex: 0 0 var(--saci-sidebar-width);
+  width: var(--saci-sidebar-width);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background-color: var(--saci-chrome);
+  border-right: 1px solid var(--paje-color-border-subtle);
+  user-select: none;
+}
+
+.saci-sidebar-inner {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--paje-space-3) var(--paje-space-2) var(--paje-space-4);
+}
+
+.saci-sidebar-section + .saci-sidebar-section {
+  margin-top: var(--paje-space-3);
+}
+
+.saci-section-header {
+  display: flex;
+  align-items: center;
+  gap: var(--paje-space-1);
+  width: 100%;
+  padding: var(--paje-space-1) var(--paje-space-2);
+  font-size: 10px;
+  font-weight: var(--paje-font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  color: var(--paje-color-text-muted);
+  cursor: pointer;
+  border-radius: var(--paje-radius-sm);
+  transition: color var(--paje-transition-fast);
+}
+
+.saci-section-header:hover {
+  color: var(--paje-color-primary);
+}
+
+.saci-section-caret {
+  font-size: 9px;
+  transition: transform var(--paje-transition-fast);
+}
+
+.saci-sidebar-section.is-collapsed .saci-section-caret {
+  transform: rotate(-90deg);
+}
+
+.saci-section-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding-top: 2px;
+  overflow: hidden;
+}
+
+.saci-sidebar-section.is-collapsed .saci-section-body {
+  display: none;
+}
+
+/* --------------------------------- locais --------------------------------- */
+
+.saci-place {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--paje-space-3);
+  width: 100%;
+  padding: var(--paje-space-2) var(--paje-space-3);
+  border-radius: var(--paje-radius-md);
+  font-size: var(--saci-ui-size);
+  color: var(--paje-color-text);
+  cursor: pointer;
+  text-align: left;
+  transition: background-color var(--paje-transition-fast), color var(--paje-transition-fast);
+}
+
+.saci-place:hover {
+  background-color: var(--saci-hover);
+}
+
+.saci-place.is-active {
+  background-color: var(--saci-tint);
+  color: var(--paje-color-primary);
+  font-weight: var(--paje-font-weight-medium);
+}
+
+/* Marcador lateral que identifica o local atual. */
+.saci-place.is-active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 17px;
+  border-radius: 0 var(--paje-radius-full) var(--paje-radius-full) 0;
+  background-color: var(--paje-color-primary);
+}
+
+.saci-place.is-drop-target,
+.saci-tree-row.is-drop-target {
+  background-color: var(--saci-tint-strong);
+  box-shadow: inset 0 0 0 1px var(--paje-color-primary);
+}
+
+.saci-place-label {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.saci-badge {
+  min-width: 18px;
+  padding: 1px 6px;
+  border-radius: var(--paje-radius-full);
+  background-color: var(--paje-color-primary);
+  color: #FFFFFF;
+  font-size: 9.5px;
+  font-weight: var(--paje-font-weight-semibold);
+  text-align: center;
+}
+
+/* --------------------------------- árvore --------------------------------- */
+
+.saci-tree-node {
+  display: flex;
+  flex-direction: column;
+}
+
+.saci-tree-row {
+  display: flex;
+  align-items: center;
+  gap: var(--paje-space-2);
+  width: 100%;
+  padding: 4px var(--paje-space-2);
+  padding-left: calc(var(--paje-space-2) + (var(--depth, 0) * 13px));
+  border-radius: var(--paje-radius-sm);
+  font-size: 12px;
+  color: var(--paje-color-text-muted);
+  cursor: pointer;
+  text-align: left;
+  transition: background-color var(--paje-transition-fast), color var(--paje-transition-fast);
+}
+
+.saci-tree-row:hover {
+  background-color: var(--saci-hover);
+  color: var(--paje-color-text);
+}
+
+.saci-tree-row.is-active {
+  background-color: var(--saci-tint);
+  color: var(--paje-color-primary);
+}
+
+.saci-tree-caret {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 13px;
+  height: 13px;
+  font-size: 8px;
+  border-radius: 2px;
+  transition: transform var(--paje-transition-fast), background-color var(--paje-transition-fast);
+}
+
+.saci-tree-caret:hover {
+  background-color: var(--saci-hover-strong);
+}
+
+.saci-tree-caret.is-open {
+  transform: rotate(90deg);
+}
+
+.saci-tree-caret.is-leaf {
+  visibility: hidden;
+}
+
+.saci-tree-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ----------------------------- armazenamento ----------------------------- */
+
+.saci-storage {
+  flex: 0 0 auto;
+  padding: var(--paje-space-3) var(--paje-space-4);
+  border-top: 1px solid var(--paje-color-border-subtle);
+  background-color: var(--saci-sunken);
+}
+
+.saci-storage-head {
+  display: flex;
+  align-items: center;
+  gap: var(--paje-space-2);
+  margin-bottom: var(--paje-space-2);
+}
+
+.saci-storage-head div {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+  min-width: 0;
+}
+
+.saci-storage-head strong {
+  font-size: 11.5px;
+}
+
+.saci-storage-head span {
+  font-size: 10px;
+  color: var(--paje-color-text-muted);
+  white-space: nowrap;
+}
+
+.saci-storage-track {
+  height: 5px;
+  border-radius: var(--paje-radius-full);
+  background-color: var(--paje-color-border);
+  overflow: hidden;
+}
+
+.saci-storage-fill {
+  height: 100%;
+  width: 0;
+  border-radius: var(--paje-radius-full);
+  background: linear-gradient(90deg, var(--paje-color-accent), var(--paje-color-primary));
+  transition: width var(--paje-transition-normal);
+}

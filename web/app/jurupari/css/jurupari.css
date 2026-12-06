@@ -1,0 +1,58 @@
+/* ==========================================================================
+   Jurupari — Painel de Controle do Saci OS
+
+   Um painel de controle é lido de relance e mexido com pressa. Então o que
+   manda aqui é densidade com hierarquia: cada seção cabe numa tela, o número
+   que importa é o maior da linha, e o controle fica do lado do número que ele
+   muda — não numa caixa de diálogo a dois cliques de distância.
+   ========================================================================== */
+
+@import url('shell.css');
+@import url('panes.css');
+@import url('widgets.css');
+
+:root {
+  --jur-sidebar-width: 232px;
+  --jur-titlebar-height: 46px;
+  --jur-statusbar-height: 26px;
+  --jur-window-inset: 18px;
+
+  --jur-gold: #D4A017;
+  --jur-chrome: #161616;
+  --jur-chrome-alt: #1D1D1D;
+  --jur-surface: rgba(255, 255, 255, 0.028);
+  --jur-surface-strong: rgba(255, 255, 255, 0.055);
+  --jur-hover: rgba(255, 255, 255, 0.07);
+  --jur-line: rgba(255, 255, 255, 0.09);
+  --jur-sunken: rgba(0, 0, 0, 0.32);
+  --jur-tint: rgba(230, 126, 34, 0.16);
+
+  --jur-ui: 13px;
+  --jur-ui-sm: 11.5px;
+  --jur-ui-xs: 10.5px;
+}
+
+[data-theme="light"] {
+  --jur-chrome: #FFFFFF;
+  --jur-chrome-alt: #F3F5F7;
+  --jur-surface: rgba(0, 0, 0, 0.025);
+  --jur-surface-strong: rgba(0, 0, 0, 0.05);
+  --jur-hover: rgba(0, 0, 0, 0.06);
+  --jur-line: rgba(0, 0, 0, 0.1);
+  --jur-sunken: rgba(0, 0, 0, 0.06);
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--jur-ui);
+}
+
+body {
+  background-color: #0C0C0C;
+}
+
+[data-theme="light"] body {
+  background-color: #E7EAEE;
+}

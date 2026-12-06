@@ -1,0 +1,24 @@
+/* Pajé UI — Form Controls */
+.paje-input, .paje-select, .paje-textarea {
+  width: 100%;
+  padding: var(--paje-space-2) var(--paje-space-3);
+  background-color: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--paje-color-border);
+  border-radius: var(--paje-radius-md);
+  color: var(--paje-color-text);
+  font-size: var(--paje-font-size-sm);
+  transition: border-color var(--paje-transition-fast), box-shadow var(--paje-transition-fast);
+}
+
+.paje-input:focus, .paje-select:focus, .paje-textarea:focus {
+  border-color: var(--paje-color-primary);
+  box-shadow: 0 0 0 2px rgba(230, 126, 34, 0.25);
+}
+
+.paje-label {
+  display: block;
+  margin-bottom: var(--paje-space-1);
+  font-size: var(--paje-font-size-sm);
+  font-weight: var(--paje-font-weight-medium);
+  color: var(--paje-color-text-muted);
+}

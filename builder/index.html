@@ -1,0 +1,26 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pajé · Oficina de mídia</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f2f1eb;color:#202f2b;font:16px system-ui}header{background:#193c35;color:#fff;padding:1rem max(5vw,24px);font-weight:650}main{max-width:1100px;margin:4vh auto;padding:0 24px}h1{font:clamp(30px,5vw,54px) Georgia;margin:.4em 0}article,aside{background:#fff;border:1px solid #cbd4ca;border-radius:12px;padding:24px}section{display:grid;grid-template-columns:3fr 2fr;gap:16px}button,select,input{font:inherit;padding:.65em .85em;border:1px solid #9ea99f;border-radius:6px;background:white;margin:4px}button{cursor:pointer}button.primary{background:#1b5646;color:white}button:disabled{opacity:.5}label{display:block;margin:12px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:35vh;overflow:auto;font:13px monospace}aside pre{max-height:65vh}output{display:block;margin-top:12px;overflow-wrap:anywhere}h2{font-size:19px}@media(max-width:720px){section{grid-template-columns:1fr}}
+</style><header>Pajé / Oficina de mídia</header><main><h1>Preparar uma edição</h1><section><article>
+<h2>1. Escolher a mídia</h2><label>Versão validada <select><option>FreeBSD 15.2-RC1 · amd64 · BIOS</option></select></label>
+<label>Conteúdo <select id="mode"><option value="saci">Saci OS · instalador em quiosque</option><option value="freebsd">FreeBSD · instalador com base e kernel locais</option></select></label>
+<h2>2. Preparar a VM de trabalho</h2><details><summary>Instalação com o guia e envio da edição por SSH</summary>
+<p>Abra o instalador e siga o capítulo ao lado. Depois de instalar e desligar a VM, abra pelo disco e habilite SSH.</p>
+<button data-act="instalar">Abrir ISO oficial</button><button data-act="disco">Abrir pelo disco</button>
+<label>Usuário da VM <input id="user" value="usuario"></label>
+<button data-act="chave">Autorizar chave SSH</button><button data-act="verificar">Verificar acesso</button><button data-act="enviar">Enviar pasta da edição</button>
+<output id="gueststatus"></output></details>
+<h2>3. Gerar e conferir</h2><p>O perfil Saci usa a mídia de demonstração já homologada. Os dois perfis incluem base, kernel, manifesto e a pasta da edição.</p>
+<button class="primary" id="build">Gerar ISO</button><button id="test" disabled>Abrir ISO no QEMU</button>
+<output id="status" aria-live="polite"></output><pre id="log"></pre></article><aside><h2>Referência da instalação</h2>
+<select id="chapter"><option value="vm">Instalação na VM</option><option value="ssh">Configuração do SSH</option></select><pre id="ref"></pre></aside></section></main>
+<script>
+const el=id=>document.getElementById(id);
+async function post(path){const r=await fetch(path,{method:'POST',headers:{'X-Paje':'wizard'}});if(!r.ok)throw Error((await r.text()).slice(0,350));return r.json()}
+let job=localStorage.pajeBuild||'', timer;
+async function refresh(){clearTimeout(timer);if(!job)return;try{const r=await fetch('/estado/'+job);if(!r.ok)throw Error('Execução indisponível');const s=await r.json();el('status').textContent=s.erro||s.iso||'Preparando a mídia…';el('log').textContent=s.log;el('test').disabled=!s.iso;el('build').disabled=!(s.erro||s.iso);if(!s.iso&&!s.erro)timer=setTimeout(refresh,1500)}catch(e){el('status').textContent=e.message;el('build').disabled=false}}
+el('build').onclick=async()=>{el('build').disabled=true;try{job=(await post('/build/'+el('mode').value)).id;localStorage.pajeBuild=job;refresh()}catch(e){el('status').textContent=e.message;el('build').disabled=false}};
+el('test').onclick=async()=>{try{await post('/teste/'+job);el('status').textContent='QEMU aberto com o disco de teste desta execução.'}catch(e){el('status').textContent=e.message}};
+document.querySelectorAll('[data-act]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{el('gueststatus').textContent=(await post('/preparo/'+b.dataset.act+'?usuario='+encodeURIComponent(el('user').value))).mensagem}catch(e){el('gueststatus').textContent=e.message}finally{b.disabled=false}});
+async function guide(){el('ref').textContent=await(await fetch('/referencia/'+el('chapter').value)).text()}el('chapter').onchange=guide;guide();(async()=>{if(!job)job=(await(await fetch("/ultima")).json()).id;refresh()})();
+</script></html>

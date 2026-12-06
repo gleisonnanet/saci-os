@@ -1,0 +1,141 @@
+/* ==========================================================================
+   Boitatá — Player de Vídeo do Saci OS
+   ========================================================================== */
+
+@import url('shell.css');
+@import url('stage.css');
+@import url('panels.css');
+
+:root {
+  --boi-panels-width: 330px;
+  --boi-playlist-height: 224px;
+  --boi-menubar-height: 42px;
+  --boi-window-inset: 18px;
+
+  --boi-hover: rgba(255, 255, 255, 0.07);
+  --boi-hover-strong: rgba(255, 255, 255, 0.12);
+  --boi-sunken: rgba(0, 0, 0, 0.32);
+  --boi-tint: rgba(230, 126, 34, 0.16);
+  --boi-tint-strong: rgba(230, 126, 34, 0.3);
+  --boi-chrome: #151515;
+  --boi-chrome-alt: #1C1C1C;
+  --boi-stage: #0A0A0A;
+
+  --boi-ui: 12.5px;
+  --boi-ui-sm: 11px;
+}
+
+[data-theme="light"] {
+  --boi-hover: rgba(0, 0, 0, 0.05);
+  --boi-hover-strong: rgba(0, 0, 0, 0.09);
+  --boi-sunken: rgba(0, 0, 0, 0.05);
+  --boi-chrome: #FFFFFF;
+  --boi-chrome-alt: #F3F5F7;
+  /* O palco continua escuro: vídeo se vê melhor sobre preto. */
+  --boi-stage: #0A0A0A;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--boi-ui);
+}
+
+body {
+  background-color: var(--paje-color-bg);
+  background-image:
+    linear-gradient(rgba(8, 8, 8, 0.66), rgba(8, 8, 8, 0.84)),
+    url('../../../paje-branding/output/wallpapers/master/amazon_matrix.png');
+  background-size: cover;
+  background-position: center;
+}
+
+[data-theme="light"] body {
+  background-image:
+    linear-gradient(rgba(245, 247, 250, 0.74), rgba(228, 231, 235, 0.86)),
+    url('../../../paje-branding/output/wallpapers/master/paje_default.png');
+}
+
+[hidden] { display: none !important; }
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--paje-color-border) transparent;
+}
+
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-thumb {
+  background-color: var(--paje-color-border);
+  border: 3px solid transparent;
+  background-clip: content-box;
+  border-radius: var(--paje-radius-full);
+}
+*::-webkit-scrollbar-thumb:hover { background-color: var(--paje-color-primary); }
+*::-webkit-scrollbar-track, *::-webkit-scrollbar-corner { background: transparent; }
+
+::selection { background-color: var(--boi-tint-strong); color: var(--paje-color-text); }
+
+kbd {
+  font-family: var(--paje-font-mono);
+  font-size: 9.5px;
+  padding: 1px 5px;
+  border-radius: var(--paje-radius-sm);
+  background-color: var(--boi-sunken);
+  border: 1px solid var(--paje-color-border);
+  color: var(--paje-color-text-muted);
+}
+
+/* ---------------------------- botões comuns ---------------------------- */
+
+.boi-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  border-radius: var(--paje-radius-md);
+  color: var(--paje-color-text-muted);
+  cursor: pointer;
+  transition: background-color var(--paje-transition-fast), color var(--paje-transition-fast);
+}
+
+.boi-icon-btn:hover { background-color: var(--boi-hover); color: var(--paje-color-text); }
+.boi-icon-btn.is-active { color: var(--paje-color-primary); background-color: var(--boi-tint); }
+
+.boi-text-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--paje-space-2);
+  padding: var(--paje-space-2) var(--paje-space-3);
+  border-radius: var(--paje-radius-md);
+  font-size: var(--boi-ui-sm);
+  color: var(--paje-color-text-muted);
+  cursor: pointer;
+  transition: background-color var(--paje-transition-fast), color var(--paje-transition-fast);
+}
+
+.boi-text-btn:hover { background-color: var(--boi-hover); color: var(--paje-color-text); }
+
+.boi-tag-btn {
+  padding: 4px var(--paje-space-2);
+  border-radius: var(--paje-radius-sm);
+  border: 1px solid var(--paje-color-border);
+  font-family: var(--paje-font-mono);
+  font-size: 10px;
+  color: var(--paje-color-text-muted);
+  cursor: pointer;
+  transition: all var(--paje-transition-fast);
+}
+
+.boi-tag-btn:hover { color: var(--paje-color-text); border-color: var(--paje-color-primary); }
+.boi-tag-btn.is-active { color: var(--paje-color-primary); border-color: var(--paje-color-primary); background-color: var(--boi-tint); }
+
+.boi-icon-btn:focus-visible,
+.boi-text-btn:focus-visible,
+.boi-tag-btn:focus-visible,
+.boi-tab:focus-visible {
+  outline: 2px solid var(--paje-color-primary);
+  outline-offset: 2px;
+}

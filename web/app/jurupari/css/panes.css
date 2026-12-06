@@ -1,0 +1,167 @@
+/* ==========================================================================
+   Jurupari — O quadro comum das seções
+   ========================================================================== */
+
+.jur-panes {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  background-color: var(--paje-color-bg);
+}
+
+.jur-panes > * {
+  display: block;
+  padding: var(--paje-space-5) var(--paje-space-6) var(--paje-space-8);
+}
+
+.jur-panes > *[hidden] { display: none; }
+
+/* ------------------------------- cabeçalho ------------------------------- */
+
+.jur-pane-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--paje-space-4);
+  padding-bottom: var(--paje-space-3);
+  margin-bottom: var(--paje-space-4);
+  border-bottom: 1px solid var(--paje-color-border-subtle);
+}
+
+.jur-pane-head h2 {
+  margin: 0;
+  font-size: var(--paje-font-size-xl);
+  font-weight: var(--paje-font-weight-semibold);
+  letter-spacing: -0.01em;
+}
+
+.jur-pane-head p {
+  margin: 2px 0 0;
+  font-size: var(--jur-ui-sm);
+  color: var(--paje-color-text-muted);
+}
+
+.jur-pane-error {
+  margin: 0 0 var(--paje-space-4);
+  padding: var(--paje-space-2) var(--paje-space-3);
+  border: 1px solid var(--paje-color-danger);
+  border-radius: var(--paje-radius-md);
+  background-color: rgba(231, 76, 60, 0.1);
+  font-size: var(--jur-ui-sm);
+  color: var(--paje-color-danger);
+}
+
+.jur-pane-error[hidden] { display: none; }
+
+/* --------------------------------- grupos --------------------------------- */
+
+.jur-group-title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--paje-space-3);
+  margin: var(--paje-space-6) 0 var(--paje-space-3);
+  font-size: var(--jur-ui-xs);
+  font-weight: var(--paje-font-weight-semibold);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--paje-color-primary);
+}
+
+.jur-group-title:first-child { margin-top: 0; }
+
+.jur-group-title small {
+  font-size: var(--jur-ui-xs);
+  font-weight: var(--paje-font-weight-regular);
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: var(--paje-color-text-muted);
+}
+
+.jur-empty,
+.jur-inline-note {
+  margin: var(--paje-space-2) 0 0;
+  font-size: var(--jur-ui-sm);
+  color: var(--paje-color-text-muted);
+}
+
+.jur-empty {
+  padding: var(--paje-space-6);
+  text-align: center;
+  border: 1px dashed var(--paje-color-border);
+  border-radius: var(--paje-radius-lg);
+}
+
+/* --------------------------------- botões --------------------------------- */
+
+.jur-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--paje-space-2);
+  height: 28px;
+  padding: 0 var(--paje-space-3);
+  border: 1px solid var(--paje-color-border);
+  border-radius: var(--paje-radius-md);
+  background-color: var(--jur-surface);
+  cursor: pointer;
+  font-size: var(--jur-ui-sm);
+  color: var(--paje-color-text);
+  white-space: nowrap;
+  transition: background-color var(--paje-transition-fast), border-color var(--paje-transition-fast),
+              color var(--paje-transition-fast);
+}
+
+.jur-btn:hover:not(:disabled) {
+  background-color: var(--jur-hover);
+  border-color: var(--paje-color-primary);
+}
+
+.jur-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.jur-btn.is-strong {
+  border-color: color-mix(in srgb, var(--paje-color-primary) 60%, transparent);
+  background-color: var(--jur-tint);
+}
+
+.jur-btn.is-danger:hover:not(:disabled) {
+  border-color: var(--paje-color-danger);
+  color: var(--paje-color-danger);
+}
+
+/* Campos: selects e ranges aparecem em quase toda seção. */
+.jur-panes select,
+.jur-panes input[type="text"] {
+  height: 28px;
+  padding: 0 var(--paje-space-2);
+  border: 1px solid var(--paje-color-border);
+  border-radius: var(--paje-radius-md);
+  background-color: var(--jur-sunken);
+  font-size: var(--jur-ui-sm);
+  color: var(--paje-color-text);
+  cursor: pointer;
+}
+
+.jur-panes select option { background-color: #141517; }
+
+.jur-panes select:focus,
+.jur-panes input[type="text"]:focus {
+  outline: none;
+  border-color: var(--paje-color-primary);
+}
+
+.jur-panes input[type="range"] {
+  accent-color: var(--paje-color-primary);
+  cursor: pointer;
+}
+
+.jur-state {
+  font-size: var(--jur-ui-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--paje-color-text-muted);
+}
+
+.jur-state[data-on="true"] { color: var(--paje-color-success); }
+.jur-state[data-on="false"] { color: var(--paje-color-text-muted); }

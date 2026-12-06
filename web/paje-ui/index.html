@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pajé UI — Desktop Toolkit & Catalog</title>
+  
+  <!-- CSS Unificado do Pajé UI -->
+  <link rel="stylesheet" href="css/paje.css">
+  
+  <style>
+    body {
+      background-color: var(--paje-color-bg);
+      color: var(--paje-color-text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .app-header {
+      background-color: var(--paje-color-secondary);
+      border-bottom: 1px solid var(--paje-color-border);
+      padding: var(--paje-space-4);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: var(--paje-z-header);
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: var(--paje-space-3);
+      font-size: var(--paje-font-size-xl);
+      font-weight: var(--paje-font-weight-bold);
+      color: var(--paje-color-primary);
+    }
+
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: var(--paje-space-3);
+    }
+
+    .swatch {
+      padding: var(--paje-space-3);
+      border-radius: var(--paje-radius-md);
+      font-size: var(--paje-font-size-xs);
+      font-weight: var(--paje-font-weight-medium);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 75px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .desktop-demo-area {
+      position: relative;
+      width: 100%;
+      height: 400px;
+      background-color: #0d0d0d;
+      background-image: radial-gradient(rgba(230, 126, 34, 0.15) 1px, transparent 0);
+      background-size: 24px 24px;
+      border: 1px dashed var(--paje-color-border);
+      border-radius: var(--paje-radius-lg);
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header da Aplicação Playground -->
+  <header class="app-header">
+    <div class="brand-logo">
+      <paje-icon name="files" size="32"></paje-icon>
+      <span>Pajé UI <span style="font-size: var(--paje-font-size-xs); color: var(--paje-color-text-muted);">v1.0.0</span></span>
+    </div>
+    <div class="paje-flex paje-items-center paje-gap-2">
+      <paje-button id="btn-theme-dark" variant="secondary" size="sm">Dark</paje-button>
+      <paje-button id="btn-theme-light" variant="secondary" size="sm">Light</paje-button>
+      <paje-button id="btn-theme-hc" variant="secondary" size="sm">High Contrast</paje-button>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="paje-container" style="padding-top: var(--paje-space-6); padding-bottom: var(--paje-space-8);">
+    
+    <!-- Seção 1: Apresentação -->
+    <section style="margin-bottom: var(--paje-space-8);">
+      <h1>Pajé UI Base Toolkit</h1>
+      <p class="paje-text-muted" style="margin-top: var(--paje-space-2);">
+        Biblioteca padrão de componentes nativos Web (Web Components + CSS Vanilla) para o sistema descentralizado Pajé Linux.
+      </p>
+    </section>
+
+    <!-- Seção 2: Paleta de Cores e Tokens da Marca -->
+    <section style="margin-bottom: var(--paje-space-8);">
+      <h3 style="margin-bottom: var(--paje-space-4);">1. Tokens e Paleta da Marca</h3>
+      <div class="palette-grid">
+        <div class="swatch" style="background-color: #E67E22; color: #FFF;"><span>Primary</span><span>#E67E22</span></div>
+        <div class="swatch" style="background-color: #C0652A; color: #FFF;"><span>Primary Dark</span><span>#C0652A</span></div>
+        <div class="swatch" style="background-color: #1A1A1A; color: #FFF;"><span>Secondary</span><span>#1A1A1A</span></div>
+        <div class="swatch" style="background-color: #D4A017; color: #000;"><span>Accent Gold</span><span>#D4A017</span></div>
+        <div class="swatch" style="background-color: #2C2C2C; color: #FFF;"><span>Surface</span><span>#2C2C2C</span></div>
+        <div class="swatch" style="background-color: #B85C1E; color: #FFF;"><span>Muted Orange</span><span>#B85C1E</span></div>
+      </div>
+    </section>
+
+    <!-- Seção 3: Web Components - Botões & Ações -->
+    <section style="margin-bottom: var(--paje-space-8);">
+      <h3 style="margin-bottom: var(--paje-space-4);">2. Componente &lt;paje-button&gt;</h3>
+      <paje-card>
+        <div class="paje-card-body paje-flex paje-items-center paje-gap-3" style="flex-wrap: wrap;">
+          <paje-button variant="primary" id="demo-btn-primary">Primary Button</paje-button>
+          <paje-button variant="secondary" id="demo-btn-secondary">Secondary Button</paje-button>
+          <paje-button variant="ghost" id="demo-btn-ghost">Ghost Button</paje-button>
+          <paje-button variant="danger" id="demo-btn-danger">Danger Button</paje-button>
+          <paje-button variant="primary" disabled>Disabled Button</paje-button>
+        </div>
+      </paje-card>
+    </section>
+
+    <!-- Seção 4: Web Components - Dialogs & Notifications -->
+    <section style="margin-bottom: var(--paje-space-8);">
+      <h3 style="margin-bottom: var(--paje-space-4);">3. Feedback (Toasts e Dialogs)</h3>
+      <paje-card>
+        <div class="paje-card-body paje-flex paje-gap-3">
+          <paje-button variant="secondary" id="btn-show-toast-success">Notificação Sucesso</paje-button>
+          <paje-button variant="secondary" id="btn-show-toast-error">Notificação Erro</paje-button>
+          <paje-button variant="primary" id="btn-show-dialog">Abrir Modal de Confirmação</paje-button>
+        </div>
+      </paje-card>
+    </section>
+
+    <!-- Seção 5: Sistema de Janelas Desktop -->
+    <section style="margin-bottom: var(--paje-space-8);">
+      <div class="paje-flex paje-items-center paje-justify-between" style="margin-bottom: var(--paje-space-4);">
+        <h3>4. Window Manager (&lt;paje-window&gt;)</h3>
+        <paje-button variant="primary" size="sm" id="btn-spawn-window">+ Nova Janela</paje-button>
+      </div>
+
+      <div class="desktop-demo-area" id="desktop-area">
+        <!-- Janela 1 -->
+        <paje-window title="Gerenciador de Arquivos" icon="files" width="400px" height="240px" top="30px" left="40px">
+          <div>
+            <h4 style="margin-bottom: 8px;">Pajé Filesystem</h4>
+            <p class="paje-text-muted">Explore diretórios usando a biblioteca de componentes.</p>
+            <div style="margin-top: 16px;" class="paje-flex paje-gap-2">
+              <paje-button variant="primary" size="sm">Abrir Pasta</paje-button>
+              <paje-button variant="ghost" size="sm">Propriedades</paje-button>
+            </div>
+          </div>
+        </paje-window>
+
+        <!-- Janela 2 -->
+        <paje-window title="Terminal Pajé OS" icon="terminal" width="380px" height="220px" top="120px" left="320px">
+          <div>
+            <div class="paje-code" style="min-height: 120px; color: #2ECC71;">
+              paje@linux:~$ uname -a<br>
+              Linux paje-desktop 6.8.0 #1 SMP PREEMPT_DYNAMIC PajéOS x86_64<br>
+              paje@linux:~$ _
+            </div>
+          </div>
+        </paje-window>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Importação de Módulos JS -->
+  <script type="module">
+    import Paje from './js/paje.js';
+
+    // Registro de ouvintes programmaticamente (Sem utilizar inline onclick!)
+    document.addEventListener('DOMContentLoaded', () => {
+
+      // Alternância de Temas
+      document.getElementById('btn-theme-dark')?.addEventListener('click', () => Paje.setTheme('dark'));
+      document.getElementById('btn-theme-light')?.addEventListener('click', () => Paje.setTheme('light'));
+      document.getElementById('btn-theme-hc')?.addEventListener('click', () => Paje.setTheme('high-contrast'));
+
+      // Teste de Toasts
+      document.getElementById('btn-show-toast-success')?.addEventListener('click', () => {
+        Paje.toast({
+          type: 'success',
+          title: 'Sistema Atualizado',
+          message: 'Os pacotes do Pajé UI foram carregados com sucesso.'
+        });
+      });
+
+      document.getElementById('btn-show-toast-error')?.addEventListener('click', () => {
+        Paje.toast({
+          type: 'error',
+          title: 'Falha de Conexão',
+          message: 'Não foi possível se comunicar com o backend do microsserviço.'
+        });
+      });
+
+      // Teste de Confirm Dialog
+      document.getElementById('btn-show-dialog')?.addEventListener('click', async () => {
+        const confirmed = await Paje.confirm({
+          title: 'Reiniciar Serviço',
+          message: 'Tem certeza de que deseja reiniciar o servidor de interface?',
+          confirmText: 'Reiniciar',
+          cancelText: 'Cancelar'
+        });
+
+        if (confirmed) {
+          Paje.toast({ type: 'info', title: 'Ação Confirmada', message: 'Serviço reiniciado.' });
+        } else {
+          Paje.toast({ type: 'warning', title: 'Cancelado', message: 'Ação cancelada pelo usuário.' });
+        }
+      });
+
+      // Criar nova janela no Desktop Demo
+      document.getElementById('btn-spawn-window')?.addEventListener('click', () => {
+        const desktop = document.getElementById('desktop-area');
+        if (!desktop) return;
+
+        const newWin = document.createElement('paje-window');
+        const count = desktop.querySelectorAll('paje-window').length + 1;
+        
+        newWin.setAttribute('title', `Aplicação #${count}`);
+        newWin.setAttribute('icon', 'network');
+        newWin.setAttribute('width', '360px');
+        newWin.setAttribute('height', '200px');
+        newWin.setAttribute('top', `${40 + (count * 20)}px`);
+        newWin.setAttribute('left', `${50 + (count * 30)}px`);
+        newWin.setAttribute('data-content', `
+          <p>Conteúdo da aplicação #${count} rodando isoladamente.</p>
+          <div style="margin-top: 16px;">
+            <paje-button variant="primary" size="sm">Ação Local</paje-button>
+          </div>
+        `);
+
+        desktop.appendChild(newWin);
+      });
+
+      // Event Listeners para os botões do demo
+      document.getElementById('demo-btn-primary')?.addEventListener('click', () => {
+        Paje.toast({ type: 'info', title: 'Botão Primário', message: 'Clique registrado via evento nativo.' });
+      });
+
+      document.getElementById('demo-btn-secondary')?.addEventListener('click', () => {
+        Paje.toast({ type: 'info', title: 'Botão Secundário', message: 'Clique registrado no componente secundário.' });
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tupã — Correio do Saci OS</title>
+  <meta name="description" content="Gestor de e-mails do Saci OS: contas, pastas, conversas, painel de leitura e composição.">
+  <link rel="icon" href="./image/logo/logo.png" type="image/png">
+
+  <!-- Design system do Pajé -->
+  <link rel="stylesheet" href="/paje-ui/css/paje.css">
+
+  <!-- Camada visual do Tupã -->
+  <link rel="stylesheet" href="./css/tupa.css">
+</head>
+
+<body>
+
+  <div class="tupa-app-window" data-pane="right" data-density="comfortable">
+    <!-- Identidade, busca e ações sobre a mensagem -->
+    <tupa-toolbar></tupa-toolbar>
+
+    <div class="tupa-body">
+      <!-- Contas, pastas e marcadores (F9) -->
+      <tupa-sidebar></tupa-sidebar>
+
+      <div class="tupa-panes">
+        <!-- Conversas da pasta corrente -->
+        <tupa-message-list></tupa-message-list>
+
+        <!-- Painel de leitura -->
+        <tupa-reader></tupa-reader>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/tupa.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,9 @@
+# Pacotes instalados explicitamente na ISO de quiosque validada
+# (saci-15.2-RC1-b0d2ac82b0fb). Lidos de /var/db/pkg/local.sqlite da ISO.
+# Com as dependências, a mídia tem 223 pacotes.
+lang/python312          3.12.16_1
+www/firefox             161.0,2
+www/py-fastapi          0.142.2_2     # py312-fastapi
+www/py-uvicorn          0.53.0_1      # py312-uvicorn
+x11/xorg-minimal        7.5.2_3
+x11-wm/openbox          3.6_14        # herdado do primeiro protótipo; a sessão atual não o usa

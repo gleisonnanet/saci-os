@@ -1,0 +1,28 @@
+# Mídias, discos e downloads: nunca versionar
+*.iso
+*.iso.xz
+*.qcow2
+*.img
+*.txz
+*.ppm
+
+# Saídas do builder
+builder/cache/
+builder/saidas/
+builder/execucoes/
+
+# Segredos e chaves: cada pessoa gera os seus
+developer.pub
+credentials-dir/
+saci-install-token
+chave
+chave.pub
+*.pem
+*.key
+.env
+
+# Resíduos
+__pycache__/
+*.pyc
+*.log
+.DS_Store

@@ -1,0 +1,272 @@
+/* ==========================================================================
+   Boitatá — Palco de vídeo e transporte
+   ========================================================================== */
+
+boitata-stage {
+  flex: 1;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+
+.boi-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background-color: var(--boi-stage);
+}
+
+/* --------------------------------- tela --------------------------------- */
+
+.boi-screen {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background-color: #000000;
+  cursor: pointer;
+}
+
+.boi-frame {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  transition: filter var(--paje-transition-fast);
+}
+
+.boi-screen-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--paje-space-2);
+  color: var(--paje-color-text-muted);
+  text-align: center;
+}
+
+.boi-screen-empty paje-symbol { opacity: 0.22; }
+.boi-screen-empty p { font-size: var(--paje-font-size-sm); }
+.boi-screen-empty span { font-size: var(--boi-ui-sm); opacity: 0.7; }
+
+/* Legenda sobre o vídeo. */
+.boi-subtitle {
+  position: absolute;
+  left: 50%;
+  bottom: 6%;
+  transform: translateX(-50%);
+  max-width: 80%;
+  padding: var(--paje-space-1) var(--paje-space-3);
+  border-radius: var(--paje-radius-sm);
+  background-color: rgba(0, 0, 0, 0.55);
+  color: #FFFFFF;
+  font-size: clamp(13px, 1.5vw, 19px);
+  text-align: center;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+}
+
+.boi-center-play {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 82px;
+  height: 82px;
+  border-radius: var(--paje-radius-full);
+  background-color: rgba(10, 10, 10, 0.55);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #FFFFFF;
+  cursor: pointer;
+  transition: transform var(--paje-transition-fast), background-color var(--paje-transition-fast);
+}
+
+.boi-center-play:hover { transform: scale(1.06); background-color: var(--paje-color-primary); }
+
+/* Aviso passageiro, como o OSD do VLC. */
+.boi-osd {
+  position: absolute;
+  top: var(--paje-space-4);
+  left: var(--paje-space-4);
+  padding: var(--paje-space-2) var(--paje-space-3);
+  border-radius: var(--paje-radius-md);
+  background-color: rgba(10, 10, 10, 0.7);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+  font-family: var(--paje-font-mono);
+  font-size: var(--boi-ui);
+  pointer-events: none;
+}
+
+/* ------------------------------- transporte ------------------------------- */
+
+.boi-controls {
+  flex: 0 0 auto;
+  padding: var(--paje-space-2) var(--paje-space-4) var(--paje-space-3);
+  background: linear-gradient(180deg, var(--boi-chrome-alt), var(--boi-chrome));
+  border-top: 1px solid var(--paje-color-border-subtle);
+  transition: opacity var(--paje-transition-normal);
+}
+
+/* Com o vídeo tocando e o mouse parado, a interface sai da frente. */
+.boi-stage.is-idle .boi-controls { opacity: 0; pointer-events: none; }
+.boi-stage.is-idle .boi-screen { cursor: none; }
+
+.boi-seek-row {
+  display: flex;
+  align-items: center;
+  gap: var(--paje-space-3);
+}
+
+.boi-time {
+  flex: 0 0 auto;
+  width: 46px;
+  font-size: var(--boi-ui-sm);
+  color: var(--paje-color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.boi-time:last-child { text-align: right; }
+
+.boi-seek {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  height: 18px;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.boi-seek-track {
+  position: relative;
+  width: 100%;
+  height: 5px;
+  border-radius: var(--paje-radius-full);
+  background-color: var(--paje-color-border);
+}
+
+.boi-seek-fill {
+  position: relative;
+  height: 100%;
+  width: 0;
+  border-radius: var(--paje-radius-full);
+  background: linear-gradient(90deg, var(--paje-color-accent), var(--paje-color-primary));
+}
+
+.boi-seek-fill::after {
+  content: '';
+  position: absolute;
+  right: -6px;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  transform: translateY(-50%) scale(0);
+  border-radius: var(--paje-radius-full);
+  background-color: #FFFFFF;
+  box-shadow: var(--paje-shadow-sm);
+  transition: transform var(--paje-transition-fast);
+}
+
+.boi-seek:hover .boi-seek-fill::after,
+.boi-seek.is-scrubbing .boi-seek-fill::after,
+.boi-seek:focus-visible .boi-seek-fill::after { transform: translateY(-50%) scale(1); }
+
+/* Faixa do laço A→B. */
+.boi-seek-loop {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  border-radius: var(--paje-radius-full);
+  background-color: rgba(46, 204, 113, 0.55);
+}
+
+.boi-seek-chapters { position: absolute; inset: 0; pointer-events: none; }
+
+.boi-chapter-tick {
+  position: absolute;
+  top: -2px;
+  width: 2px;
+  height: 9px;
+  border-radius: 1px;
+  background-color: rgba(255, 255, 255, 0.45);
+}
+
+.boi-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--paje-space-3);
+  margin-top: var(--paje-space-2);
+}
+
+.boi-buttons-left,
+.boi-buttons-right {
+  display: flex;
+  align-items: center;
+  gap: var(--paje-space-1);
+}
+
+.boi-play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--paje-radius-full);
+  background-color: var(--paje-color-primary);
+  color: #FFFFFF;
+  cursor: pointer;
+  transition: transform var(--paje-transition-fast), background-color var(--paje-transition-fast);
+}
+
+.boi-play:hover { transform: scale(1.06); background-color: var(--paje-color-primary-dark); }
+
+.boi-chapter {
+  margin-left: var(--paje-space-3);
+  font-size: var(--boi-ui-sm);
+  color: var(--paje-color-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 240px;
+}
+
+.boi-volume {
+  width: 86px;
+  display: flex;
+  align-items: center;
+  height: 18px;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.boi-volume-track {
+  position: relative;
+  width: 100%;
+  height: 4px;
+  border-radius: var(--paje-radius-full);
+  background-color: var(--paje-color-border);
+}
+
+.boi-volume-fill {
+  height: 100%;
+  width: 0;
+  border-radius: var(--paje-radius-full);
+  background-color: var(--paje-color-text-muted);
+  transition: background-color var(--paje-transition-fast);
+}
+
+.boi-volume:hover .boi-volume-fill { background-color: var(--paje-color-primary); }
+
+.boi-volume-label {
+  width: 38px;
+  font-size: 10px;
+  color: var(--paje-color-text-muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}

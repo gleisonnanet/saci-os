@@ -1,0 +1,6 @@
+vfs.mountroot.timeout="10"
+kernels_autodetect="NO"
+loader_brand="saci"
+loader_menu_multi_user_prompt="Installer"
+loader_menu_title="Saci OS Installer"
+loader_logo="none"

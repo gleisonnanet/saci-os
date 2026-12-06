@@ -1,0 +1,221 @@
+/* ==========================================================================
+   Iara — Janela, barra superior e galeria
+   ========================================================================== */
+
+.iara-app-window {
+  position: fixed;
+  inset: var(--iara-window-inset);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-color: var(--iara-chrome);
+  border: 1px solid var(--paje-color-border);
+  border-radius: var(--paje-radius-xl);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.62), 0 2px 0 rgba(255, 255, 255, 0.04) inset;
+  transition: inset var(--paje-transition-normal), border-radius var(--paje-transition-normal);
+}
+
+.iara-app-window.is-maximized { inset: 0; border-radius: 0; border-width: 0; }
+
+@media (max-width: 980px) {
+  .iara-app-window { inset: 0; border-radius: 0; border-width: 0; }
+}
+
+/* ------------------------------ barra superior ------------------------------ */
+
+iara-toolbar { display: block; flex: 0 0 auto; }
+
+.iara-toolbar {
+  height: var(--iara-toolbar-height);
+  display: flex;
+  align-items: center;
+  gap: var(--paje-space-4);
+  padding: 0 var(--paje-space-3);
+  background: linear-gradient(180deg, var(--iara-chrome-alt), var(--iara-chrome));
+  border-bottom: 1px solid var(--paje-color-border-subtle);
+  user-select: none;
+}
+
+.iara-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--paje-space-2);
+  flex: 0 0 auto;
+  padding-right: var(--paje-space-3);
+  border-right: 1px solid var(--paje-color-border-subtle);
+}
+
+.iara-brand-text { display: flex; flex-direction: column; line-height: 1.2; }
+.iara-brand-text strong { font-size: var(--paje-font-size-sm); letter-spacing: 0.2px; }
+
+.iara-brand-text span {
+  font-size: 9px;
+  color: var(--paje-color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+.iara-toolbar-actions { display: flex; align-items: center; gap: var(--paje-space-2); flex: 0 0 auto; }
+.iara-toolbar-right { display: flex; align-items: center; gap: var(--paje-space-1); flex: 0 0 auto; margin-left: auto; }
+
+/* O estado dos serviços externos fica sempre visível. */
+.iara-status {
+  display: flex;
+  align-items: center;
+  gap: var(--paje-space-2);
+  padding: 4px var(--paje-space-3);
+  border-radius: var(--paje-radius-full);
+  background-color: var(--iara-sunken);
+  border: 1px solid var(--paje-color-border);
+  font-size: var(--iara-ui-sm);
+  color: var(--paje-color-text-muted);
+}
+
+.iara-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--paje-radius-full);
+  background-color: var(--paje-color-text-muted);
+}
+
+.iara-status-dot.is-on { background-color: var(--paje-color-success); box-shadow: 0 0 6px var(--paje-color-success); }
+.iara-status-dot.is-warn { background-color: var(--paje-color-warning); }
+.iara-status-dot.is-off { background-color: var(--paje-color-danger); }
+
+.iara-window-controls {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: var(--paje-space-2);
+  padding-left: var(--paje-space-3);
+  border-left: 1px solid var(--paje-color-border-subtle);
+}
+
+.iara-win-btn {
+  width: 12px;
+  height: 12px;
+  border-radius: var(--paje-radius-full);
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  transition: filter var(--paje-transition-fast), transform var(--paje-transition-fast);
+}
+
+.iara-win-btn:hover { filter: brightness(1.25); transform: scale(1.12); }
+.iara-win-btn.is-min { background-color: var(--paje-color-warning); }
+.iara-win-btn.is-max { background-color: var(--paje-color-success); }
+.iara-win-btn.is-close { background-color: var(--paje-color-danger); }
+
+/* --------------------------------- corpo --------------------------------- */
+
+.iara-body {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.iara-app-window.is-gallery-hidden iara-gallery { display: none; }
+
+/* -------------------------------- galeria -------------------------------- */
+
+iara-gallery {
+  display: block;
+  flex: 0 0 var(--iara-gallery-height);
+  height: var(--iara-gallery-height);
+  min-height: 0;
+  border-top: 1px solid var(--paje-color-border-subtle);
+  background-color: var(--iara-chrome);
+}
+
+.iara-gallery { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+
+.iara-gallery-head {
+  display: flex;
+  align-items: center;
+  gap: var(--paje-space-3);
+  padding: var(--paje-space-2) var(--paje-space-4);
+  border-bottom: 1px solid var(--paje-color-border-subtle);
+}
+
+.iara-gallery-head h2 { font-size: var(--paje-font-size-sm); }
+
+.iara-gallery-head span {
+  flex: 1;
+  font-size: var(--iara-ui-sm);
+  color: var(--paje-color-text-muted);
+}
+
+.iara-gallery-items {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: var(--paje-space-2);
+  padding: var(--paje-space-2) var(--paje-space-4);
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.iara-gallery-empty {
+  font-size: var(--iara-ui-sm);
+  color: var(--paje-color-text-muted);
+  padding: var(--paje-space-3);
+}
+
+.iara-thumb {
+  position: relative;
+  flex: 0 0 auto;
+  width: 92px;
+  height: 92px;
+  margin: 0;
+  border-radius: var(--paje-radius-md);
+  overflow: hidden;
+  border: 1px solid var(--paje-color-border);
+  background-color: var(--iara-sunken);
+  cursor: pointer;
+  transition: border-color var(--paje-transition-fast), transform var(--paje-transition-fast);
+}
+
+.iara-thumb:hover { border-color: var(--paje-color-primary); transform: translateY(-2px); }
+.iara-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.iara-thumb figcaption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 4px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.75));
+}
+
+.iara-thumb-size { font-size: 9px; color: #FFFFFF; font-variant-numeric: tabular-nums; }
+
+.iara-thumb-star {
+  display: inline-flex;
+  color: rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+}
+
+.iara-thumb-star.is-on { color: var(--paje-color-accent); }
+
+.iara-thumb-remove {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--paje-radius-full);
+  background-color: rgba(0, 0, 0, 0.55);
+  color: #FFFFFF;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--paje-transition-fast), background-color var(--paje-transition-fast);
+}
+
+.iara-thumb:hover .iara-thumb-remove { opacity: 1; }
+.iara-thumb-remove:hover { background-color: var(--paje-color-danger); }

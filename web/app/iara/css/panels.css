@@ -1,0 +1,201 @@
+/* ==========================================================================
+   Iara — Painel de geração e ajustes
+   ========================================================================== */
+
+iara-panel {
+  flex: 0 0 var(--iara-panel-width);
+  width: var(--iara-panel-width);
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  background-color: var(--iara-chrome);
+  border-left: 1px solid var(--paje-color-border-subtle);
+}
+
+.iara-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.iara-tabs {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 2px;
+  padding: var(--paje-space-2) var(--paje-space-2) 0;
+  border-bottom: 1px solid var(--paje-color-border-subtle);
+}
+
+.iara-tab {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--paje-space-2);
+  padding: var(--paje-space-2);
+  border-radius: var(--paje-radius-sm) var(--paje-radius-sm) 0 0;
+  font-size: var(--iara-ui);
+  color: var(--paje-color-text-muted);
+  cursor: pointer;
+  transition: color var(--paje-transition-fast), background-color var(--paje-transition-fast);
+}
+
+.iara-tab:hover { color: var(--paje-color-text); background-color: var(--iara-hover); }
+
+.iara-tab.is-active {
+  color: var(--paje-color-primary);
+  background-color: var(--iara-tint);
+  box-shadow: inset 0 -2px 0 var(--paje-color-primary);
+}
+
+.iara-panel-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.iara-section {
+  padding: var(--paje-space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--paje-space-3);
+  border-bottom: 1px solid var(--paje-color-border-subtle);
+}
+
+.iara-section h3 {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--paje-color-primary);
+}
+
+/* --------------------------------- campos --------------------------------- */
+
+.iara-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--paje-space-2);
+  font-size: var(--iara-ui-sm);
+  color: var(--paje-color-text-muted);
+}
+
+.iara-field.is-inline { flex: 1; min-width: 0; }
+
+.iara-textarea, .iara-input, .iara-select {
+  width: 100%;
+  padding: var(--paje-space-2) var(--paje-space-3);
+  border-radius: var(--paje-radius-md);
+  border: 1px solid var(--paje-color-border);
+  background-color: var(--iara-sunken);
+  font-family: var(--paje-font-sans);
+  font-size: var(--iara-ui);
+  color: var(--paje-color-text);
+  outline: none;
+  transition: border-color var(--paje-transition-fast);
+}
+
+.iara-textarea { resize: vertical; line-height: 1.55; }
+.iara-select { cursor: pointer; }
+
+.iara-textarea:focus, .iara-input:focus, .iara-select:focus {
+  border-color: var(--paje-color-primary);
+  box-shadow: 0 0 0 3px rgba(230, 126, 34, 0.13);
+}
+
+.iara-row { display: flex; gap: var(--paje-space-2); }
+
+.iara-seed { display: flex; align-items: center; gap: var(--paje-space-1); }
+.iara-seed .iara-input { font-family: var(--paje-font-mono); font-size: 11px; }
+
+.iara-hint {
+  font-size: 10px;
+  line-height: 1.6;
+  color: var(--paje-color-text-muted);
+  opacity: 0.8;
+}
+
+/* --------------------------------- estilos --------------------------------- */
+
+.iara-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+
+.iara-chip {
+  padding: 3px var(--paje-space-3);
+  border-radius: var(--paje-radius-full);
+  border: 1px solid var(--paje-color-border);
+  font-size: var(--iara-ui-sm);
+  color: var(--paje-color-text-muted);
+  cursor: pointer;
+  transition: all var(--paje-transition-fast);
+}
+
+.iara-chip:hover { color: var(--paje-color-text); }
+
+.iara-chip.is-active {
+  color: var(--paje-color-primary);
+  border-color: var(--paje-color-primary);
+  background-color: var(--iara-tint);
+}
+
+/* -------------------------------- ajustes -------------------------------- */
+
+.iara-sliders { display: flex; flex-direction: column; gap: var(--paje-space-3); }
+
+.iara-slider-row {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr) 46px;
+  align-items: center;
+  gap: var(--paje-space-2);
+  font-size: var(--iara-ui-sm);
+}
+
+.iara-slider-label { color: var(--paje-color-text-muted); }
+
+.iara-slider-row input[type="range"] {
+  width: 100%;
+  accent-color: var(--paje-color-primary);
+  cursor: pointer;
+}
+
+.iara-slider-row output {
+  text-align: right;
+  font-family: var(--paje-font-mono);
+  font-size: 10px;
+  color: var(--paje-color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------- rodapé --------------------------------- */
+
+.iara-panel-foot {
+  margin-top: auto;
+  padding: var(--paje-space-4);
+  border-top: 1px solid var(--paje-color-border-subtle);
+  background-color: var(--iara-chrome);
+}
+
+.iara-generate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--paje-space-2);
+  width: 100%;
+  height: 40px;
+  border-radius: var(--paje-radius-md);
+  background-color: var(--paje-color-primary);
+  color: #FFFFFF;
+  font-size: var(--paje-font-size-sm);
+  font-weight: var(--paje-font-weight-medium);
+  cursor: pointer;
+  transition: background-color var(--paje-transition-fast), box-shadow var(--paje-transition-fast);
+}
+
+.iara-generate:hover:not(:disabled) {
+  background-color: var(--paje-color-primary-dark);
+  box-shadow: var(--paje-shadow-glow);
+}
+
+.iara-generate:disabled { opacity: 0.55; cursor: default; }

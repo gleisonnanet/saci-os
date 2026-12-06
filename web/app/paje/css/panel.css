@@ -1,0 +1,462 @@
+/* ==========================================================================
+   Pajé Desktop — Painel inferior e menu de aplicações
+   ========================================================================== */
+
+paje-panel {
+  display: block;
+}
+
+.paje-panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 600;
+  height: var(--desk-panel-height);
+  display: flex;
+  align-items: center;
+  gap: var(--paje-space-2);
+  padding: 0 var(--paje-space-2);
+  background-color: var(--desk-chrome);
+  backdrop-filter: var(--desk-glass);
+  -webkit-backdrop-filter: var(--desk-glass);
+  border-top: 1px solid var(--desk-line);
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.35);
+  transition: opacity var(--desk-mode-ease), transform var(--desk-mode-ease),
+              visibility var(--desk-mode-ease);
+}
+
+/* ------------------------------- lançador ------------------------------- */
+
+.paje-start {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--paje-space-2);
+  height: 34px;
+  padding: 0 var(--paje-space-3);
+  border-radius: var(--paje-radius-md);
+  cursor: pointer;
+  font-size: var(--desk-ui);
+  font-weight: var(--paje-font-weight-semibold);
+  letter-spacing: 0.02em;
+  transition: background-color var(--paje-transition-fast), color var(--paje-transition-fast);
+}
+
+.paje-start:hover {
+  background-color: var(--desk-hover);
+}
+
+.paje-start.is-open {
+  background-color: var(--desk-tint-strong);
+  color: #FFFFFF;
+}
+
+.paje-start-mark {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+/* ------------------------------- tarefas ------------------------------- */
+
+.paje-tasks {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--paje-space-1);
+  overflow: hidden;
+  padding-left: var(--paje-space-2);
+  border-left: 1px solid var(--desk-line);
+}
+
+.paje-task {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 190px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  gap: var(--paje-space-2);
+  padding: 0 var(--paje-space-3);
+  border-radius: var(--paje-radius-md);
+  /* A faixa inferior é o indicativo de janela aberta, na cor do aplicativo. */
+  border-bottom: 2px solid transparent;
+  background-color: rgba(255, 255, 255, 0.04);
+  cursor: pointer;
+  font-size: var(--desk-ui-sm);
+  color: var(--paje-color-text-muted);
+  transition: background-color var(--paje-transition-fast), color var(--paje-transition-fast),
+              border-color var(--paje-transition-fast), opacity var(--paje-transition-fast);
+}
+
+.paje-task > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.paje-task > paje-symbol {
+  color: var(--accent);
+}
+
+.paje-task:hover {
+  background-color: var(--desk-hover);
+  color: var(--paje-color-text);
+}
+
+.paje-task.is-active {
+  background-color: color-mix(in srgb, var(--accent) 20%, transparent);
+  border-bottom-color: var(--accent);
+  color: var(--paje-color-text);
+}
+
+.paje-task.is-minimized {
+  opacity: 0.55;
+  border-bottom-style: dotted;
+  border-bottom-color: var(--paje-color-border);
+}
+
+/* ------------------------------- bandeja ------------------------------- */
+
+.paje-tray {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--paje-space-2);
+  padding-left: var(--paje-space-2);
+  border-left: 1px solid var(--desk-line);
+}
+
+.paje-tray-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--paje-space-2);
+  height: 30px;
+  padding: 0 var(--paje-space-2);
+  border-radius: var(--paje-radius-md);
+  cursor: pointer;
+  font-size: var(--desk-ui-xs);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--paje-color-text-muted);
+  transition: background-color var(--paje-transition-fast), color var(--paje-transition-fast);
+}
+
+.paje-tray-btn:hover {
+  background-color: var(--desk-hover);
+  color: var(--paje-color-primary);
+}
+
+/* Dois medidores verticais: a altura de cada barra é o uso real da máquina. */
+.paje-tray-meters {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 20px;
+  padding: 0 var(--paje-space-1);
+  cursor: default;
+}
+
+.paje-meter {
+  display: flex;
+  align-items: flex-end;
+  width: 5px;
+  height: 100%;
+  background-color: var(--desk-sunken);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.paje-meter i {
+  width: 100%;
+  height: 4%;
+  background: linear-gradient(180deg, var(--paje-color-accent), var(--paje-color-primary));
+  border-radius: 2px;
+  transition: height 0.5s ease;
+}
+
+.paje-clock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 var(--paje-space-2);
+  line-height: 1.15;
+  cursor: default;
+}
+
+.paje-clock strong {
+  font-size: var(--desk-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.paje-clock span {
+  font-size: var(--desk-ui-xs);
+  text-transform: lowercase;
+  color: var(--paje-color-text-muted);
+}
+
+/* ========================== menu de aplicações ========================== */
+
+paje-launcher {
+  position: absolute;
+  left: var(--paje-space-2);
+  bottom: calc(var(--desk-panel-height) + var(--paje-space-2));
+  z-index: 650;
+  display: block;
+  width: min(580px, calc(100vw - var(--paje-space-4)));
+  height: min(440px, calc(100vh - var(--desk-panel-height) - var(--paje-space-6)));
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px) scale(0.98);
+  transform-origin: 0 100%;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+              visibility 0.22s ease;
+}
+
+paje-launcher.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.paje-launcher {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-color: var(--desk-chrome);
+  backdrop-filter: var(--desk-glass);
+  -webkit-backdrop-filter: var(--desk-glass);
+  border: 1px solid var(--desk-line);
+  border-radius: var(--paje-radius-xl);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+}
+
+.paje-launcher-head {
+  flex: 0 0 auto;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  gap: var(--paje-space-2);
+  padding: 0 var(--paje-space-3);
+  border-bottom: 1px solid var(--desk-line);
+  color: var(--paje-color-text-muted);
+}
+
+.paje-launcher-head input {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  background: none;
+  border: 0;
+  outline: none;
+  font-size: var(--desk-ui);
+  color: var(--paje-color-text);
+}
+
+.paje-launcher-head input::placeholder {
+  color: var(--paje-color-text-muted);
+}
+
+.paje-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--paje-radius-md);
+  cursor: pointer;
+  color: var(--paje-color-text-muted);
+  transition: background-color var(--paje-transition-fast), color var(--paje-transition-fast);
+}
+
+.paje-icon-btn:hover {
+  background-color: var(--desk-hover);
+  color: var(--paje-color-primary);
+}
+
+.paje-launcher-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.paje-launcher-cats {
+  flex: 0 0 auto;
+  width: 164px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--paje-space-2);
+  border-right: 1px solid var(--desk-line);
+  overflow-y: auto;
+}
+
+.paje-cat {
+  display: flex;
+  align-items: center;
+  gap: var(--paje-space-2);
+  height: 34px;
+  padding: 0 var(--paje-space-2);
+  border-radius: var(--paje-radius-md);
+  border-left: 2px solid transparent;
+  cursor: pointer;
+  text-align: left;
+  font-size: var(--desk-ui);
+  color: var(--paje-color-text-muted);
+  transition: background-color var(--paje-transition-fast), color var(--paje-transition-fast),
+              border-color var(--paje-transition-fast);
+}
+
+.paje-cat:hover {
+  background-color: var(--desk-hover);
+  color: var(--paje-color-text);
+}
+
+.paje-cat.is-active {
+  background-color: color-mix(in srgb, var(--accent) 18%, transparent);
+  border-left-color: var(--accent);
+  color: var(--paje-color-text);
+}
+
+.paje-cat.is-active > paje-symbol {
+  color: var(--accent);
+}
+
+.paje-launcher-apps {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(178px, 1fr));
+  align-content: start;
+  gap: var(--paje-space-1);
+  padding: var(--paje-space-2);
+  overflow-y: auto;
+}
+
+.paje-app {
+  display: flex;
+  align-items: center;
+  gap: var(--paje-space-3);
+  padding: var(--paje-space-2);
+  border-radius: var(--paje-radius-md);
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color var(--paje-transition-fast),
+              border-color var(--paje-transition-fast);
+}
+
+.paje-app:hover,
+.paje-app:focus-visible {
+  outline: none;
+  background-color: color-mix(in srgb, var(--accent) 14%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+.paje-app-icon {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  background-color: var(--desk-sunken);
+  border: 1px solid var(--desk-line);
+  border-radius: var(--paje-radius-md);
+  color: var(--accent);
+}
+
+.paje-app-icon img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.paje-app-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.paje-app-text strong {
+  font-size: var(--desk-ui);
+  font-weight: var(--paje-font-weight-semibold);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.paje-app-text span {
+  font-size: var(--desk-ui-sm);
+  color: var(--paje-color-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.paje-launcher-empty {
+  grid-column: 1 / -1;
+  padding: var(--paje-space-6) var(--paje-space-4);
+  text-align: center;
+  font-size: var(--desk-ui);
+  color: var(--paje-color-text-muted);
+}
+
+.paje-launcher-foot {
+  flex: 0 0 auto;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--paje-space-3);
+  border-top: 1px solid var(--desk-line);
+  font-size: var(--desk-ui-sm);
+  color: var(--paje-color-text-muted);
+}
+
+.paje-text-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--paje-space-2);
+  padding: var(--paje-space-1) var(--paje-space-2);
+  border-radius: var(--paje-radius-sm);
+  cursor: pointer;
+  font-size: var(--desk-ui-sm);
+  color: var(--paje-color-primary);
+  transition: background-color var(--paje-transition-fast);
+}
+
+.paje-text-btn:hover {
+  background-color: var(--desk-tint);
+}
+
+/* Em telas estreitas o menu ocupa a largura toda e as categorias viram uma
+   faixa rolável no alto. */
+@media (max-width: 680px) {
+  paje-launcher {
+    left: var(--paje-space-2);
+    right: var(--paje-space-2);
+    width: auto;
+  }
+
+  .paje-launcher-body {
+    flex-direction: column;
+  }
+
+  .paje-launcher-cats {
+    width: 100%;
+    flex-direction: row;
+    border-right: 0;
+    border-bottom: 1px solid var(--desk-line);
+    overflow-x: auto;
+  }
+
+  .paje-cat {
+    flex: 0 0 auto;
+  }
+}

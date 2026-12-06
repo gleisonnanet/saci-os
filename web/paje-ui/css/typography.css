@@ -1,0 +1,27 @@
+/* Pajé UI — Typography */
+h1, h2, h3, h4, h5, h6 {
+  font-weight: var(--paje-font-weight-semibold);
+  color: var(--paje-color-text);
+  line-height: 1.25;
+}
+
+h1 { font-size: var(--paje-font-size-3xl); }
+h2 { font-size: var(--paje-font-size-2xl); }
+h3 { font-size: var(--paje-font-size-xl); }
+h4 { font-size: var(--paje-font-size-lg); }
+
+.paje-text-muted {
+  color: var(--paje-color-text-muted);
+}
+
+.paje-text-primary {
+  color: var(--paje-color-primary);
+}
+
+.paje-code {
+  font-family: var(--paje-font-mono);
+  background-color: rgba(0, 0, 0, 0.3);
+  padding: var(--paje-space-1) var(--paje-space-2);
+  border-radius: var(--paje-radius-sm);
+  font-size: var(--paje-font-size-sm);
+}

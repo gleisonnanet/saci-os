@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Saci OS Installer</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="installer-window" aria-labelledby="window-title">
+    <div class="titlebar">
+      <div class="window-controls" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="window-title">Saci OS Installer</div>
+      <div class="titlebar-actions">
+        <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">
+          <span class="theme-icon" aria-hidden="true">☾</span><span id="themeLabel" data-i18n="themeDark">Escuro</span>
+        </button>
+        <label class="language-picker">
+          <span data-i18n="language">Idioma</span>
+          <select id="language" aria-label="Language">
+            <option value="pt-BR">Português</option>
+            <option value="en-US">English</option>
+            <option value="es-ES">Español</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true"><img src="logo.png" alt=""></div>
+          <div><strong>Saci OS</strong><small data-i18n="setupAssistant">Assistente de instalação</small></div>
+        </div>
+        <div class="sidebar-rule"></div>
+        <nav aria-label="Installation steps">
+          <ol class="step-list">
+            <li class="step-nav active" data-step-nav="0"><span class="step-index">1</span><span data-i18n="navLanguage">Idioma</span></li>
+            <li class="step-nav" data-step-nav="1"><span class="step-index">2</span><span data-i18n="navWelcome">Boas-vindas</span></li>
+            <li class="step-nav" data-step-nav="2"><span class="step-index">3</span><span data-i18n="navLocation">Localização</span></li>
+            <li class="step-nav" data-step-nav="3"><span class="step-index">4</span><span data-i18n="navUser">Conta de usuário</span></li>
+            <li class="step-nav" data-step-nav="4"><span class="step-index">5</span><span data-i18n="navDisk">Disco e arquivos</span></li>
+            <li class="step-nav" data-step-nav="5"><span class="step-index">6</span><span data-i18n="navLicenses">Licenças</span></li>
+            <li class="step-nav" data-step-nav="6"><span class="step-index">7</span><span data-i18n="navReview">Revisão</span></li>
+            <li class="step-nav" data-step-nav="7"><span class="step-index">8</span><span data-i18n="navInstall">Instalação</span></li>
+          </ol>
+        </nav>
+        <div class="sidebar-bottom">
+          <span class="prototype-dot"></span>
+          <span data-i18n="prototypeOnly">Prévia visual · nenhuma alteração no disco</span>
+        </div>
+      </aside>
+
+      <section class="workspace">
+        <header class="workspace-header">
+          <span class="eyebrow" id="step-counter">ETAPA 1 DE 8</span>
+          <h1 id="window-title" data-i18n="languageTitle">Escolha seu idioma</h1>
+          <p id="step-description" data-i18n="languageIntro">Selecione o idioma para continuar a configuração.</p>
+        </header>
+
+        <section class="step-panel visible" data-panel="0">
+          <div class="language-screen">
+            <div class="language-globe" aria-hidden="true">文</div>
+            <h2 data-i18n="languageTitle">Escolha seu idioma</h2>
+            <p data-i18n="languageIntro">Selecione o idioma para continuar a configuração.</p>
+            <div class="language-options" role="group" aria-label="Select language">
+              <button class="language-option selected" type="button" data-locale="pt-BR" aria-pressed="true"><span>PT</span><strong>Português</strong><small>Brasil</small></button>
+              <button class="language-option" type="button" data-locale="en-US" aria-pressed="false"><span>EN</span><strong>English</strong><small>United States</small></button>
+              <button class="language-option" type="button" data-locale="es-ES" aria-pressed="false"><span>ES</span><strong>Español</strong><small>España</small></button>
+            </div>
+            <p class="language-help" data-i18n="languageHelp">Você poderá alterar essa escolha depois.</p>
+          </div>
+        </section>
+
+        <section class="step-panel" data-panel="1" hidden>
+          <div class="welcome-hero">
+            <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div>
+            <div class="hero-logo"><img src="logo.png" alt="Saci OS"></div>
+            <div class="hero-caption"><strong>Saci OS</strong><span data-i18n="welcomeEdition">Uma nova experiência, baseada em FreeBSD</span></div>
+          </div>
+          <div class="welcome-copy">
+            <h2 data-i18n="welcomeHeadline">Instalação simples. Você no controle.</h2>
+            <p data-i18n="welcomeBody">O assistente vai coletar suas preferências, mostrar exatamente o que será feito e só então iniciar as alterações no disco.</p>
+            <div class="feature-row">
+              <div class="feature"><span class="feature-icon">⌘</span><span data-i18n="featureOne">Configuração guiada</span></div>
+              <div class="feature"><span class="feature-icon">◷</span><span data-i18n="featureTwo">Uma única aplicação das escolhas</span></div>
+              <div class="feature"><span class="feature-icon">⌂</span><span data-i18n="featureThree">Opção de preservar /home</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="step-panel" data-panel="2" hidden>
+          <section class="location-picker" aria-labelledby="window-title">
+            <div class="location-heading"><span class="location-time"><span data-i18n="localTimeLabel">Hora local</span><strong id="localTime">—</strong></span></div>
+            <div class="location-layout">
+              <div class="world-map" role="group" aria-label="Mapa de seleção de localização">
+                <img class="world-map-art" src="world-map.svg" alt="Mapa-múndi colorido">
+                <button class="map-pin selected" type="button" data-timezone="America/Sao_Paulo" data-city="citySaoPaulo" style="left:37%;top:75%" aria-label="São Paulo" aria-pressed="true"><i></i></button>
+                <button class="map-pin" type="button" data-timezone="America/Los_Angeles" data-city="cityLosAngeles" style="left:17%;top:35%" aria-label="Los Angeles" aria-pressed="false"><i></i></button>
+                <button class="map-pin" type="button" data-timezone="America/New_York" data-city="cityNewYork" style="left:29%;top:31%" aria-label="New York" aria-pressed="false"><i></i></button>
+                <button class="map-pin" type="button" data-timezone="Europe/Lisbon" data-city="cityLisbon" style="left:47%;top:31%" aria-label="Lisboa" aria-pressed="false"><i></i></button>
+                <button class="map-pin" type="button" data-timezone="Africa/Nairobi" data-city="cityNairobi" style="left:60%;top:59%" aria-label="Nairobi" aria-pressed="false"><i></i></button>
+                <button class="map-pin" type="button" data-timezone="Asia/Tokyo" data-city="cityTokyo" style="left:89%;top:34%" aria-label="Tóquio" aria-pressed="false"><i></i></button>
+                <span class="map-caption" data-i18n="mapIllustrative">Clique para escolher o fuso de referência mais próximo; os pins selecionam cidades diretamente</span>
+              </div>
+              <div class="location-controls">
+                <label class="field"><span data-i18n="selectedLocation">Local selecionado</span>
+                  <select id="locationSelect">
+                    <option value="America/Sao_Paulo" data-city="citySaoPaulo" data-i18n="citySaoPaulo">São Paulo, Brasil</option>
+                    <option value="America/Los_Angeles" data-city="cityLosAngeles" data-i18n="cityLosAngeles">Los Angeles, EUA</option>
+                    <option value="America/New_York" data-city="cityNewYork" data-i18n="cityNewYork">Nova York, EUA</option>
+                    <option value="Europe/Lisbon" data-city="cityLisbon" data-i18n="cityLisbon">Lisboa, Portugal</option>
+                    <option value="Africa/Nairobi" data-city="cityNairobi" data-i18n="cityNairobi">Nairóbi, Quênia</option>
+                    <option value="Asia/Tokyo" data-city="cityTokyo" data-i18n="cityTokyo">Tóquio, Japão</option>
+                    <option value="UTC" data-city="cityUtc" data-i18n="cityUtc">UTC · referência global</option>
+                  </select>
+                </label>
+                <label class="field"><span data-i18n="timezone">Fuso horário</span><select id="timezone"><option value="America/Sao_Paulo">America/Sao_Paulo</option><option value="America/Los_Angeles">America/Los_Angeles</option><option value="America/New_York">America/New_York</option><option value="Europe/Lisbon">Europe/Lisbon</option><option value="Africa/Nairobi">Africa/Nairobi</option><option value="Asia/Tokyo">Asia/Tokyo</option><option value="UTC">UTC</option></select></label>
+                <p class="timezone-hint" data-i18n="timezoneHint">O fuso define o relógio do sistema e pode ser alterado depois.</p>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <section class="step-panel" data-panel="3" hidden>
+          <div class="section-heading">
+            <div class="section-symbol user-symbol">●</div>
+            <div><h2 data-i18n="userHeading">Crie sua conta</h2><p data-i18n="userIntro">Esses dados serão usados para preparar seu primeiro acesso.</p></div>
+          </div>
+          <div class="form-grid">
+            <label class="field span-two"><span data-i18n="fullName">Nome completo</span><input id="fullName" autocomplete="name" placeholder="Ex.: Ana Silva" required></label>
+            <label class="field"><span data-i18n="userName">Nome de usuário</span><input id="userName" autocomplete="username" placeholder="ana" required pattern="[a-z_][a-z0-9_-]*"></label>
+            <label class="field"><span data-i18n="computerName">Nome do computador</span><input id="computerName" placeholder="saci-desktop" required></label>
+            <label class="field"><span data-i18n="password">Senha</span><input id="password" type="password" autocomplete="new-password" required></label>
+            <label class="field"><span data-i18n="confirmPassword">Confirme a senha</span><input id="passwordConfirm" type="password" autocomplete="new-password" required></label>
+            <label class="field"><span data-i18n="keyboard">Teclado</span>
+              <select id="keyboard"><option value="br">Português (Brasil)</option><option value="us">English (US)</option><option value="es">Español</option></select>
+            </label>
+          </div>
+          <details class="advanced-account">
+            <summary data-i18n="advancedAccount">Opções avançadas</summary>
+            <div class="form-grid">
+              <label class="field"><span data-i18n="uidLabel">UID (opcional)</span><input id="accountUid" type="number" min="1000" max="60000" placeholder="1001"></label>
+              <label class="field"><span data-i18n="primaryGroup">Grupo principal</span><input id="primaryGroup" pattern="[a-z_][a-z0-9_-]*" placeholder="default"></label>
+              <label class="field"><span data-i18n="extraGroups">Grupos adicionais</span><input id="extraGroups" placeholder="wheel, video"></label>
+              <label class="field"><span data-i18n="loginClass">Classe de login</span><input id="loginClass" value="default" pattern="[a-zA-Z0-9_-]+"></label>
+              <label class="field"><span>Shell</span><select id="loginShell"><option>/bin/sh</option><option>/bin/csh</option><option>/bin/tcsh</option><option>/usr/sbin/nologin</option></select></label>
+              <label class="field"><span data-i18n="homePath">Diretório pessoal</span><input id="homePath" placeholder="/home/usuario" pattern="/home/[a-zA-Z0-9_-]+"></label>
+              <label class="field"><span data-i18n="homeMode">Permissões de /home (octal)</span><input id="homeMode" placeholder="0750" pattern="0?[0-7]{3}"></label>
+              <label class="field"><span data-i18n="accountLocked">Bloquear conta</span><select id="accountLocked"><option value="no" data-i18n="optionNo">Não</option><option value="yes" data-i18n="optionYes">Sim</option></select></label>
+            </div>
+          </details>
+          <p class="privacy-note"><span>◉</span><span data-i18n="passwordNote">A senha fica apenas nesta prévia local e não é enviada nem salva.</span></p>
+        </section>
+
+        <section class="step-panel" data-panel="4" hidden>
+          <div class="section-heading">
+            <div class="section-symbol disk-symbol">▤</div>
+            <div><h2 data-i18n="diskHeading">Escolha como preparar o disco</h2><p data-i18n="diskIntro">Confira o dispositivo e decida o que deve ser preservado.</p></div>
+          </div>
+          <article class="drive-card">
+            <div class="drive-icon">▥</div>
+            <div class="drive-info"><strong id="driveName">Disco virtual de teste</strong><span>/dev/vtbd0 · 64 GB · GPT</span></div>
+            <span class="drive-ready"><i></i><span data-i18n="driveReady">Disponível</span></span>
+          </article>
+          <div class="mode-label" data-i18n="installMode">Método de instalação</div>
+          <label class="choice-card selected" id="eraseChoice">
+            <input type="radio" name="diskMode" value="erase" checked>
+            <span class="radio-mark"></span>
+            <span class="choice-content"><strong data-i18n="eraseTitle">Apagar o disco e instalar</strong><small data-i18n="eraseDesc">Remove partições e dados do disco selecionado antes de instalar o Saci OS.</small></span>
+            <span class="choice-tag destructive-tag" data-i18n="destructive">Apaga dados</span>
+          </label>
+          <label class="choice-card" id="preserveChoice">
+            <input type="radio" name="diskMode" value="preserve">
+            <span class="radio-mark"></span>
+            <span class="choice-content"><strong data-i18n="preserveTitle">Preservar a /home marcada</strong><small data-i18n="preserveDesc">Formata as partições do sistema e mantém os arquivos da partição /home identificada.</small></span>
+            <span class="choice-tag keep-tag" data-i18n="keepsHome">Mantém /home</span>
+          </label>
+          <div class="home-detected">
+            <div class="home-check">✓</div>
+            <div><strong data-i18n="homeDetected">Partição /home marcada encontrada</strong><span>/dev/vtbd0p4 · 28 GB · Sistema de arquivos separado</span></div>
+            <span class="demo-label" data-i18n="simulated">SIMULADO</span>
+          </div>
+          <div class="safety-callout">
+            <span class="callout-icon">!</span>
+            <div><strong data-i18n="homeSafetyTitle">A preservação depende de uma /home separada e reconhecida.</strong><p data-i18n="homeSafetyBody">Se /home estiver dentro da mesma partição que o sistema, ela não pode ser mantida enquanto essa partição é formatada. Faça cópia de segurança antes de continuar.</p></div>
+          </div>
+        </section>
+
+        <section class="step-panel" data-panel="5" hidden>
+          <div class="section-heading">
+            <div class="section-symbol license-symbol">§</div>
+            <div><h2 data-i18n="licensesHeading">Licenças dos componentes</h2><p data-i18n="licensesIntro">Consulte os avisos aplicáveis ao sistema-base e aos programas incluídos.</p></div>
+          </div>
+          <div class="license-list">
+            <article class="license-card"><span class="license-badge">BSD</span><div><strong data-i18n="baseLicenseTitle">FreeBSD: sistema-base e kernel</strong><p data-i18n="baseLicenseBody">O FreeBSD inclui avisos de copyright e licenças associados aos componentes. Preserve e consulte os avisos distribuídos com cada item.</p><a href="https://www.freebsd.org/copyright/freebsd-license/" target="_blank" rel="noopener noreferrer" data-i18n="baseLicenseLink">Ver licença FreeBSD</a></div></article>
+            <article class="license-card"><span class="license-badge package-badge">PKG</span><div><strong data-i18n="packageLicenseTitle">Pacotes e software adicional</strong><p data-i18n="packageLicenseBody">Cada pacote e dependência pode ter termos próprios. Verifique os metadados e arquivos de licença do componente específico.</p><a href="https://docs.freebsd.org/en/books/porters-handbook/makefiles/#licenses" target="_blank" rel="noopener noreferrer" data-i18n="packageLicenseLink">Consultar política de licenças</a></div></article>
+            <article class="license-card"><span class="license-badge project-badge">SACI</span><div><strong data-i18n="projectLicenseTitle">Personalizações do Saci OS</strong><p data-i18n="projectLicenseBody">A licença dos componentes originais continua valendo. Os avisos e a licença das personalizações do projeto devem ser identificados separadamente.</p></div></article>
+          </div>
+          <div class="license-note"><span>i</span><p data-i18n="licenseNote">Esta tela não substitui nem reúne as licenças em um aceite geral. Consulte a licença de cada componente quando necessário; os avisos correspondentes acompanham o software.</p></div>
+          <label class="license-acknowledge"><input type="checkbox" id="licenseAcknowledge"><span data-i18n="licenseAcknowledge">Li estas informações e entendo que cada componente mantém seus próprios avisos e condições de licença.</span></label>
+        </section>
+
+        <section class="step-panel" data-panel="6" hidden>
+          <div class="section-heading">
+            <div class="section-symbol review-symbol">✓</div>
+            <div><h2 data-i18n="reviewHeading">Revise antes de instalar</h2><p data-i18n="reviewIntro">As alterações só começam depois da confirmação final.</p></div>
+          </div>
+          <div class="review-card">
+            <div class="review-row"><span data-i18n="reviewUser">Conta</span><strong id="reviewUserValue">—</strong></div>
+            <div class="review-row"><span data-i18n="reviewComputer">Computador</span><strong id="reviewComputerValue">—</strong></div>
+            <div class="review-row"><span data-i18n="reviewKeyboard">Teclado e fuso</span><strong id="reviewLocaleValue">—</strong></div>
+            <div class="review-row"><span data-i18n="reviewTarget">Disco de destino</span><strong>/dev/vtbd0 · 64 GB</strong></div>
+            <div class="review-row"><span data-i18n="reviewPlan">Plano do disco</span><strong id="reviewDiskValue" class="warning-text">—</strong></div>
+          </div>
+          <div class="destructive-warning">
+            <span class="warning-triangle">!</span>
+            <div><strong data-i18n="finalWarningTitle">Esta etapa pode apagar dados.</strong><p id="finalWarningBody"></p></div>
+          </div>
+          <label class="acknowledge"><input type="checkbox" id="acknowledge"><span data-i18n="acknowledge">Entendo que o instalador vai aplicar este plano ao disco selecionado.</span></label>
+          <label class="field confirm-field"><span id="confirmationLabel">Digite APAGAR para confirmar</span><input id="confirmationText" autocomplete="off" spellcheck="false"></label>
+          <p class="mock-note" data-i18n="noDiskChanges">Esta é uma prévia visual: nenhum disco será alterado.</p>
+        </section>
+
+        <section class="step-panel" data-panel="7" hidden>
+          <div class="install-status">
+            <div class="progress-emblem"><div class="progress-ring"></div><span class="brand-mark small"><img src="logo.png" alt=""></span></div>
+            <h2 data-i18n="installingTitle">Preparando o Saci OS</h2>
+            <p data-i18n="installingDesc">O assistente está aplicando o plano confirmado.</p>
+            <div class="progress-track"><div id="progressBar"></div></div>
+            <div class="progress-meta"><span id="progressMessage"></span><strong id="progressPercent">0%</strong></div>
+          </div>
+          <ul class="install-tasks">
+            <li data-task="0"><span class="task-status">○</span><span data-i18n="taskDisk">Preparando partições</span><span class="task-detail" id="taskDetail0"></span></li>
+            <li data-task="1"><span class="task-status">○</span><span data-i18n="taskSystem">Copiando o sistema-base</span><span class="task-detail" id="taskDetail1"></span></li>
+            <li data-task="2"><span class="task-status">○</span><span data-i18n="taskUser">Configurando sua conta</span><span class="task-detail" id="taskDetail2"></span></li>
+            <li data-task="3"><span class="task-status">○</span><span data-i18n="taskApps">Instalando os aplicativos iniciais</span><span class="task-detail" id="taskDetail3"></span></li>
+          </ul>
+          <p class="mock-note" data-i18n="simulationNotice">Simulação visual. Nenhum comando de particionamento ou gravação é executado.</p>
+        </section>
+
+        <section class="step-panel" data-panel="8" hidden>
+          <div class="complete-view">
+            <div class="complete-mark">✓</div>
+            <span class="eyebrow" data-i18n="completeEyebrow">PRONTO PARA TESTE</span>
+            <h2 data-i18n="completeTitle">O Saci OS está preparado.</h2>
+            <p data-i18n="completeBody">Esta prévia concluiu o fluxo visual. Nenhum disco foi modificado; os próximos aplicativos são somente telas de demonstração.</p>
+            <div class="installed-apps">
+              <a href="../desktop/index.html" class="app-tile"><span class="app-icon desktop-app-icon">▦</span><span><strong data-i18n="desktopApp">Desktop</strong><small data-i18n="desktopAppDesc">Prévia do primeiro acesso</small></span><b>›</b></a>
+              <a href="../filemanager/index.html" class="app-tile"><span class="app-icon files-app-icon">▱</span><span><strong data-i18n="fileApp">Gerenciador de arquivos</strong><small data-i18n="fileAppDesc">Teste de cópia do aplicativo</small></span><b>›</b></a>
+            </div>
+            <a href="../desktop/index.html" class="primary-button finish-button" data-i18n="finishButton">Concluir prévia</a>
+          </div>
+        </section>
+
+        <footer class="navigation">
+          <button class="back-button" id="backButton" type="button" data-i18n="backButton">Voltar</button>
+          <div class="nav-spacer"></div>
+          <button class="primary-button" id="nextButton" type="button"><span data-i18n="continueButton">Continuar</span><b>›</b></button>
+        </footer>
+      </section>
+    </div>
+  </main>
+  <div class="screen-footnote"><span class="lock-icon">⌑</span><span data-i18n="footerNote">O resumo completo será exibido antes de qualquer instalação.</span><span class="version">Saci OS · 0.1 visual prototype</span></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

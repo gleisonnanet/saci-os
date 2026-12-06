@@ -1,0 +1,21 @@
+#!/bin/sh
+# PROVIDE: saci_kiosk
+# REQUIRE: NETWORKING mountlate sshd
+# KEYWORD: nojail shutdown
+
+. /etc/rc.subr
+
+name="saci_kiosk"
+rcvar="saci_kiosk_enable"
+start_cmd="saci_kiosk_start"
+
+saci_kiosk_start()
+{
+    echo "Starting Saci OS web installer"
+    SACI_API_HOST="${saci_kiosk_api_host}" /usr/local/sbin/saci-boot-kiosk.sh
+}
+
+load_rc_config "$name"
+: ${saci_kiosk_enable:="YES"}
+: ${saci_kiosk_api_host:="127.0.0.1"}
+run_rc_command "$1"

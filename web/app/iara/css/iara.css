@@ -1,0 +1,134 @@
+/* ==========================================================================
+   Iara — Estúdio de Imagem do Saci OS
+   ========================================================================== */
+
+@import url('shell.css');
+@import url('stage.css');
+@import url('panels.css');
+
+:root {
+  --iara-panel-width: 316px;
+  --iara-gallery-height: 148px;
+  --iara-toolbar-height: 50px;
+  --iara-window-inset: 18px;
+
+  --iara-hover: rgba(255, 255, 255, 0.07);
+  --iara-hover-strong: rgba(255, 255, 255, 0.12);
+  --iara-sunken: rgba(0, 0, 0, 0.32);
+  --iara-tint: rgba(230, 126, 34, 0.16);
+  --iara-tint-strong: rgba(230, 126, 34, 0.3);
+  --iara-chrome: #161616;
+  --iara-chrome-alt: #1D1D1D;
+  --iara-stage: #0C0C0C;
+
+  --iara-ui: 12.5px;
+  --iara-ui-sm: 11px;
+}
+
+[data-theme="light"] {
+  --iara-hover: rgba(0, 0, 0, 0.05);
+  --iara-hover-strong: rgba(0, 0, 0, 0.09);
+  --iara-sunken: rgba(0, 0, 0, 0.05);
+  --iara-chrome: #FFFFFF;
+  --iara-chrome-alt: #F3F5F7;
+  /* O palco continua escuro: cor de imagem se julga sobre neutro escuro. */
+  --iara-stage: #141414;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--iara-ui);
+}
+
+body {
+  background-color: var(--paje-color-bg);
+  background-image:
+    linear-gradient(rgba(8, 8, 8, 0.66), rgba(8, 8, 8, 0.84)),
+    url('../../../paje-branding/output/wallpapers/master/shamanic_constellation.png');
+  background-size: cover;
+  background-position: center;
+}
+
+[data-theme="light"] body {
+  background-image:
+    linear-gradient(rgba(245, 247, 250, 0.74), rgba(228, 231, 235, 0.86)),
+    url('../../../paje-branding/output/wallpapers/master/paje_default.png');
+}
+
+[hidden] { display: none !important; }
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--paje-color-border) transparent;
+}
+
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-thumb {
+  background-color: var(--paje-color-border);
+  border: 3px solid transparent;
+  background-clip: content-box;
+  border-radius: var(--paje-radius-full);
+}
+*::-webkit-scrollbar-thumb:hover { background-color: var(--paje-color-primary); }
+*::-webkit-scrollbar-track, *::-webkit-scrollbar-corner { background: transparent; }
+
+::selection { background-color: var(--iara-tint-strong); color: var(--paje-color-text); }
+
+/* ---------------------------- peças comuns ---------------------------- */
+
+.iara-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  border-radius: var(--paje-radius-md);
+  color: var(--paje-color-text-muted);
+  cursor: pointer;
+  transition: background-color var(--paje-transition-fast), color var(--paje-transition-fast);
+}
+
+.iara-icon-btn:hover:not(:disabled) { background-color: var(--iara-hover); color: var(--paje-color-text); }
+.iara-icon-btn:disabled { opacity: 0.3; cursor: default; }
+.iara-icon-btn.is-sm { width: 24px; height: 24px; }
+.iara-icon-btn.is-active { color: var(--paje-color-primary); background-color: var(--iara-tint); }
+
+.iara-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--paje-space-2);
+  height: 30px;
+  padding: 0 var(--paje-space-3);
+  border-radius: var(--paje-radius-full);
+  border: 1px solid var(--paje-color-border);
+  font-size: var(--iara-ui);
+  color: var(--paje-color-text);
+  cursor: pointer;
+  transition: all var(--paje-transition-fast);
+}
+
+.iara-pill-btn:hover { border-color: var(--paje-color-primary); background-color: var(--iara-tint); }
+
+.iara-text-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--paje-space-2);
+  padding: var(--paje-space-2) var(--paje-space-3);
+  border-radius: var(--paje-radius-md);
+  font-size: var(--iara-ui-sm);
+  color: var(--paje-color-text-muted);
+  cursor: pointer;
+}
+
+.iara-text-btn:hover { background-color: var(--iara-hover); color: var(--paje-color-text); }
+
+.iara-icon-btn:focus-visible,
+.iara-pill-btn:focus-visible,
+.iara-generate:focus-visible,
+.iara-chip:focus-visible {
+  outline: 2px solid var(--paje-color-primary);
+  outline-offset: 2px;
+}

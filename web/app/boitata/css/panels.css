@@ -1,0 +1,321 @@
+/* ==========================================================================
+   Boitatá — Painéis administrativos
+   ========================================================================== */
+
+boitata-panels {
+  flex: 0 0 var(--boi-panels-width);
+  width: var(--boi-panels-width);
+  display: flex;
+  min-height: 0;
+  /* Sem isto o conteúdo intrínseco (abas, valores) alarga o painel e vaza
+     para fora da janela. */
+  min-width: 0;
+  overflow: hidden;
+  border-left: 1px solid var(--paje-color-border-subtle);
+  background-color: var(--boi-chrome);
+}
+
+.boi-panels {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* --------------------------------- abas --------------------------------- */
+
+.boi-tabs {
+  display: flex;
+  /* Cinco painéis não cabem numa linha de 330px: quebrar é melhor que
+     esconder metade deles atrás de uma rolagem horizontal. */
+  flex-wrap: wrap;
+  flex: 0 0 auto;
+  padding: var(--paje-space-2) var(--paje-space-2) 0;
+  gap: 2px;
+  border-bottom: 1px solid var(--paje-color-border-subtle);
+}
+
+.boi-tab {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: var(--paje-space-2) var(--paje-space-2);
+  border-radius: var(--paje-radius-sm) var(--paje-radius-sm) 0 0;
+  font-size: 10.5px;
+  color: var(--paje-color-text-muted);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--paje-transition-fast), background-color var(--paje-transition-fast);
+}
+
+.boi-tab:hover { color: var(--paje-color-text); background-color: var(--boi-hover); }
+
+.boi-tab.is-active {
+  color: var(--paje-color-primary);
+  background-color: var(--boi-tint);
+  box-shadow: inset 0 -2px 0 var(--paje-color-primary);
+}
+
+.boi-panel-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--paje-space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--paje-space-5);
+}
+
+.boi-panel-empty,
+.boi-panel-note {
+  font-size: var(--boi-ui-sm);
+  color: var(--paje-color-text-muted);
+  line-height: 1.6;
+}
+
+.boi-panel-note {
+  padding-top: var(--paje-space-2);
+  border-top: 1px solid var(--paje-color-border-subtle);
+  opacity: 0.8;
+}
+
+.boi-panel-section { display: flex; flex-direction: column; gap: var(--paje-space-3); }
+
+.boi-panel-section h3 {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--paje-color-primary);
+}
+
+.boi-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--paje-space-3);
+}
+
+/* ------------------------------ tabelas de dados ------------------------------ */
+
+.boi-rows { display: flex; flex-direction: column; gap: var(--paje-space-2); }
+
+.boi-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--paje-space-3);
+  font-size: var(--boi-ui-sm);
+}
+
+.boi-row dt { color: var(--paje-color-text-muted); flex: 0 0 auto; }
+
+.boi-row dd {
+  min-width: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.boi-row .is-warn { color: var(--paje-color-warning); }
+
+.boi-meter {
+  height: 5px;
+  border-radius: var(--paje-radius-full);
+  background-color: var(--paje-color-border);
+  overflow: hidden;
+}
+
+.boi-meter-fill {
+  height: 100%;
+  border-radius: var(--paje-radius-full);
+  background: linear-gradient(90deg, var(--paje-color-accent), var(--paje-color-primary));
+  transition: width var(--paje-transition-fast);
+}
+
+/* -------------------------------- capítulos -------------------------------- */
+
+.boi-chapters { display: flex; flex-direction: column; gap: 1px; }
+
+.boi-chapter-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--paje-space-3);
+  padding: var(--paje-space-2);
+  border-radius: var(--paje-radius-sm);
+  font-size: var(--boi-ui-sm);
+  color: var(--paje-color-text);
+  cursor: pointer;
+  text-align: left;
+  transition: background-color var(--paje-transition-fast);
+}
+
+.boi-chapter-item:hover { background-color: var(--boi-hover); }
+
+.boi-chapter-item code {
+  font-family: var(--paje-font-mono);
+  font-size: 10px;
+  color: var(--paje-color-text-muted);
+}
+
+/* -------------------------------- controles -------------------------------- */
+
+.boi-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--paje-space-1);
+  font-size: var(--boi-ui-sm);
+  color: var(--paje-color-text-muted);
+}
+
+.boi-field .paje-select {
+  padding: var(--paje-space-2);
+  font-size: var(--boi-ui);
+  color: var(--paje-color-text);
+  background-color: var(--boi-sunken);
+  border: 1px solid var(--paje-color-border);
+  border-radius: var(--paje-radius-md);
+}
+
+/* Interruptor de ligar/desligar do painel. */
+.boi-switch { position: relative; display: inline-flex; cursor: pointer; }
+.boi-switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+
+.boi-switch span {
+  width: 34px;
+  height: 19px;
+  border-radius: var(--paje-radius-full);
+  background-color: var(--paje-color-border);
+  transition: background-color var(--paje-transition-fast);
+}
+
+.boi-switch span::after {
+  content: '';
+  display: block;
+  width: 15px;
+  height: 15px;
+  margin: 2px;
+  border-radius: var(--paje-radius-full);
+  background-color: #FFFFFF;
+  transition: transform var(--paje-transition-fast);
+}
+
+.boi-switch input:checked + span { background-color: var(--paje-color-primary); }
+.boi-switch input:checked + span::after { transform: translateX(15px); }
+.boi-switch input:focus-visible + span { outline: 2px solid var(--paje-color-primary); outline-offset: 2px; }
+
+/* ------------------------------- equalizador ------------------------------- */
+
+.boi-eq {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2px;
+  padding: var(--paje-space-3) 0;
+  transition: opacity var(--paje-transition-fast);
+}
+
+.boi-eq.is-off,
+.boi-sliders.is-off { opacity: 0.4; pointer-events: none; }
+
+.boi-eq-band {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.boi-eq-band.is-preamp { margin-right: var(--paje-space-2); padding-right: var(--paje-space-2); border-right: 1px solid var(--paje-color-border-subtle); }
+
+/* Controles verticais: writing-mode é a forma padronizada (appearance: slider-vertical está sendo removida). */
+.boi-eq-slider {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 16px;
+  height: 108px;
+  cursor: pointer;
+  accent-color: var(--paje-color-primary);
+}
+
+.boi-eq-value {
+  font-family: var(--paje-font-mono);
+  font-size: 9px;
+  color: var(--paje-color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.boi-eq-label { font-size: 8.5px; color: var(--paje-color-text-muted); }
+
+/* ---------------------------- ajustes de imagem ---------------------------- */
+
+.boi-sliders { display: flex; flex-direction: column; gap: var(--paje-space-3); }
+
+.boi-slider-row {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr) 46px;
+  align-items: center;
+  gap: var(--paje-space-2);
+  font-size: var(--boi-ui-sm);
+}
+
+.boi-slider-label { color: var(--paje-color-text-muted); }
+
+.boi-slider-row input[type="range"] {
+  width: 100%;
+  accent-color: var(--paje-color-primary);
+  cursor: pointer;
+}
+
+.boi-slider-row output {
+  text-align: right;
+  font-family: var(--paje-font-mono);
+  font-size: 10px;
+  color: var(--paje-color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------- sincronia --------------------------------- */
+
+.boi-stepper-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--paje-space-3);
+  font-size: var(--boi-ui-sm);
+  color: var(--paje-color-text-muted);
+}
+
+.boi-stepper {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  border: 1px solid var(--paje-color-border);
+  border-radius: var(--paje-radius-md);
+  overflow: hidden;
+}
+
+.boi-stepper button {
+  width: 28px;
+  height: 26px;
+  background-color: var(--boi-sunken);
+  color: var(--paje-color-text);
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  transition: background-color var(--paje-transition-fast);
+}
+
+.boi-stepper button:hover { background-color: var(--paje-color-primary); color: #FFFFFF; }
+
+.boi-stepper output {
+  min-width: 72px;
+  padding: 0 var(--paje-space-2);
+  text-align: center;
+  font-family: var(--paje-font-mono);
+  font-size: 10.5px;
+  color: var(--paje-color-text);
+  font-variant-numeric: tabular-nums;
+}

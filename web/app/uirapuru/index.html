@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Uirapuru — Player de Música do Saci OS</title>
+  <meta name="description" content="Player de música do Saci OS: biblioteca local, playlists, fila e player persistente.">
+  <link rel="icon" href="./image/logo/logo.png" type="image/png">
+
+  <!-- Design system do Pajé -->
+  <link rel="stylesheet" href="/paje-ui/css/paje.css">
+
+  <!-- Camada visual do Uirapuru -->
+  <link rel="stylesheet" href="./css/uirapuru.css">
+</head>
+
+<body>
+
+  <div class="uira-app-window">
+    <!-- Navegação entre telas, busca e controles de janela -->
+    <uirapuru-titlebar></uirapuru-titlebar>
+
+    <div class="uira-body">
+      <!-- Identidade, navegação principal e playlists -->
+      <uirapuru-sidebar></uirapuru-sidebar>
+
+      <!-- Início, busca, biblioteca, álbum, artista, playlist -->
+      <uirapuru-view></uirapuru-view>
+
+      <!-- Capa grande e fila (F7) -->
+      <uirapuru-now-playing></uirapuru-now-playing>
+    </div>
+
+    <!-- Barra persistente: acompanha qualquer tela -->
+    <uirapuru-player-bar></uirapuru-player-bar>
+  </div>
+
+  <script type="module" src="./js/uirapuru.js"></script>
+  <details style="position:fixed;right:1rem;bottom:4.5rem;z-index:100;background:#18232e;color:white;border-radius:8px;padding:.7rem">
+    <summary>Abrir áudio local</summary>
+    <input type="file" aria-label="Escolher áudio" accept="audio/*" id="local-media-file">
+    <audio controls style="display:block;max-width:min(70vw,640px);max-height:55vh"></audio>
+  </details>
+  <script type="module" src="/paje-ui/js/local-media.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,44 @@
+/* Pajé UI — Layout Utilities */
+.paje-container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 var(--paje-space-4);
+}
+
+.paje-flex {
+  display: flex;
+}
+
+.paje-flex-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.paje-flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.paje-items-center {
+  align-items: center;
+}
+
+.paje-justify-between {
+  justify-content: space-between;
+}
+
+.paje-gap-1 { gap: var(--paje-space-1); }
+.paje-gap-2 { gap: var(--paje-space-2); }
+.paje-gap-3 { gap: var(--paje-space-3); }
+.paje-gap-4 { gap: var(--paje-space-4); }
+
+.paje-grid {
+  display: grid;
+  gap: var(--paje-space-4);
+}
+
+.paje-grid-2 { grid-template-columns: repeat(2, 1fr); }
+.paje-grid-3 { grid-template-columns: repeat(3, 1fr); }
+.paje-grid-4 { grid-template-columns: repeat(4, 1fr); }

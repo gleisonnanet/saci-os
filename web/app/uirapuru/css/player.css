@@ -1,0 +1,380 @@
+/* ==========================================================================
+   Uirapuru — Barra do player e painel de reprodução
+   ========================================================================== */
+
+uirapuru-player-bar { display: block; flex: 0 0 auto; }
+
+.uira-player {
+  height: var(--uira-player-height);
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(320px, 2fr) minmax(180px, 1fr);
+  align-items: center;
+  gap: var(--paje-space-4);
+  padding: 0 var(--paje-space-4);
+  background: linear-gradient(180deg, var(--uira-chrome), var(--uira-chrome-alt));
+  border-top: 1px solid var(--paje-color-border-subtle);
+}
+
+/* ------------------------------ faixa atual ------------------------------ */
+
+.uira-player-track {
+  display: flex;
+  align-items: center;
+  gap: var(--paje-space-3);
+  min-width: 0;
+}
+
+.uira-player-idle {
+  display: flex;
+  align-items: center;
+  gap: var(--paje-space-2);
+  color: var(--paje-color-text-muted);
+  font-size: var(--uira-ui-sm);
+}
+
+.uira-player-names {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.uira-player-title {
+  font-size: var(--paje-font-size-sm);
+  font-weight: var(--paje-font-weight-medium);
+  color: var(--paje-color-text);
+  cursor: pointer;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.uira-player-artist {
+  font-size: var(--uira-ui-sm);
+  color: var(--paje-color-text-muted);
+  cursor: pointer;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.uira-player-title:hover,
+.uira-player-artist:hover { text-decoration: underline; }
+
+/* ------------------------------- transporte ------------------------------- */
+
+.uira-player-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.uira-transport {
+  display: flex;
+  align-items: center;
+  gap: var(--paje-space-2);
+}
+
+.uira-play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--paje-radius-full);
+  background-color: var(--paje-color-text);
+  color: var(--uira-chrome);
+  cursor: pointer;
+  transition: transform var(--paje-transition-fast), background-color var(--paje-transition-fast);
+}
+
+.uira-play:hover { transform: scale(1.07); background-color: var(--paje-color-primary); color: #FFFFFF; }
+
+.uira-progress {
+  display: flex;
+  align-items: center;
+  gap: var(--paje-space-3);
+  width: 100%;
+}
+
+.uira-time {
+  flex: 0 0 auto;
+  width: 38px;
+  font-size: 10.5px;
+  color: var(--paje-color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.uira-time:last-child { text-align: right; }
+
+/* ---------------------------- barras deslizantes ---------------------------- */
+
+.uira-bar {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  height: 16px;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.uira-bar.is-volume { flex: 0 0 88px; }
+
+.uira-bar-track {
+  position: relative;
+  width: 100%;
+  height: 4px;
+  border-radius: var(--paje-radius-full);
+  background-color: var(--paje-color-border);
+  overflow: visible;
+}
+
+.uira-bar-fill {
+  position: relative;
+  height: 100%;
+  width: 0;
+  border-radius: var(--paje-radius-full);
+  background-color: var(--paje-color-text-muted);
+  transition: background-color var(--paje-transition-fast);
+}
+
+/* O pino só aparece no hover — como em qualquer player moderno. */
+.uira-bar-fill::after {
+  content: '';
+  position: absolute;
+  right: -6px;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  transform: translateY(-50%) scale(0);
+  border-radius: var(--paje-radius-full);
+  background-color: var(--paje-color-text);
+  box-shadow: var(--paje-shadow-sm);
+  transition: transform var(--paje-transition-fast);
+}
+
+.uira-bar:hover .uira-bar-fill,
+.uira-bar.is-scrubbing .uira-bar-fill { background-color: var(--paje-color-primary); }
+
+.uira-bar:hover .uira-bar-fill::after,
+.uira-bar.is-scrubbing .uira-bar-fill::after,
+.uira-bar:focus-visible .uira-bar-fill::after { transform: translateY(-50%) scale(1); }
+
+.uira-bar:focus-visible { outline: 2px solid var(--paje-color-primary); outline-offset: 3px; border-radius: var(--paje-radius-full); }
+
+.uira-player-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--paje-space-2);
+}
+
+/* ========================================================================
+   Painel de reprodução
+   ======================================================================== */
+
+uirapuru-now-playing {
+  flex: 0 0 var(--uira-np-width);
+  width: var(--uira-np-width);
+  display: flex;
+  min-height: 0;
+}
+
+.uira-np {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  padding: var(--paje-space-4);
+  border-radius: var(--paje-radius-lg);
+  background-color: var(--uira-stage);
+}
+
+/* A capa corrente, desfocada, ilumina o painel inteiro. */
+.uira-np-glow {
+  position: absolute;
+  inset: -30% -30% auto;
+  height: 70%;
+  background-size: cover;
+  background-position: center;
+  filter: blur(54px) saturate(1.6) brightness(0.55);
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+.uira-np-head,
+.uira-np-cover,
+.uira-np-info,
+.uira-np-actions,
+.uira-queue { position: relative; }
+
+.uira-np-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--paje-space-2);
+  margin-bottom: var(--paje-space-4);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--paje-color-text-muted);
+}
+
+.uira-np-head span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.uira-np-cover {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: var(--paje-radius-lg);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.6);
+}
+
+.uira-np-cover .uira-cover-art { width: 100%; height: 100%; }
+
+.uira-np-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: var(--paje-space-4);
+}
+
+.uira-np-title {
+  font-size: var(--paje-font-size-lg);
+  font-weight: var(--paje-font-weight-semibold);
+  color: var(--paje-color-text);
+  cursor: pointer;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.uira-np-artist {
+  font-size: var(--paje-font-size-sm);
+  color: var(--paje-color-text-muted);
+  cursor: pointer;
+  text-align: left;
+}
+
+.uira-np-title:hover, .uira-np-artist:hover { text-decoration: underline; }
+
+.uira-np-actions {
+  display: flex;
+  gap: var(--paje-space-2);
+  margin-top: var(--paje-space-3);
+  padding-bottom: var(--paje-space-4);
+  border-bottom: 1px solid var(--paje-color-border-subtle);
+}
+
+.uira-np-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--paje-space-2);
+  height: 100%;
+  text-align: center;
+  color: var(--paje-color-text-muted);
+}
+
+.uira-np-empty paje-symbol { opacity: 0.25; }
+.uira-np-empty p { font-size: var(--paje-font-size-sm); }
+.uira-np-empty span { font-size: var(--uira-ui-sm); opacity: 0.75; }
+
+/* ---------------------------------- fila ---------------------------------- */
+
+.uira-queue {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  margin-top: var(--paje-space-4);
+}
+
+.uira-queue-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: var(--paje-space-2);
+}
+
+.uira-queue-head h3 { font-size: var(--paje-font-size-sm); }
+.uira-queue-head span { font-size: 10.5px; color: var(--paje-color-text-muted); }
+
+.uira-queue-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.uira-queue-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--paje-space-3);
+  padding: var(--paje-space-2);
+  border-radius: var(--paje-radius-md);
+  cursor: pointer;
+  transition: background-color var(--paje-transition-fast);
+}
+
+.uira-queue-item:hover { background-color: var(--uira-hover); }
+
+.uira-queue-names { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+
+.uira-queue-names strong {
+  font-size: var(--uira-ui);
+  font-weight: var(--paje-font-weight-medium);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.uira-queue-names span {
+  font-size: 10.5px;
+  color: var(--paje-color-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.uira-queue-duration {
+  font-size: 10.5px;
+  color: var(--paje-color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.uira-queue-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--paje-radius-full);
+  color: var(--paje-color-text-muted);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--paje-transition-fast), background-color var(--paje-transition-fast);
+}
+
+.uira-queue-item:hover .uira-queue-remove { opacity: 1; }
+.uira-queue-remove:hover { background-color: var(--paje-color-danger); color: #FFFFFF; }
+
+.uira-queue-empty {
+  padding: var(--paje-space-3);
+  font-size: var(--uira-ui-sm);
+  color: var(--paje-color-text-muted);
+}

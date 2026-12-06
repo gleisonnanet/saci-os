@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jurupari — Painel de Controle do Saci OS</title>
+  <meta name="description" content="Painel de controle do Saci OS: áudio, tela, câmeras, rede e os serviços de inteligência artificial da casa.">
+
+  <!-- Design system do Pajé -->
+  <link rel="stylesheet" href="/paje-ui/css/paje.css">
+
+  <!-- Camada visual do Jurupari -->
+  <link rel="stylesheet" href="./css/jurupari.css">
+</head>
+
+<body>
+
+  <div class="jur-app-window">
+    <!-- Marca, busca de seção e controles de janela -->
+    <jurupari-titlebar></jurupari-titlebar>
+
+    <div class="jur-body">
+      <!-- As seções do painel -->
+      <jurupari-sidebar></jurupari-sidebar>
+
+      <main class="jur-panes" id="jur-panes">
+        <jurupari-overview data-section="visao"></jurupari-overview>
+        <jurupari-audio    data-section="audio"></jurupari-audio>
+        <jurupari-display  data-section="tela"></jurupari-display>
+        <jurupari-network  data-section="rede"></jurupari-network>
+        <jurupari-ai       data-section="ia"></jurupari-ai>
+      </main>
+    </div>
+
+    <!-- Estado do backend e da última leitura -->
+    <jurupari-statusbar></jurupari-statusbar>
+  </div>
+
+  <script type="module" src="./js/jurupari.js"></script>
+</body>
+
+</html>

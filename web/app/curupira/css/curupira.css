@@ -1,0 +1,171 @@
+/* ==========================================================================
+   Curupira — Navegador do Saci OS
+   ========================================================================== */
+
+@import url('shell.css');
+@import url('viewport.css');
+@import url('pages.css');
+
+:root {
+  --cur-tabbar-height: 42px;
+  --cur-toolbar-height: 46px;
+  --cur-bookmarks-height: 34px;
+  --cur-info-width: 300px;
+  --cur-window-inset: 18px;
+
+  --cur-hover: rgba(255, 255, 255, 0.07);
+  --cur-hover-strong: rgba(255, 255, 255, 0.12);
+  --cur-sunken: rgba(0, 0, 0, 0.32);
+  --cur-tint: rgba(230, 126, 34, 0.16);
+  --cur-tint-strong: rgba(230, 126, 34, 0.3);
+  --cur-chrome: #171717;
+  --cur-chrome-alt: #1F1F1F;
+  --cur-stage: #0F0F0F;
+
+  --cur-ui: 12.5px;
+  --cur-ui-sm: 11px;
+}
+
+[data-theme="light"] {
+  --cur-hover: rgba(0, 0, 0, 0.05);
+  --cur-hover-strong: rgba(0, 0, 0, 0.09);
+  --cur-sunken: rgba(0, 0, 0, 0.05);
+  --cur-chrome: #FFFFFF;
+  --cur-chrome-alt: #F2F4F7;
+  --cur-stage: #FFFFFF;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--cur-ui);
+}
+
+body {
+  background-color: var(--paje-color-bg);
+  background-image:
+    linear-gradient(rgba(8, 8, 8, 0.64), rgba(8, 8, 8, 0.84)),
+    url('../../../paje-branding/output/wallpapers/master/paje_dark_tribal.png');
+  background-size: cover;
+  background-position: center;
+}
+
+[data-theme="light"] body {
+  background-image:
+    linear-gradient(rgba(245, 247, 250, 0.74), rgba(228, 231, 235, 0.86)),
+    url('../../../paje-branding/output/wallpapers/master/paje_default.png');
+}
+
+[hidden] { display: none !important; }
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--paje-color-border) transparent;
+}
+
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-thumb {
+  background-color: var(--paje-color-border);
+  border: 3px solid transparent;
+  background-clip: content-box;
+  border-radius: var(--paje-radius-full);
+}
+*::-webkit-scrollbar-thumb:hover { background-color: var(--paje-color-primary); }
+*::-webkit-scrollbar-track, *::-webkit-scrollbar-corner { background: transparent; }
+
+::selection { background-color: var(--cur-tint-strong); color: var(--paje-color-text); }
+
+kbd {
+  font-family: var(--paje-font-mono);
+  font-size: 9.5px;
+  padding: 1px 5px;
+  border-radius: var(--paje-radius-sm);
+  background-color: var(--cur-sunken);
+  border: 1px solid var(--paje-color-border);
+  color: var(--paje-color-text-muted);
+}
+
+/* ---------------------------- peças comuns ---------------------------- */
+
+.cur-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  border-radius: var(--paje-radius-full);
+  color: var(--paje-color-text-muted);
+  cursor: pointer;
+  transition: background-color var(--paje-transition-fast), color var(--paje-transition-fast);
+}
+
+.cur-icon-btn:hover:not(:disabled) { background-color: var(--cur-hover); color: var(--paje-color-text); }
+.cur-icon-btn:disabled { opacity: 0.3; cursor: default; }
+.cur-icon-btn.is-sm { width: 24px; height: 24px; }
+.cur-icon-btn.is-on { color: var(--paje-color-accent); }
+
+.cur-text-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--paje-space-2);
+  padding: var(--paje-space-2) var(--paje-space-3);
+  border-radius: var(--paje-radius-md);
+  font-size: var(--cur-ui-sm);
+  color: var(--paje-color-text-muted);
+  cursor: pointer;
+  transition: background-color var(--paje-transition-fast), color var(--paje-transition-fast);
+}
+
+.cur-text-btn:hover { background-color: var(--cur-hover); color: var(--paje-color-text); }
+.cur-text-btn.is-danger:hover { background-color: rgba(231, 76, 60, 0.14); color: var(--paje-color-danger); }
+
+.cur-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--paje-space-2);
+  padding: var(--paje-space-2) var(--paje-space-4);
+  border-radius: var(--paje-radius-full);
+  border: 1px solid var(--paje-color-border);
+  font-size: var(--cur-ui);
+  color: var(--paje-color-text);
+  cursor: pointer;
+  transition: all var(--paje-transition-fast);
+}
+
+.cur-pill-btn:hover { border-color: var(--paje-color-primary); background-color: var(--cur-tint); }
+
+.cur-pill-btn.is-primary {
+  background-color: var(--paje-color-primary);
+  border-color: transparent;
+  color: #FFFFFF;
+}
+
+.cur-pill-btn.is-primary:hover { background-color: var(--paje-color-primary-dark); }
+
+.cur-icon-btn:focus-visible,
+.cur-pill-btn:focus-visible,
+.cur-text-btn:focus-visible {
+  outline: 2px solid var(--paje-color-primary);
+  outline-offset: 2px;
+}
+
+/* Indicador de carregamento das abas. */
+.cur-spinner {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--paje-color-border);
+  border-top-color: var(--paje-color-primary);
+  border-radius: var(--paje-radius-full);
+  animation: cur-spin 0.7s linear infinite;
+}
+
+@keyframes cur-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cur-spinner { animation-duration: 2s; }
+}

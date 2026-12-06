@@ -1,0 +1,37 @@
+/* Pajé UI — Surfaces & Cards */
+.paje-surface {
+  background-color: var(--paje-color-surface);
+  border: 1px solid var(--paje-color-border);
+  border-radius: var(--paje-radius-md);
+}
+
+.paje-surface-elevated {
+  background-color: var(--paje-color-surface-elevated);
+  border: 1px solid var(--paje-color-border);
+  border-radius: var(--paje-radius-lg);
+  box-shadow: var(--paje-shadow-md);
+}
+
+.paje-card-header {
+  padding: var(--paje-space-4);
+  border-bottom: 1px solid var(--paje-color-border-subtle);
+  font-weight: var(--paje-font-weight-semibold);
+  font-size: var(--paje-font-size-lg);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.paje-card-body {
+  padding: var(--paje-space-4);
+}
+
+.paje-card-footer {
+  padding: var(--paje-space-3) var(--paje-space-4);
+  border-top: 1px solid var(--paje-color-border-subtle);
+  background-color: rgba(0, 0, 0, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--paje-space-2);
+}

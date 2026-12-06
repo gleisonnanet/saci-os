@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Boitatá — Player de Vídeo do Saci OS</title>
+  <meta name="description" content="Player de vídeo do Saci OS: transporte completo, lista de reprodução e painéis administrativos.">
+  <link rel="icon" href="/app/boitata/image/logo/logo.png" type="image/png">
+
+  <!-- Design system do Pajé -->
+  <link rel="stylesheet" href="/paje-ui/css/paje.css">
+  <!-- Camada visual do Boitatá -->
+  <link rel="stylesheet" href="/app/boitata/css/boitata.css">
+</head>
+
+<body>
+
+  <div class="boi-app-window">
+    <!-- Mídia, Reprodução, Áudio, Vídeo, Legenda, Ferramentas -->
+    <boitata-menu-bar></boitata-menu-bar>
+
+    <div class="boi-body">
+      <!-- Vídeo e transporte -->
+      <boitata-stage></boitata-stage>
+
+      <!-- Painéis administrativos (Ctrl+P) -->
+      <boitata-panels></boitata-panels>
+    </div>
+
+    <!-- Lista de reprodução (Ctrl+L) -->
+    <boitata-playlist></boitata-playlist>
+  </div>
+
+  <script type="module" src="/app/boitata/js/boitata.js"></script>
+  <details style="position:fixed;right:1rem;bottom:4.5rem;z-index:100;background:#18232e;color:white;border-radius:8px;padding:.7rem">
+    <summary>Abrir vídeo local</summary>
+    <input type="file" aria-label="Escolher vídeo" accept="video/*" id="local-media-file">
+    <video controls style="display:block;max-width:min(70vw,640px);max-height:55vh"></video>
+  </details>
+  <script type="module" src="/paje-ui/js/local-media.js"></script>
+</body>
+
+</html>

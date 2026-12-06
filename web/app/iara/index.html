@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iara — Estúdio de Imagem do Saci OS</title>
+  <meta name="description" content="Estúdio de imagem do Saci OS integrado ao ComfyUI: descrição, geração, ajustes e exportação.">
+  <link rel="icon" href="./image/logo/logo.png" type="image/png">
+
+  <!-- Design system do Pajé -->
+  <link rel="stylesheet" href="/paje-ui/css/paje.css">
+
+  <!-- Camada visual da Iara -->
+  <link rel="stylesheet" href="./css/iara.css">
+</head>
+
+<body>
+
+  <div class="iara-app-window">
+    <!-- Identidade, arquivo e estado dos serviços -->
+    <iara-toolbar></iara-toolbar>
+
+    <div class="iara-body">
+      <!-- Canvas: o que se vê é o que se exporta -->
+      <iara-stage></iara-stage>
+
+      <!-- Geração e ajustes -->
+      <iara-panel></iara-panel>
+    </div>
+
+    <!-- Histórico de gerações (F9) -->
+    <iara-gallery></iara-gallery>
+  </div>
+
+  <script type="module" src="./js/iara.js"></script>
+</body>
+
+</html>
