@@ -6,6 +6,14 @@ Este repositório acompanha o livro **“Construindo um Sistema Operacional com 
 
 > **Edição de laboratório.** Validada em QEMU/KVM, amd64, boot BIOS, em disco virtual vazio. O instalador **apaga o disco de destino** e, por segurança, só grava em um disco QEMU com o serial `SACI-LAB-EMPTY` e sem partições. Não use em um PC físico sem adaptar e testar.
 
+## Tribo OS em imagens
+
+Capturas da evolução do projeto após a edição do livro.
+
+![Desktop do totem com a Loja, o Saci, o Beethoven e as Configurações do Sistema](midia/tribo-os/Tribo-OS-desktop-e-aplicativos.jpg)
+
+![Boot e instalação em QEMU, seguidos do primeiro desktop no totem físico](midia/tribo-os/Tribo-OS-boot-e-instalacao.jpg)
+
 ## Comece em 1 minuto, sem VM
 
 ```sh
