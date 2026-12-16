@@ -49,6 +49,8 @@ def load():
     if root.resolve() == Path(__file__).with_name("saci_files").resolve():
         from servidor.seletor import picker
         from servidor.etiquetas import router as etiquetas
+        from servidor.miniaturas import router as miniaturas
+        app.include_router(miniaturas)
         # Keep only one handler for each decorated Workspace operation.
         overrides = {(r.path, method) for r in etiquetas.routes for method in r.methods}
         router.routes[:] = [r for r in router.routes if not any(
