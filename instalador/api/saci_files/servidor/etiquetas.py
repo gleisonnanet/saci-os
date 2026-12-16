@@ -16,6 +16,44 @@ lock = RLock()
 engine = None
 
 
+# Modelos da conta, sem criar ou alterar arquivos do usuário.
+STARTER_TAGS = [
+    ('Projetos', '#528CF1', None),
+    ('Em andamento', '#2AB892', 'Projetos'),
+    ('A revisar', '#E99C36', 'Projetos'),
+    ('Áreas', '#BC86EC', None),
+    ('Pessoal', '#D679BF', 'Áreas'),
+    ('Profissional', '#548FE6', 'Áreas'),
+    ('Estudos', '#8D83EC', 'Áreas'),
+    ('Recursos', '#16AD99', None),
+    ('Contato', '#32B7CB', 'Recursos'),
+    ('Pesquisa', '#32AD85', 'Recursos'),
+    ('Referência', '#ED8642', 'Recursos'),
+    ('Arquivado', '#969EAF', None),
+]
+STARTER_COLLECTIONS = {
+    'Contatos profissionais': {'Contato':'all_of', 'Profissional':'all_of'},
+    'Pesquisas em andamento': {'Pesquisa':'all_of', 'Em andamento':'all_of', 'Arquivado':'exclude'},
+    'Revisão pendente': {'A revisar':'all_of', 'Arquivado':'exclude'},
+}
+
+
+def seed_once(c):
+    c.exec_driver_sql('CREATE TABLE IF NOT EXISTS presets (version INTEGER PRIMARY KEY)')
+    if not c.exec_driver_sql('INSERT OR IGNORE INTO presets VALUES (1)').rowcount:
+        return
+    for name, color, parent in STARTER_TAGS:
+        key = name.casefold()
+        added = c.exec_driver_sql('INSERT OR IGNORE INTO tags VALUES (?,?,?)', (key,name,color)).rowcount
+        if parent and added:
+            c.exec_driver_sql('INSERT INTO hierarchy VALUES (?,?)', (key,parent.casefold()))
+    for name, filters in STARTER_COLLECTIONS.items():
+        key = name.casefold()
+        if c.exec_driver_sql('INSERT OR IGNORE INTO collections VALUES (?,?)', (key,name)).rowcount:
+            for tag,kind in filters.items():
+                c.exec_driver_sql('INSERT INTO filters VALUES (?,?,?)', (key,tag.casefold(),kind))
+
+
 def database():
     global engine
     if engine is None:
@@ -32,6 +70,7 @@ def database():
             c.exec_driver_sql('CREATE TABLE IF NOT EXISTS collections (id TEXT PRIMARY KEY, name TEXT NOT NULL)')
             c.exec_driver_sql('CREATE TABLE IF NOT EXISTS filters (collection TEXT, tag TEXT, kind TEXT, PRIMARY KEY(collection, tag))')
             c.exec_driver_sql('CREATE TABLE IF NOT EXISTS seen (path TEXT PRIMARY KEY)')
+            seed_once(c)
         engine = db
     return engine
 

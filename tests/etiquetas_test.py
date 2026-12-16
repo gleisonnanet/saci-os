@@ -29,13 +29,13 @@ note='Documents/Pessoal/contato.md'
 def test_search(client):
     assert client.post('/etiquetas/aplicar',json=dict(paths=[note,'Books'],tags=['Contato','contato'])).is_success
     assert client.post('/etiquetas/aplicar',json=dict(paths=[note],tags=['Profissional'])).is_success
-    assert client.get('/etiquetas').json()[0]['total']==2
+    assert next(t for t in client.get('/etiquetas').json() if t['name']=='Contato')['total']==2
     for q in ['all_of=contato,PROFISSIONAL','any_of=X,profissional','all_of=contato&exclude=profissional']:
         assert len(client.get('/etiquetas/buscar?'+q).json())==1
     assert client.post('/etiquetas/definir',json=dict(previous='Contato',name='Amigos',color='#abcd01')).is_success
     assert client.get('/item?path=Books').json()['tagStyles']==[dict(name='Amigos',color='#abcd01')]
     assert client.post('/etiquetas/definir',json=dict(previous='Amigos',merge=True,name='Profissional',color='#abcd01')).is_success
-    assert len(client.get('/etiquetas').json())==1
+    assert not any(t['name']=='Amigos' for t in client.get('/etiquetas').json())
 
 
 def test_move(client):
@@ -67,7 +67,7 @@ def test_security(client,tmp_path):
     (tmp_path/'Documents/link').symlink_to('/etc')
     for path in ['Documents/link','Documents/link/passwd','Documents/../Books','Documents/.privado','/etc/passwd']:
         assert client.post('/etiquetas/aplicar',json=dict(paths=[note,path],tags=['Erro'])).is_error
-    assert not client.get('/etiquetas').json()
+    assert not any(t['name']=='Erro' for t in client.get('/etiquetas').json())
 
 
 def test_edit_and_restart(client):
@@ -93,16 +93,38 @@ def test_batch_filter(client):
 def test_tree_and_collection(client):
     def define(name,parent=None,previous=None):
         return client.post('/etiquetas/definir',json=dict(name=name,parent=parent,previous=previous,color='#009966'))
-    assert define('Pesquisa').is_success
-    assert define('Arquitetura','Pesquisa').is_success
-    assert define('Pesquisa','Arquitetura','Pesquisa').status_code==409
-    assert client.post('/etiquetas/colecoes',json=dict(name='Ideias',filters={'Pesquisa':'all_of','Arquitetura':'exclude'})).is_success
-    assert define('Estudo',previous='Pesquisa').is_success
-    assert client.get('/etiquetas').json()[0]['parent']=='Estudo'
+    assert define('Leitura').is_success
+    assert define('Arquitetura','Leitura').is_success
+    assert define('Leitura','Arquitetura','Leitura').status_code==409
+    assert client.post('/etiquetas/colecoes',json=dict(name='Ideias',filters={'Leitura':'all_of','Arquitetura':'exclude'})).is_success
+    assert define('Estudo',previous='Leitura').is_success
+    assert next(t for t in client.get('/etiquetas').json() if t['name']=='Arquitetura')['parent']=='Estudo'
     tags.engine.dispose()
     tags.engine=None
-    assert client.get('/etiquetas/colecoes').json()[0]['filters']=={'Estudo':'all_of','Arquitetura':'exclude'}
+    assert next(t for t in client.get('/etiquetas/colecoes').json() if t['name']=='Ideias')['filters']=={'Estudo':'all_of','Arquitetura':'exclude'}
     assert client.post('/etiquetas/remover',json=dict(name='Estudo',kind='tag')).status_code==409
     assert client.post('/etiquetas/remover',json=dict(name='Ideias',kind='collection')).is_success
     assert client.post('/etiquetas/remover',json=dict(name='Estudo',kind='tag')).is_success
-    assert client.get('/etiquetas').json()[0]['parent'] is None
+    assert next(t for t in client.get('/etiquetas').json() if t['name']=='Arquitetura')['parent'] is None
+
+
+def test_defaults_and_restart(client):
+    assert len(client.get('/etiquetas').json())==12
+    assert len(client.get('/etiquetas/colecoes').json())==3
+    assert client.post('/etiquetas/remover',json={'name':'Estudos','kind':'tag'}).is_success
+    tags.engine.dispose()
+    tags.engine=None
+    assert 'Estudos' not in {t['name'] for t in client.get('/etiquetas').json()}
+    assert len(client.get('/etiquetas/colecoes').json())==3
+
+
+def test_upgrade_preserves_user_data(client):
+    with tags.database().begin() as c:
+        c.exec_driver_sql('DELETE FROM presets')
+        c.exec_driver_sql("UPDATE tags SET color='#123456' WHERE id='pesquisa'")
+        c.exec_driver_sql("DELETE FROM hierarchy WHERE child='pesquisa'")
+        c.exec_driver_sql("DELETE FROM filters WHERE tag='profissional'")
+        tags.seed_once(c)
+        assert c.exec_driver_sql("SELECT color FROM tags WHERE id='pesquisa'").scalar()=='#123456'
+        assert not c.exec_driver_sql("SELECT 1 FROM hierarchy WHERE child='pesquisa'").first()
+        assert not c.exec_driver_sql("SELECT 1 FROM filters WHERE tag='profissional'").first()
