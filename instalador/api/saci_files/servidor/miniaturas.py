@@ -20,6 +20,25 @@ def cover(book):
         files=[i for i in z.infolist() if Path(i.filename).suffix.lower() in images and i.file_size<=12*1024*1024]
         if not files:
             raise ValueError()
+        # Prefer the OPF cover even when an illustration comes first in the ZIP.
+        from xml.etree import ElementTree as ET
+        from urllib.parse import unquote
+        import posixpath
+        try:
+            def xml(name):
+                if z.getinfo(name).file_size>1024*1024:raise ValueError()
+                data=z.read(name)
+                if b'<!ENTITY' in data.upper():raise ValueError()
+                return ET.fromstring(data)
+            opf=xml('META-INF/container.xml').find('.//{*}rootfile').attrib['full-path']
+            package=xml(opf)
+            key=next((m.get('content') for m in package.iterfind('.//{*}meta') if m.get('name')=='cover'),None)
+            for item in package.iterfind('.//{*}item'):
+                if 'cover-image' in item.get('properties','').split() or (key and item.get('id')==key):
+                    path=posixpath.normpath(posixpath.join(posixpath.dirname(opf),unquote(item.attrib['href'])))
+                    if z.getinfo(path) in files:return io.BytesIO(z.read(path))
+        except (KeyError,ValueError,AttributeError,ET.ParseError):
+            pass
         files.sort(key=lambda i: not any(w in Path(i.filename).stem.lower() for w in ('cover','capa','portada')))
         return io.BytesIO(z.read(files[0]))
 
@@ -73,3 +92,5 @@ def thumbnail(path:str):
                     os.replace(tmp.name,cache)
             return Response(data,media_type='image/jpeg',status_code=200 if data else 204,
                             headers={'Cache-Control':'private, no-store'})
+
+from servidor import pacotes  # Register routes on the private gallery router.
