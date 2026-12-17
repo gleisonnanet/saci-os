@@ -1257,3 +1257,106 @@ def get_job(job_id: str):
     if not job:
         raise HTTPException(404)
     return job
+
+
+# ---------------- 6. Testador de ISO em VM QEMU (HD Virtual 80 GB + UEFI) ----------------
+VM_DISK = BUILDER_DIR / "saidas" / "tribo-test-disk.qcow2"
+VM_OVMF_VARS = BUILDER_DIR / "saidas" / "tribo-test-ovmf-vars.fd"
+VM_PROC: subprocess.Popen | None = None
+VM_LOCK = threading.Lock()
+
+
+def _ensure_vm_disk(disk_gb: int = 80):
+    VM_DISK.parent.mkdir(parents=True, exist_ok=True)
+    if not VM_DISK.is_file():
+        subprocess.run(["qemu-img", "create", "-f", "qcow2", str(VM_DISK), f"{disk_gb}G"], check=True)
+    if not VM_OVMF_VARS.is_file():
+        src_vars = Path("/usr/share/OVMF/OVMF_VARS_4M.fd")
+        if src_vars.is_file():
+            shutil.copy2(src_vars, VM_OVMF_VARS)
+
+
+@app.get("/api/studio/vm/status")
+def vm_status():
+    global VM_PROC
+    with VM_LOCK:
+        running = VM_PROC is not None and VM_PROC.poll() is None
+        if not running:
+            VM_PROC = None
+    return {
+        "running": running,
+        "disk_exists": VM_DISK.is_file(),
+        "disk_mb": round(VM_DISK.stat().st_size / (1024 * 1024), 1) if VM_DISK.is_file() else 0,
+        "disk_path": str(VM_DISK),
+    }
+
+
+class VmStartReq(BaseModel):
+    mode: str = "iso"  # "iso" ou "disk"
+    ram_mb: int = 4096
+    disk_gb: int = 80
+
+
+@app.post("/api/studio/vm/start")
+def vm_start(req: VmStartReq):
+    global VM_PROC
+    iso = BUILDER_DIR / "saidas" / "saci.iso"
+    if req.mode == "iso" and not iso.is_file():
+        raise HTTPException(404, "saci.iso ainda não foi gerada. Gere a ISO primeiro.")
+    with VM_LOCK:
+        if VM_PROC is not None and VM_PROC.poll() is None:
+            raise HTTPException(409, "A VM QEMU já está em execução.")
+        _ensure_vm_disk(max(40, min(250, req.disk_gb)))
+        ovmf_code = Path("/usr/share/OVMF/OVMF_CODE_4M.fd")
+        cmd = [
+            "qemu-system-x86_64",
+            "-machine", "q35,accel=kvm",
+            "-cpu", "host",
+            "-smp", "4",
+            "-m", str(max(2048, min(16384, req.ram_mb))),
+            "-vga", "virtio",
+            "-display", "gtk,gl=off",
+            "-drive", f"file={VM_DISK},if=virtio,format=qcow2",
+            "-netdev", "user,id=net0,hostfwd=tcp:127.0.0.1:18000-:8000",
+            "-device", "virtio-net-pci,netdev=net0",
+            "-usb", "-device", "usb-tablet",
+        ]
+        if ovmf_code.is_file() and VM_OVMF_VARS.is_file():
+            cmd += [
+                "-drive", f"if=pflash,format=raw,readonly=on,file={ovmf_code}",
+                "-drive", f"if=pflash,format=raw,file={VM_OVMF_VARS}",
+            ]
+        if req.mode == "iso":
+            cmd += ["-cdrom", str(iso), "-boot", "d"]
+        else:
+            cmd += ["-boot", "c"]
+        env = {**os.environ}
+        env.setdefault("DISPLAY", ":0")
+        VM_PROC = subprocess.Popen(cmd, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return {"ok": True, "pid": VM_PROC.pid, "mode": req.mode, "web_forward": "http://127.0.0.1:18000"}
+
+
+@app.post("/api/studio/vm/stop")
+def vm_stop():
+    global VM_PROC
+    with VM_LOCK:
+        if VM_PROC is not None and VM_PROC.poll() is None:
+            VM_PROC.terminate()
+            try:
+                VM_PROC.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                VM_PROC.kill()
+        VM_PROC = None
+    return {"ok": True}
+
+
+@app.post("/api/studio/vm/reset-disk")
+def vm_reset_disk():
+    global VM_PROC
+    with VM_LOCK:
+        if VM_PROC is not None and VM_PROC.poll() is None:
+            raise HTTPException(409, "Encerre a VM antes de zerar o disco virtual.")
+        VM_DISK.unlink(missing_ok=True)
+        VM_OVMF_VARS.unlink(missing_ok=True)
+        _ensure_vm_disk(80)
+    return {"ok": True, "disk_path": str(VM_DISK), "size_gb": 80}

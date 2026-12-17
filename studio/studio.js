@@ -17,7 +17,7 @@
       if (id === 'preview' && !document.getElementById('live-frame').src) loadPreviewTarget();
       if (id === 'packages') loadPackages();
       if (id === 'services') loadServices();
-      if (id === 'iso') { loadIsoInfo(); loadUsbDevices(); }
+      if (id === 'iso') { loadIsoInfo(); loadUsbDevices(); loadVmStatus(); }
     };
   });
 
@@ -396,6 +396,40 @@
       if (dsFrame) dsFrame.style.width = btn.dataset.vp;
     };
   });
+
+  // ---- 6. Testador de VM QEMU (HD Virtual 80 GB + UEFI) ----
+  async function loadVmStatus() {
+    const el = document.getElementById('vm-meta');
+    if (!el) return;
+    try {
+      const d = await (await fetch('/api/studio/vm/status')).json();
+      el.innerHTML = `Status: <strong>${d.running ? '🟢 VM em execução' : '⚪ Parada'}</strong><br>`
+        + `HD Virtual (80 GB qcow2): ${d.disk_exists ? d.disk_mb + ' MiB usados' : 'será criado ao iniciar'}<br>`
+        + `<small>Porta encaminhada: <code>http://127.0.0.1:18000</code></small>`;
+    } catch {}
+  }
+  const btnVmIso = document.getElementById('btn-vm-iso');
+  const btnVmDisk = document.getElementById('btn-vm-disk');
+  const btnVmStop = document.getElementById('btn-vm-stop');
+  const btnVmReset = document.getElementById('btn-vm-reset');
+  async function startVm(mode) {
+    const r = await fetch('/api/studio/vm/start', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode, ram_mb: 4096, disk_gb: 80 })
+    });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok) { toast(`VM QEMU iniciada (${mode === 'iso' ? 'Boot pela ISO' : 'HD Instalado'})!`); loadVmStatus(); }
+    else toast(d.detail || 'Erro ao iniciar VM QEMU.');
+  }
+  if (btnVmIso) btnVmIso.onclick = () => startVm('iso');
+  if (btnVmDisk) btnVmDisk.onclick = () => startVm('disk');
+  if (btnVmStop) btnVmStop.onclick = async () => { await fetch('/api/studio/vm/stop', { method: 'POST' }); toast('VM encerrada.'); loadVmStatus(); };
+  if (btnVmReset) btnVmReset.onclick = async () => {
+    const r = await fetch('/api/studio/vm/reset-disk', { method: 'POST' });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok) { toast('HD virtual de 80 GB zerado com sucesso!'); loadVmStatus(); }
+    else toast(d.detail || 'Erro ao zerar HD virtual.');
+  };
 
   loadIdentity();
 })();

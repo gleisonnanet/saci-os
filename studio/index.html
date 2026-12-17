@@ -359,7 +359,19 @@
             <button id="btn-build-iso" class="st-btn primary lg" type="button">Gerar Nova ISO Agora</button>
           </div>
           <div class="st-card">
-            <h3>2. Copiar para Pendrive USB</h3>
+            <h3>2. Testar ISO na VM (QEMU · HD 80 GB)</h3>
+            <div id="vm-meta" class="st-meta">Verificando disco virtual...</div>
+            <div class="st-row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+              <button id="btn-vm-iso" class="st-btn primary" type="button">Iniciar VM pela ISO</button>
+              <button id="btn-vm-disk" class="st-btn" type="button">Iniciar pelo HD Instalado</button>
+            </div>
+            <div class="st-row" style="gap:6px;flex-wrap:wrap;">
+              <button id="btn-vm-stop" class="st-btn" type="button">Parar VM</button>
+              <button id="btn-vm-reset" class="st-btn" type="button">Zerar HD Virtual (80 GB)</button>
+            </div>
+          </div>
+          <div class="st-card">
+            <h3>3. Copiar para Pendrive USB</h3>
             <div class="st-row" style="margin-bottom:10px;">
               <select id="sel-usb" style="flex:1;"></select>
               <button id="btn-refresh-usb" class="st-btn" type="button">Detectar USB</button>

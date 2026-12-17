@@ -20,10 +20,10 @@ const I18N = {
     refreshRate: 'Taxa de atualização',
     rotations: ['Normal (Paisagem)', 'Esquerda · 90° (Retrato)', 'Direita · 90° (Retrato)', 'Invertida · 180°'],
     driverDefault: 'Padrão do driver',
-    detect: 'Atualizar monitores',
-    apply: 'Aplicar e testar',
-    keep: 'Confirmar alteração',
-    confirmNote: 'Confirme em até 20 segundos ou a configuração anterior será restaurada.',
+    detect: '↻ Detectar telas',
+    apply: 'Aplicar',
+    keep: 'Manter alteração',
+    confirmNote: 'Confirme em até 20 segundos ou a resolução anterior será restaurada.',
     rotDriverNote: 'A rotação depende do driver deste monitor.',
     waiting: 'Aguardando detecção de monitor…',
     marginsTitle: 'Ajuste de bordas (Overscan / TV)',
@@ -266,8 +266,11 @@ class TriboMonitor extends HTMLElement {
       <div class="tm-shell">
         <section class="tm-stage-card">
           <div class="tm-stage-head">
-            <strong data-title>${this.t.legend}</strong>
-            <small data-svg-hint>${this.t.svgSingleHint}</small>
+            <div>
+              <strong data-title>${this.t.legend}</strong>
+              <small data-svg-hint style="display:block;margin-top:2px;">${this.t.svgSingleHint}</small>
+            </div>
+            <button type="button" class="paje-btn paje-btn-ghost" data-detect style="font-size:.82rem;">${this.t.detect}</button>
           </div>
           <div class="tm-svg-wrap">
             <svg class="tm-svg" viewBox="0 0 640 230" role="img" aria-label="${this.t.legend}"></svg>
@@ -343,7 +346,6 @@ class TriboMonitor extends HTMLElement {
 
         <div class="tm-actions">
           <div class="tm-btn-group">
-            <button type="button" class="paje-btn paje-btn-secondary" data-detect>${this.t.detect}</button>
             <button type="button" class="paje-btn paje-btn-primary" data-test>${this.t.apply}</button>
             <button type="button" class="paje-btn paje-btn-primary" data-keep hidden>${this.t.keep}</button>
           </div>
