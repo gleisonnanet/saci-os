@@ -93,6 +93,8 @@ user_pref("browser.aboutwelcome.enabled", false);
 user_pref("browser.shell.checkDefaultBrowser", false);
 user_pref("browser.sessionstore.resume_from_crash", false);
 user_pref("browser.fullscreen.autohide", true);
+user_pref("dom.disable_open_during_load", true);
+user_pref("browser.link.open_newwindow.restriction", 0);
 EOF
 if [ -n "$workspace" ] && [ -d "$workspace/Downloads" ]; then
     printf 'user_pref("browser.download.dir", "%s/Downloads");\nuser_pref("browser.download.folderList", 2);\nuser_pref("browser.download.useDownloadDir", true);\n' "$workspace" >> "$profile/user.js"

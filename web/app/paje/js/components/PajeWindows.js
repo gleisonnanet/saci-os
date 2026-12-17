@@ -84,7 +84,7 @@ export class PajeWindows extends PajeElement {
       return `
         <iframe src="${escapeHtml(win.url)}" title="${escapeHtml(win.title)}"
                 allow="${escapeHtml(mediaPolicy(win.url))}"
-                sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-modals allow-downloads"></iframe>
+                sandbox="allow-same-origin allow-scripts allow-forms allow-modals allow-downloads"></iframe>
         <div class="paje-window-veil" data-veil></div>
       `;
     }
