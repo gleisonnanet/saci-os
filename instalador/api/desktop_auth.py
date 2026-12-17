@@ -16,11 +16,20 @@ active = Path("/var/run/tribo-session-active")
 grant = Path("/var/run/tribo-session-grant")
 account_file = Path("/etc/saci-session-user")
 gate = Path("/var/run/tribo-session-generation")
+token_file = Path("/var/run/tribo-session-token")
 cookie = "tribo_auth"
 mutex = threading.Lock()
 secret = secrets.token_bytes(32)
 current = None
 retry_at = 0
+
+try:
+    if active.exists() and gate.exists() and token_file.is_file():
+        saved = token_file.read_text().strip()
+        if saved and saved.isascii():
+            current = saved
+except OSError:
+    current = None
 
 
 def b64(data):
@@ -41,6 +50,8 @@ def issue(response):
     current = payload + "." + b64(hmac.digest(secret, payload.encode(), "sha256"))
     gate.write_text(sid)
     gate.chmod(0o644)
+    token_file.write_text(current)
+    token_file.chmod(0o600)
     response.set_cookie(cookie,current,httponly=True,samesite="strict",path="/api")
     response.headers["Cache-Control"]="no-store"
     return {"authenticated": True}
@@ -74,6 +85,7 @@ def lock(request: Request, response: Response):
         if not authorized(request):
             raise HTTPException(401)
         gate.unlink(missing_ok=True)
+        token_file.unlink(missing_ok=True)
         current = None
         response.delete_cookie(cookie,path="/api")
         return {"locked":True}

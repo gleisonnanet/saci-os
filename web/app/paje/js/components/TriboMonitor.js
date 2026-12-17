@@ -187,16 +187,39 @@ class TriboMonitor extends HTMLElement {
         }
         tribo-monitor .tm-field {
           display: grid;
-          gap: .4rem;
+          gap: .35rem;
+          background: transparent;
+          border: 0;
+          padding: 0;
+          margin: 0;
+          cursor: default;
         }
-        tribo-monitor .tm-field span {
-          font-size: .82rem;
-          font-weight: 600;
+        tribo-monitor .tm-field > span {
+          font-size: .74rem;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: .04em;
           color: var(--paje-color-text-muted, #9aa4b2);
+          background: transparent;
+          border: 0;
+          padding: 0;
+          user-select: none;
         }
         tribo-monitor .tm-field select {
           width: 100%;
           max-width: 100%;
+          min-height: 38px;
+          background-color: var(--paje-color-surface, #141923);
+          color: var(--paje-color-text, #f0f6fc);
+          border: 1px solid var(--paje-color-border, rgba(255,255,255,.16));
+          border-radius: var(--paje-radius-md, 10px);
+          padding: .48rem 2.2rem .48rem .75rem;
+          font-size: .9rem;
+        }
+        tribo-monitor .tm-field select:disabled {
+          opacity: .72;
+          background-color: var(--paje-color-surface-alt, #181c24);
+          cursor: not-allowed;
         }
         tribo-monitor .tm-actions {
           display: flex;
