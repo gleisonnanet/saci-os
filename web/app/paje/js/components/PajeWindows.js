@@ -222,7 +222,7 @@ export class PajeWindows extends PajeElement {
       bar.style.cssText = 'position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:50;max-width:min(520px,92%);padding:10px 14px;border-radius:10px;background:rgba(127,29,29,.95);color:#fef2f2;border:1px solid rgba(248,113,113,.55);box-shadow:0 12px 32px rgba(0,0,0,.45);font-size:12.5px;display:flex;align-items:center;gap:10px;';
       body.appendChild(bar);
     }
-    bar.innerHTML = `<span style="font-size:15px;">⚠️</span><span style="flex:1;line-height:1.35;"></span><button type="button" style="border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:6px;padding:2px 8px;cursor:pointer;font-size:11px;">Fechar</button>`;
+    bar.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fca5a5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg><span style="flex:1;line-height:1.35;"></span><button type="button" style="border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:6px;padding:2px 8px;cursor:pointer;font-size:11px;">Fechar</button>`;
     bar.children[1].textContent = reason;
     bar.children[2].onclick = () => bar.remove();
     clearTimeout(bar._t);
