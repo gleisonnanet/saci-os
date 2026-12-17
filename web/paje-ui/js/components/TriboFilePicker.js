@@ -211,13 +211,13 @@ class TriboFilePicker extends HTMLElement {
   async apiEndpoints() {
     if (this._apiBase) return this._apiBase;
     // Detecta se estamos no Tribo OS (Saci API) ou no Tribo OS Studio
-    for (const base of ['/api/app/saci', '/api/studio/workspace']) {
+    for (const base of ['/api/apps/saci', '/api/studio/workspace']) {
       try {
         const r = await fetch(`${base}/pastas?path=`, { cache: 'no-store' });
         if (r.ok) { this._apiBase = base; return base; }
       } catch {}
     }
-    return '/api/app/saci';
+    return '/api/apps/saci';
   }
 
   renderSidebar() {
