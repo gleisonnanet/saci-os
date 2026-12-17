@@ -20,20 +20,21 @@ import pathlib
 import tempfile
 import zipfile
 
-MARKER = "/* TRIBO-CRAFT-BLOB-SAVE-INTERCEPTOR-V1 */"
+MARKER = "/* TRIBO-CRAFT-BLOB-SAVE-INTERCEPTOR-V2 */"
 
 INJECTED_JS = r"""
-/* TRIBO-CRAFT-BLOB-SAVE-INTERCEPTOR-V1 */
+/* TRIBO-CRAFT-BLOB-SAVE-INTERCEPTOR-V2 */
 (function installTriboCraftFrameInterceptor() {
   const craftFrame = document.getElementById('craft-frame');
   if (!craftFrame) return;
+  const appId = (window.TRIBO_CRAFT_CONFIG && window.TRIBO_CRAFT_CONFIG.appId) || 'vectorcraft';
 
   function hookFrameWindow() {
     let win;
     try {
       win = craftFrame.contentWindow;
-      if (!win || win.__triboSaveHooked) return;
-      win.__triboSaveHooked = true;
+      if (!win || win.__triboSaveHookedV2) return;
+      win.__triboSaveHookedV2 = true;
     } catch {
       return;
     }
@@ -60,10 +61,10 @@ INJECTED_JS = r"""
             if (blob) {
               blob.arrayBuffer().then((buf) => {
                 window.postMessage({
-                  type: 'craft:save-as',
+                  type: `${appId}:save`,
                   name: suggestedName,
                   bytes: new Uint8Array(buf)
-                }, '*');
+                }, window.location.origin);
               }).catch(() => origClick.call(this));
               return;
             }
@@ -74,32 +75,30 @@ INJECTED_JS = r"""
     }
 
     // Intercepta showSaveFilePicker se o app WASM usar File System Access API
-    if (typeof win.showSaveFilePicker === 'function' || true) {
-      win.showSaveFilePicker = async function (opts) {
-        const suggested = (opts && opts.suggestedName) || 'documento-craft.bin';
-        const chunks = [];
-        return {
-          name: suggested,
-          async createWritable() {
-            return {
-              async write(data) {
-                if (data instanceof Uint8Array) chunks.push(data);
-                else if (data instanceof ArrayBuffer) chunks.push(new Uint8Array(data));
-                else if (data && typeof data.arrayBuffer === 'function') chunks.push(new Uint8Array(await data.arrayBuffer()));
-                else if (typeof data === 'string') chunks.push(new TextEncoder().encode(data));
-              },
-              async close() {
-                const total = chunks.reduce((a, b) => a + b.byteLength, 0);
-                const merged = new Uint8Array(total);
-                let off = 0;
-                for (const c of chunks) { merged.set(c, off); off += c.byteLength; }
-                window.postMessage({ type: 'craft:save-as', name: suggested, bytes: merged }, '*');
-              }
-            };
-          }
-        };
+    win.showSaveFilePicker = async function (opts) {
+      const suggested = (opts && opts.suggestedName) || 'documento-craft.bin';
+      const chunks = [];
+      return {
+        name: suggested,
+        async createWritable() {
+          return {
+            async write(data) {
+              if (data instanceof Uint8Array) chunks.push(data);
+              else if (data instanceof ArrayBuffer) chunks.push(new Uint8Array(data));
+              else if (data && typeof data.arrayBuffer === 'function') chunks.push(new Uint8Array(await data.arrayBuffer()));
+              else if (typeof data === 'string') chunks.push(new TextEncoder().encode(data));
+            },
+            async close() {
+              const total = chunks.reduce((a, b) => a + b.byteLength, 0);
+              const merged = new Uint8Array(total);
+              let off = 0;
+              for (const c of chunks) { merged.set(c, off); off += c.byteLength; }
+              window.postMessage({ type: `${appId}:save`, name: suggested, bytes: merged }, window.location.origin);
+            }
+          };
+        }
       };
-    }
+    };
 
     // Intercepta cliques em <input type="file"> dentro do iframe WASM para abrir o Workspace do Saci
     win.document.addEventListener('click', (evt) => {
@@ -107,8 +106,7 @@ INJECTED_JS = r"""
       if (!inp || inp.dataset.triboBypass) return;
       evt.preventDefault();
       evt.stopImmediatePropagation();
-      const openBtn = document.getElementById('tribo-btn-open');
-      if (openBtn) openBtn.click();
+      window.postMessage({ type: 'tribo:craft-request-open' }, window.location.origin);
     }, true);
   }
 
@@ -121,6 +119,9 @@ INJECTED_JS = r"""
 def patch_js_text(text: str) -> tuple[str, bool]:
     if MARKER in text:
         return text, False
+    old_marker = "/* TRIBO-CRAFT-BLOB-SAVE-INTERCEPTOR-V1 */"
+    if old_marker in text:
+        text = text.split(old_marker)[0]
     return text.rstrip() + "\n" + INJECTED_JS + "\n", True
 
 
