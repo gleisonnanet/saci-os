@@ -151,8 +151,8 @@ BOOT_IMAGE_SPECS = {
 }
 
 BOOT_VIDEO_SPEC = {
-    "min_w": 1280, "min_h": 720, "max_w": 1920, "max_h": 1080, "max_mb": 80,
-    "recommended": "MP4 (H.264 / yuv420p) · 1280×720 até 1920×1080 (16:9) · 24–60 fps · máx. 80 MiB",
+    "min_w": 1280, "min_h": 720, "max_w": 3840, "max_h": 2160, "max_mb": 100,
+    "recommended": "MP4 (H.264 / yuv420p) · mín. 1280×720 até máx. 3840×2160 (4K, 16:9) · 24–60 fps · máx. 100 MiB",
 }
 
 DEFAULT_BOOT_MENU = {
