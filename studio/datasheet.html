@@ -1,93 +1,373 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Datasheet de Elementos HTML — Tribo OS (Pajé UI)</title>
+  <title>Tribo OS — Datasheet Completo de Elementos HTML</title>
   <link rel="stylesheet" href="/paje-ui/css/paje.css">
   <style>
-    body { margin: 0; padding: 20px; background: var(--paje-color-bg); color: var(--paje-color-text); }
-    .ds-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
-    .ds-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; }
-    .ds-col { display: flex; flex-direction: column; gap: 8px; }
+    body { padding: 20px; max-width: 1100px; margin: 0 auto; }
+    .ds-header {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px; margin-bottom: 18px;
+      padding-bottom: 14px; border-bottom: 1px solid var(--paje-color-border);
+    }
+    .ds-nav {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px;
+    }
+    .ds-nav a {
+      font-size: 0.8rem; padding: 4px 10px; border-radius: 999px;
+      background: var(--paje-color-surface-alt); border: 1px solid var(--paje-color-border);
+      color: var(--paje-color-text);
+    }
+    .ds-nav a:hover { border-color: var(--paje-color-primary); text-decoration: none; }
+    .ds-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+    .ds-grid-2 { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+    .ds-field { display: grid; gap: 5px; }
+    .ds-tag {
+      font-family: var(--paje-font-mono, monospace); font-size: 0.72rem;
+      color: var(--paje-color-primary); opacity: 0.9;
+    }
+    .ds-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .ds-swatches { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); }
+    .ds-swatch {
+      border: 1px solid var(--paje-color-border); border-radius: var(--paje-radius-md);
+      padding: 8px; background: var(--paje-color-surface-alt); font-size: 0.75rem;
+    }
+    .ds-swatch-box { height: 28px; border-radius: 6px; margin-bottom: 6px; border: 1px solid rgba(255,255,255,.1); }
+    .ds-box {
+      padding: 10px 12px; border: 1px dashed var(--paje-color-border);
+      border-radius: var(--paje-radius-md); background: var(--paje-color-surface-alt);
+      font-size: 0.84rem;
+    }
+    @media (max-width: 640px) {
+      body { padding: 12px; }
+      .ds-grid, .ds-grid-2 { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
-  <header style="margin-bottom:18px;">
-    <h1>Datasheet Completo — Pajé UI</h1>
-    <p>Todos os elementos HTML renderizados ao vivo com <code>tokens.css</code> + <code>elements.css</code>.</p>
+  <header class="ds-header">
+    <div>
+      <h1 style="margin:0">Datasheet HTML — Tribo OS</h1>
+      <small>Todos os elementos HTML5 nativos estilizados por <code>tokens.css</code> + <code>elements.css</code></small>
+    </div>
+    <div class="ds-row">
+      <button type="button" class="paje-btn paje-btn-secondary" id="toggleThemeBtn">Alternar Dark / Light</button>
+    </div>
   </header>
 
-  <div class="ds-grid">
-    <fieldset>
-      <legend>Tipografia (h1 – h6, p, small, a, code)</legend>
-      <h1>Título H1</h1>
-      <h2>Título H2</h2>
-      <h3>Título H3</h3>
-      <h4>Título H4</h4>
-      <h5>Título H5</h5>
-      <h6>Título H6</h6>
-      <p>Parágrafo padrão com <strong>negrito</strong>, <em>itálico</em>, <a href="#top">link interativo</a> e <code>código inline</code>.</p>
-      <small>Texto auxiliar / legenda (small).</small>
-      <hr>
-      <pre>const tribo = { os: "Tribo OS", theme: "unified" };</pre>
-    </fieldset>
+  <nav class="ds-nav" aria-label="Seções do Datasheet">
+    <a href="#sec-tokens">Tokens</a>
+    <a href="#sec-typo">Tipografia (h1–h6)</a>
+    <a href="#sec-inputs-text">Inputs Texto &amp; Dados (14)</a>
+    <a href="#sec-inputs-pickers">Inputs Seleção, Cor, Arquivo &amp; Ação (10)</a>
+    <a href="#sec-states">Estados (readonly/disabled/invalid)</a>
+    <a href="#sec-select">Select, Textarea &amp; Botões</a>
+    <a href="#sec-feedback">Output, Progress &amp; Meter</a>
+    <a href="#sec-lists">Listas &amp; Semântica</a>
+    <a href="#sec-table">Tabela</a>
+    <a href="#sec-interactive">Details, Dialog &amp; Mídia</a>
+  </nav>
 
-    <fieldset>
-      <legend>Inputs, Select &amp; Formulários</legend>
-      <div class="ds-col">
-        <label>Texto (input[type="text"])<input type="text" value="Tribo OS" style="width:100%;margin-top:4px;"></label>
-        <label>Busca (input[type="search"])<input type="search" placeholder="Buscar configurações..." style="width:100%;margin-top:4px;"></label>
-        <label>Seleção (select + option)
-          <select style="width:100%;margin-top:4px;">
-            <option>3840x2160 (4K UHD)</option>
-            <option selected>1920x1080 (Full HD)</option>
-            <option>1366x768 (HD)</option>
-          </select>
-        </label>
-        <label>Número &amp; Senha
-          <div class="ds-row" style="margin-top:4px;">
-            <input type="number" value="120" style="width:100px;">
-            <input type="password" value="12345678" style="flex:1;">
-          </div>
-        </label>
-        <label>Área de texto (textarea)<textarea rows="2" style="width:100%;margin-top:4px;">Exemplo de texto multilinha.</textarea></label>
-      </div>
-    </fieldset>
+  <!-- 1. TOKENS DE COR -->
+  <fieldset id="sec-tokens">
+    <legend>1. Tokens de Cor (--paje-color-*)</legend>
+    <div class="ds-swatches">
+      <div class="ds-swatch"><div class="ds-swatch-box" style="background:var(--paje-color-bg)"></div><code>--paje-color-bg</code></div>
+      <div class="ds-swatch"><div class="ds-swatch-box" style="background:var(--paje-color-surface)"></div><code>--paje-color-surface</code></div>
+      <div class="ds-swatch"><div class="ds-swatch-box" style="background:var(--paje-color-surface-alt)"></div><code>--paje-color-surface-alt</code></div>
+      <div class="ds-swatch"><div class="ds-swatch-box" style="background:var(--paje-color-primary)"></div><code>--paje-color-primary</code></div>
+      <div class="ds-swatch"><div class="ds-swatch-box" style="background:var(--paje-color-border)"></div><code>--paje-color-border</code></div>
+      <div class="ds-swatch"><div class="ds-swatch-box" style="background:var(--paje-color-text)"></div><code>--paje-color-text</code></div>
+      <div class="ds-swatch"><div class="ds-swatch-box" style="background:var(--paje-color-text-muted)"></div><code>--paje-color-text-muted</code></div>
+      <div class="ds-swatch"><div class="ds-swatch-box" style="background:var(--paje-color-danger, #ef4444)"></div><code>--paje-color-danger</code></div>
+    </div>
+  </fieldset>
 
-    <fieldset>
-      <legend>Botões, Sliders, Checkboxes &amp; Progresso</legend>
-      <div class="ds-row">
-        <button class="paje-btn paje-btn-primary" type="button">Primário</button>
-        <button class="paje-btn" type="button">Secundário</button>
-        <button class="paje-btn paje-btn-danger" type="button">Perigo</button>
-        <button class="paje-btn" type="button" disabled>Desabilitado</button>
-      </div>
-      <div class="ds-col">
-        <label>Slider (input[type="range"])<input type="range" min="0" max="100" value="60" style="width:100%;"></label>
+  <!-- 2. TIPOGRAFIA -->
+  <fieldset id="sec-typo">
+    <legend>2. Tipografia &amp; Texto (h1–h6, p, blockquote, code, kbd, mark, del, ins)</legend>
+    <h1>&lt;h1&gt; Título Principal do Sistema</h1>
+    <h2>&lt;h2&gt; Título de Seção</h2>
+    <h3>&lt;h3&gt; Subseção de Painel</h3>
+    <h4>&lt;h4&gt; Cabeçalho de Card</h4>
+    <h5>&lt;h5&gt; Rótulo de Grupo</h5>
+    <h6>&lt;h6&gt; Sobretítulo / Categoria</h6>
+    <hr>
+    <p>
+      Parágrafo <code>&lt;p&gt;</code> com <strong>&lt;strong&gt;</strong>, <em>&lt;em&gt;</em>,
+      <mark>&lt;mark&gt; destaque</mark>, <del>&lt;del&gt; removido</del>, <ins>&lt;ins&gt; inserido</ins>,
+      <abbr title="Sistema Operacional Web">&lt;abbr&gt; Tribo OS</abbr>,
+      H<sub>2</sub>O (<code>&lt;sub&gt;</code>), 2<sup>10</sup> (<code>&lt;sup&gt;</code>),
+      atalho <kbd>Ctrl</kbd> + <kbd>S</kbd> (<code>&lt;kbd&gt;</code>),
+      variável <var>xrandr_pos</var> (<code>&lt;var&gt;</code>),
+      saída <samp>OK 200</samp> (<code>&lt;samp&gt;</code>) e <a href="#sec-typo">link &lt;a&gt;</a>.
+    </p>
+    <blockquote>
+      "Um sistema operacional web consistente nasce de uma única folha de tokens e elementos base."
+      <cite>— &lt;blockquote&gt; + &lt;cite&gt;</cite>
+    </blockquote>
+    <pre><code>/* &lt;pre&gt;&lt;code&gt; */
+:root { --paje-radius-md: 10px; }</code></pre>
+    <address>&lt;address&gt; Tribo OS · FreeBSD 15.2 · /usr/tribo</address>
+  </fieldset>
+
+  <!-- 3. INPUTS TEXTO, NÚMERO, DATA E HORA -->
+  <fieldset id="sec-inputs-text">
+    <legend>3. Inputs de Texto, Número, Busca e Data/Hora (14 tipos)</legend>
+    <div class="ds-grid">
+      <label class="ds-field"><span class="ds-tag">input[type="text"]</span><input type="text" placeholder="Digite o nome do host" value="tribo-pc"></label>
+      <label class="ds-field"><span class="ds-tag">input[type="password"]</span><input type="password" value="segredo123"></label>
+      <label class="ds-field"><span class="ds-tag">input[type="email"]</span><input type="email" placeholder="usuario@tribo.local" value="dev@tribo.os"></label>
+      <label class="ds-field"><span class="ds-tag">input[type="url"]</span><input type="url" placeholder="https://..." value="https://tribo.os"></label>
+      <label class="ds-field"><span class="ds-tag">input[type="tel"]</span><input type="tel" placeholder="+55 (11) 99999-0000" value="+55 11 98765-4321"></label>
+      <label class="ds-field"><span class="ds-tag">input[type="search"]</span><input type="search" placeholder="Buscar na loja ou ajustes..."></label>
+      <label class="ds-field"><span class="ds-tag">input[type="number"]</span><input type="number" min="0" max="1000" step="10" value="180"></label>
+      <label class="ds-field"><span class="ds-tag">input + &lt;datalist&gt;</span><input type="text" list="dl-res" placeholder="Escolha ou digite"><datalist id="dl-res"><option value="3840x2160"><option value="2560x1440"><option value="1920x1080"></datalist></label>
+      <label class="ds-field"><span class="ds-tag">input[type="date"]</span><input type="date" value="2026-12-17"></label>
+      <label class="ds-field"><span class="ds-tag">input[type="time"]</span><input type="time" value="14:30"></label>
+      <label class="ds-field"><span class="ds-tag">input[type="datetime-local"]</span><input type="datetime-local" value="2026-12-17T14:30"></label>
+      <label class="ds-field"><span class="ds-tag">input[type="month"]</span><input type="month" value="2026-12"></label>
+      <label class="ds-field"><span class="ds-tag">input[type="week"]</span><input type="week" value="2026-W51"></label>
+      <label class="ds-field"><span class="ds-tag">input[type="range"]</span><div class="ds-row"><input type="range" min="0" max="100" value="65" oninput="this.nextElementSibling.textContent=this.value+'%'"><output>65%</output></div></label>
+    </div>
+  </fieldset>
+
+  <!-- 4. INPUTS DE SELEÇÃO, COR, ARQUIVO E AÇÃO -->
+  <fieldset id="sec-inputs-pickers">
+    <legend>4. Inputs de Seleção, Cor, Arquivo, Oculto e Botões (10 tipos)</legend>
+    <div class="ds-grid-2">
+      <div class="ds-field">
+        <span class="ds-tag">input[type="checkbox"]</span>
         <div class="ds-row">
-          <label><input type="checkbox" checked> Checkbox ativo</label>
-          <label><input type="radio" name="r" checked> Rádio A</label>
-          <label><input type="radio" name="r"> Rádio B</label>
+          <label class="ds-row"><input type="checkbox" checked> Ativado</label>
+          <label class="ds-row"><input type="checkbox"> Desmarcado</label>
+          <label class="ds-row"><input type="checkbox" id="cb-indet"> Indeterminado</label>
+          <label class="ds-row"><input type="checkbox" disabled checked> Desabilitado</label>
         </div>
-        <label>Progresso (progress)<progress value="68" max="100" style="width:100%;margin-top:4px;"></progress></label>
       </div>
-    </fieldset>
 
-    <fieldset>
-      <legend>Tabelas, Details &amp; Superfícies (div)</legend>
-      <table>
-        <thead><tr><th>Elemento</th><th>Token</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td>Monitor 1</td><td>HDMI-1</td><td>1920×1080</td></tr>
-          <tr><td>Monitor 2</td><td>DP-1</td><td>2560×1440</td></tr>
-        </tbody>
-      </table>
-      <details style="margin-top:12px;" open>
-        <summary>Bloco expansível (&lt;details&gt; / &lt;summary&gt;)</summary>
-        <p style="margin:8px 0 0;">Conteúdo interno em superfície elevada usando o mesmo sistema de tokens.</p>
+      <div class="ds-field">
+        <span class="ds-tag">input[type="radio"]</span>
+        <div class="ds-row">
+          <label class="ds-row"><input type="radio" name="r1" checked> Estender</label>
+          <label class="ds-row"><input type="radio" name="r1"> Espelhar</label>
+          <label class="ds-row"><input type="radio" name="r1" disabled> Bloqueado</label>
+        </div>
+      </div>
+
+      <label class="ds-field">
+        <span class="ds-tag">input[type="color"]</span>
+        <div class="ds-row">
+          <input type="color" value="#3b82f6" oninput="this.nextElementSibling.textContent=this.value">
+          <output>#3b82f6</output>
+        </div>
+      </label>
+
+      <label class="ds-field">
+        <span class="ds-tag">input[type="file"]</span>
+        <input type="file" multiple>
+      </label>
+
+      <div class="ds-field">
+        <span class="ds-tag">input[type="button" | "submit" | "reset"]</span>
+        <div class="ds-row">
+          <input type="submit" value="Enviar (submit)">
+          <input type="button" value="Ação (button)">
+          <input type="reset" value="Limpar (reset)">
+        </div>
+      </div>
+
+      <div class="ds-field">
+        <span class="ds-tag">input[type="hidden"] &amp; input[type="image"]</span>
+        <div class="ds-row">
+          <input type="hidden" value="token-oculto">
+          <small><code>hidden</code> (invisível no DOM)</small>
+          <input type="image" src="/tribo-mark.svg" alt="Tribo" style="width:32px;height:32px;border-radius:8px;border:1px solid var(--paje-color-border);padding:3px">
+        </div>
+      </div>
+    </div>
+  </fieldset>
+
+  <!-- 5. ESTADOS DE INPUT -->
+  <fieldset id="sec-states">
+    <legend>5. Estados de Validação e Interação (readonly, disabled, invalid)</legend>
+    <div class="ds-grid">
+      <label class="ds-field"><span class="ds-tag">:read-only</span><input type="text" value="Apenas leitura (ZFS /usr/tribo)" readonly></label>
+      <label class="ds-field"><span class="ds-tag">:disabled</span><input type="text" value="Campo desabilitado" disabled></label>
+      <label class="ds-field"><span class="ds-tag">:invalid</span><input type="email" value="email-invalido-sem-arroba" required></label>
+    </div>
+  </fieldset>
+
+  <!-- 6. SELECT, TEXTAREA E BOTÕES -->
+  <fieldset id="sec-select">
+    <legend>6. Select, Optgroup, Select Multiple, Textarea e Botões</legend>
+    <div class="ds-grid-2">
+      <label class="ds-field">
+        <span class="ds-tag">&lt;select&gt; + &lt;optgroup&gt;</span>
+        <select>
+          <optgroup label="Ultra HD / QHD">
+            <option>3840 × 2160 (4K UHD · 60 Hz)</option>
+            <option selected>2560 × 1440 (QHD · 144 Hz)</option>
+          </optgroup>
+          <optgroup label="Full HD / HD">
+            <option>1920 × 1080 (Full HD · 60 Hz)</option>
+            <option>1280 × 720 (HD · 60 Hz)</option>
+          </optgroup>
+        </select>
+      </label>
+
+      <label class="ds-field">
+        <span class="ds-tag">&lt;select disabled&gt;</span>
+        <select disabled><option>Driver UEFI SCFB (fixo)</option></select>
+      </label>
+
+      <label class="ds-field">
+        <span class="ds-tag">&lt;select multiple&gt;</span>
+        <select multiple>
+          <option selected>HDMI-1 (Principal)</option>
+          <option selected>DP-1 (Secundário)</option>
+          <option>USB-C (Desconectado)</option>
+        </select>
+      </label>
+
+      <label class="ds-field">
+        <span class="ds-tag">&lt;textarea&gt;</span>
+        <textarea placeholder="Digite notas, scripts rc.d ou configurações..."># Exemplo de configuração em múltiplas linhas</textarea>
+      </label>
+    </div>
+    <hr>
+    <div class="ds-row">
+      <button type="button" class="paje-btn paje-btn-primary">Botão Primário</button>
+      <button type="button" class="paje-btn paje-btn-secondary">Botão Secundário</button>
+      <button type="button" class="paje-btn paje-btn-ghost">Botão Ghost</button>
+      <button type="button" style="background:var(--paje-color-danger,#ef4444);border-color:transparent;color:#fff">Ação Destrutiva</button>
+      <button type="button" disabled>Desabilitado</button>
+    </div>
+  </fieldset>
+
+  <!-- 7. OUTPUT, PROGRESS & METER -->
+  <fieldset id="sec-feedback">
+    <legend>7. Feedback &amp; Indicadores (&lt;output&gt;, &lt;progress&gt;, &lt;meter&gt;)</legend>
+    <div class="ds-grid">
+      <div class="ds-field">
+        <span class="ds-tag">&lt;progress value="72" max="100"&gt;</span>
+        <progress value="72" max="100"></progress>
+      </div>
+      <div class="ds-field">
+        <span class="ds-tag">&lt;progress&gt; (indeterminado)</span>
+        <progress></progress>
+      </div>
+      <div class="ds-field">
+        <span class="ds-tag">&lt;meter min="0" max="100" low="30" high="80" optimum="20" value="42"&gt;</span>
+        <meter min="0" max="100" low="30" high="80" optimum="20" value="42"></meter>
+      </div>
+    </div>
+  </fieldset>
+
+  <!-- 8. LISTAS E CONTAINERS SEMÂNTICOS -->
+  <fieldset id="sec-lists">
+    <legend>8. Listas (&lt;ul&gt;, &lt;ol&gt;, &lt;dl&gt;) e Containers (&lt;div&gt;, &lt;section&gt;, &lt;article&gt;, &lt;aside&gt;)</legend>
+    <div class="ds-grid">
+      <div>
+        <span class="ds-tag">&lt;ul&gt;</span>
+        <ul><li>Unidade ZFS /usr/tribo</li><li>Serviços rc.d</li><li>Loja de Aplicativos</li></ul>
+      </div>
+      <div>
+        <span class="ds-tag">&lt;ol&gt;</span>
+        <ol><li>Editar tokens</li><li>Validar no Preview</li><li>Gerar ISO</li></ol>
+      </div>
+      <div>
+        <span class="ds-tag">&lt;dl&gt; / &lt;dt&gt; / &lt;dd&gt;</span>
+        <dl>
+          <dt>Kernel</dt><dd>FreeBSD 15.2-RC1</dd>
+          <dt>Desktop</dt><dd>Tribo OS Web Shell</dd>
+        </dl>
+      </div>
+    </div>
+    <div class="ds-grid" style="margin-top:8px">
+      <div class="ds-box"><code>&lt;div&gt;</code> Bloco genérico</div>
+      <section class="ds-box"><code>&lt;section&gt;</code> Seção temática</section>
+      <article class="ds-box"><code>&lt;article&gt;</code> Conteúdo independente</article>
+      <aside class="ds-box"><code>&lt;aside&gt;</code> Painel lateral</aside>
+    </div>
+  </fieldset>
+
+  <!-- 9. TABELA -->
+  <fieldset id="sec-table">
+    <legend>9. Tabela Completa (&lt;table&gt;, &lt;caption&gt;, &lt;thead&gt;, &lt;tbody&gt;, &lt;tfoot&gt;)</legend>
+    <table>
+      <caption>Partições e serviços do Tribo OS</caption>
+      <thead>
+        <tr><th>Elemento</th><th>Escopo</th><th>Responsivo</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>tokens.css</code></td><td>Variáveis globais</td><td>Desktop / Tablet / Mobile</td><td>Ativo</td></tr>
+        <tr><td><code>elements.css</code></td><td>HTML5 nativo</td><td>Alvos 44px em mobile</td><td>Ativo</td></tr>
+        <tr><td><code>TriboMonitor.js</code></td><td>Multi-monitor SVG</td><td>Drag &amp; Drop + Touch</td><td>Ativo</td></tr>
+      </tbody>
+      <tfoot>
+        <tr><td colspan="3">Total de módulos base</td><td>3</td></tr>
+      </tfoot>
+    </table>
+  </fieldset>
+
+  <!-- 10. DETAILS, DIALOG E MÍDIA -->
+  <fieldset id="sec-interactive">
+    <legend>10. Interativos (&lt;details&gt;, &lt;dialog&gt;) e Mídia (&lt;figure&gt;, &lt;canvas&gt;, &lt;audio&gt;)</legend>
+    <div class="ds-grid-2">
+      <details open>
+        <summary>&lt;details&gt; + &lt;summary&gt; expansível</summary>
+        <p style="margin:0">Conteúdo recolhível ideal para opções avançadas (como Overscan/TV ou flags de boot).</p>
       </details>
-    </fieldset>
-  </div>
+
+      <div class="ds-field">
+        <span class="ds-tag">&lt;dialog&gt; nativo</span>
+        <div>
+          <button type="button" class="paje-btn paje-btn-primary" onclick="document.getElementById('dsDialog').showModal()">Abrir &lt;dialog&gt; de exemplo</button>
+        </div>
+        <dialog id="dsDialog">
+          <h3>Janela &lt;dialog&gt; nativa</h3>
+          <p>Estilizada automaticamente pelo <code>elements.css</code> com backdrop translúcido.</p>
+          <div class="ds-row" style="justify-content:flex-end">
+            <button type="button" class="paje-btn paje-btn-secondary" onclick="this.closest('dialog').close()">Fechar</button>
+          </div>
+        </dialog>
+      </div>
+    </div>
+
+    <div class="ds-grid-2" style="margin-top:14px">
+      <figure>
+        <canvas id="dsCanvas" width="360" height="72" style="width:100%;border-radius:10px;border:1px solid var(--paje-color-border)"></canvas>
+        <figcaption>&lt;figure&gt; + &lt;canvas&gt; + &lt;figcaption&gt;</figcaption>
+      </figure>
+      <div class="ds-field">
+        <span class="ds-tag">&lt;audio controls&gt;</span>
+        <audio controls></audio>
+      </div>
+    </div>
+  </fieldset>
+
+  <script>
+    const indet = document.getElementById('cb-indet');
+    if (indet) indet.indeterminate = true;
+    document.getElementById('toggleThemeBtn').onclick = () => {
+      const html = document.documentElement;
+      html.dataset.theme = html.dataset.theme === 'dark' ? 'light' : 'dark';
+    };
+    const cv = document.getElementById('dsCanvas');
+    if (cv && cv.getContext) {
+      const ctx = cv.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, cv.width, 0);
+      grad.addColorStop(0, '#0284c7');
+      grad.addColorStop(1, '#7c3aed');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '600 14px system-ui, sans-serif';
+      ctx.fillText('Tribo OS · Canvas & Media Preview', 18, 41);
+    }
+  </script>
 </body>
 </html>

@@ -33,17 +33,55 @@ app = FastAPI(title="Tribo OS Studio")
 JOBS: dict[str, dict[str, Any]] = {}
 JOBS_LOCK = threading.Lock()
 
-# Estado mock para Live Preview do painel de configurações (resolução/tela)
-MOCK_SCREEN = {
-    "current": "1920x1080",
-    "boot_mode": "1920x1080",
-    "output": "HDMI-1",
-    "driver": "amdgpu (KMS ativo)",
-    "basic_video": False,
-    "pending_reboot": False,
-    "scale": 100,
-    "modes": ["3840x2160", "2560x1440", "1920x1080", "1680x1050", "1600x900", "1366x768", "1280x720"],
-}
+# Estado mock para Live Preview do painel de configurações (resolução/tela multi-monitor)
+MOCK_SCREENS = [
+    {
+        "id": "edid-hdmi1",
+        "saida": "HDMI-1",
+        "conectada": True,
+        "principal": True,
+        "geometria": "2560x1440",
+        "atual": "2560x1440",
+        "hz": "144.0",
+        "orientacao": "normal",
+        "orientacoes": ["normal", "left", "right", "inverted"],
+        "pos": ["0", "0"],
+        "driver": "amdgpu (KMS)",
+        "modos": ["3840x2160", "2560x1440", "1920x1080", "1680x1050", "1280x720"],
+        "frequencias": {
+            "3840x2160": ["60.0", "30.0"],
+            "2560x1440": ["144.0", "120.0", "60.0"],
+            "1920x1080": ["144.0", "120.0", "60.0"],
+            "1680x1050": ["60.0"],
+            "1280x720": ["60.0"],
+        },
+        "limites": {"h": 100, "v": 100},
+        "margens": {"h": 0, "v": 0},
+    },
+    {
+        "id": "edid-dp1",
+        "saida": "DP-1",
+        "conectada": True,
+        "principal": False,
+        "geometria": "1920x1080",
+        "atual": "1920x1080",
+        "hz": "60.0",
+        "orientacao": "normal",
+        "orientacoes": ["normal", "left", "right", "inverted"],
+        "pos": ["2560", "180"],
+        "driver": "amdgpu (KMS)",
+        "modos": ["1920x1080", "1600x900", "1366x768", "1280x720"],
+        "frequencias": {
+            "1920x1080": ["75.0", "60.0"],
+            "1600x900": ["60.0"],
+            "1366x768": ["60.0"],
+            "1280x720": ["60.0"],
+        },
+        "limites": {"h": 80, "v": 80},
+        "margens": {"h": 0, "v": 0},
+    },
+]
+MOCK_SCREEN_TEST_TOKEN: str | None = None
 
 ALLOWED_BOOT_IMAGES = ("boot.png", "installer.png", "logo.png", "menu.png", "shutdown.png")
 
@@ -348,36 +386,76 @@ MOCK_STORE: dict[str, Any] = {}
 @app.get("/api/settings/screen")
 @app.get("/api/apps/configuracoes/screen")
 def mock_get_screen():
+    prim = next((s for s in MOCK_SCREENS if s["principal"]), MOCK_SCREENS[0])
     return {
-        **MOCK_SCREEN,
-        "atual": MOCK_SCREEN["current"],
-        "boot": MOCK_SCREEN["boot_mode"],
-        "saida": MOCK_SCREEN["output"],
-        "saidas": [{"nome": "HDMI-1", "conectada": True, "modos": MOCK_SCREEN["modes"], "atual": MOCK_SCREEN["current"]}],
-        "modos": MOCK_SCREEN["modes"],
-        "resolucoes": MOCK_SCREEN["modes"],
-        "escala": MOCK_SCREEN["scale"],
-        "reinicio_pendente": False,
-        "video_basico": False,
+        **prim,
+        "telas": MOCK_SCREENS,
+        "teste": MOCK_SCREEN_TEST_TOKEN,
     }
 
 
-@app.post("/api/paje/tela")
-@app.post("/api/screen")
-@app.post("/api/settings/screen")
-@app.post("/api/apps/configuracoes/screen")
-async def mock_set_screen(request: Request):
-    try:
-        body = await request.json()
-    except Exception:
-        body = {}
-    mode = body.get("mode") or body.get("resolution") or body.get("resolucao") or body.get("modo")
-    if mode:
-        MOCK_SCREEN["current"] = mode
-        MOCK_SCREEN["boot_mode"] = mode
-    if "scale" in body or "escala" in body:
-        MOCK_SCREEN["scale"] = body.get("scale", body.get("escala", 100))
+@app.post("/api/paje/tela/testar")
+def mock_test_screen(
+    modo: str = "",
+    orientacao: str = "normal",
+    hz: str = "",
+    saida: str = "",
+    principal: str = "",
+    layout: str = "right",
+    posicoes: str = "",
+    margem_h: int | None = None,
+    margem_v: int | None = None,
+):
+    global MOCK_SCREEN_TEST_TOKEN
+    for s in MOCK_SCREENS:
+        if principal:
+            s["principal"] = (s["saida"] == principal)
+        if s["saida"] == saida or layout == "mirror":
+            if modo and modo in s["modos"]:
+                s["atual"] = modo
+                s["geometria"] = modo
+            if orientacao in s["orientacoes"]:
+                s["orientacao"] = orientacao
+            if hz and s["saida"] == saida:
+                s["hz"] = hz
+            if s["saida"] == saida and margem_h is not None and margem_v is not None:
+                s["margens"] = {"h": int(margem_h), "v": int(margem_v)}
+    if layout == "custom" and posicoes:
+        try:
+            pos_map = json.loads(posicoes)
+            for s in MOCK_SCREENS:
+                if s["saida"] in pos_map:
+                    s["pos"] = [str(int(pos_map[s["saida"]][0])), str(int(pos_map[s["saida"]][1]))]
+        except Exception:
+            pass
+    else:
+        ordered = sorted(MOCK_SCREENS, key=lambda x: not x["principal"])
+        if layout in ("left", "above"):
+            ordered = list(reversed(ordered))
+        x = y = 0
+        for s in ordered:
+            s["pos"] = [str(x), str(y)]
+            w, h = map(int, s["atual"].split("x"))
+            if s["orientacao"] in ("left", "right"):
+                w, h = h, w
+            if layout in ("right", "left"):
+                x += w
+            elif layout in ("below", "above"):
+                y += h
+    MOCK_SCREEN_TEST_TOKEN = "preview-ok"
     return {"ok": True, **mock_get_screen()}
+
+
+@app.post("/api/paje/tela/confirmar")
+def mock_confirm_screen():
+    global MOCK_SCREEN_TEST_TOKEN
+    MOCK_SCREEN_TEST_TOKEN = None
+    return {"ok": True, **mock_get_screen()}
+
+
+@app.post("/api/paje/tela/detectar")
+def mock_detect_screen():
+    return {"ok": True, "portas": MOCK_SCREENS}
 
 
 @app.get("/api/audio")

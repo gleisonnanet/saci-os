@@ -317,6 +317,7 @@ def read():
 @router.post("/testar")
 def test(request: Request, modo: str, orientacao: str | None = None, hz: str | None = None,
          saida: str = "", principal: str = "", layout: str = "right",
+         posicoes: str = "",
          margem_h: int | None = None, margem_v: int | None = None, monitor: str = ""):
     global pending
     local(request)
@@ -328,9 +329,10 @@ def test(request: Request, modo: str, orientacao: str | None = None, hz: str | N
         if not previous:
             raise HTTPException(409, "Nenhum monitor ativo")
         try:
+            custom_pos = json.loads(posicoes) if posicoes else None
             plan = arrange(ports, saida or previous[0]["saida"], modo,
                            orientacao or previous[0]["orientacao"], hz,
-                           principal or previous[0]["saida"], layout)
+                           principal or previous[0]["saida"], layout, custom_pos)
             if margem_h is not None or margem_v is not None:
                 if not saida:
                     raise ValueError("Selecione o monitor")
@@ -482,10 +484,10 @@ def apply_layout(layout):
     fit_desktop()
 
 
-def arrange(ports, saida, modo, orientacao, hz, principal, layout):
+def arrange(ports, saida, modo, orientacao, hz, principal, layout, custom_pos=None):
     screens = active_ports(ports)
     plan = snapshot(ports)
-    if layout not in ("right", "below", "mirror") or principal not in [p["saida"] for p in plan]:
+    if layout not in ("right", "left", "above", "below", "mirror", "custom") or principal not in [p["saida"] for p in plan]:
         raise ValueError("Disposição inválida")
     if saida not in [p["saida"] for p in plan]:
         raise ValueError("Saída indisponível")
@@ -498,15 +500,31 @@ def arrange(ports, saida, modo, orientacao, hz, principal, layout):
             if rate and rate not in state["frequencias"][modo]:
                 raise ValueError("Frequência inválida")
             p.update(modo=modo, orientacao=orientacao, hz=rate)
+    if layout == "custom" and isinstance(custom_pos, dict):
+        coords = []
+        for p in plan:
+            raw = custom_pos.get(p["saida"])
+            if isinstance(raw, (list, tuple)) and len(raw) == 2:
+                coords.append((p, int(round(float(raw[0]))), int(round(float(raw[1])))))
+            else:
+                coords.append((p, int(p["pos"][0]), int(p["pos"][1])))
+        min_x = min(c[1] for c in coords)
+        min_y = min(c[2] for c in coords)
+        for p, cx, cy in coords:
+            p["pos"] = [str(cx - min_x), str(cy - min_y)]
+        return plan
+    ordered = sorted(plan, key=lambda item: not item["principal"])
+    if layout in ("left", "above"):
+        ordered = list(reversed(ordered))
     x = y = 0
-    for p in sorted(plan, key=lambda item: not item["principal"]):
+    for p in ordered:
         p["pos"] = [str(x), str(y)]
         w, h = map(int, p["modo"].split("x"))
         if p["orientacao"] in ("left", "right"):
             w, h = h, w
-        if layout == "right":
+        if layout in ("right", "left"):
             x += w
-        elif layout == "below":
+        elif layout in ("below", "above"):
             y += h
     return plan
 

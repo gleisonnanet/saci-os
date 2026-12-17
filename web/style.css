@@ -1,4 +1,5 @@
 @import url('/paje-ui/css/tokens.css');
+@import url('/paje-ui/css/elements.css');
 :root {
   font-family: var(--paje-font-sans, -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif);
   color: var(--paje-color-text);
@@ -481,4 +482,14 @@ body[data-turn="1"] {transform:translateX(100dvw) rotate(90deg)}
 body[data-turn="2"] {width:100dvw;height:100dvh;transform:translate(100dvw,100dvh) rotate(180deg)}
 body[data-turn="3"] {transform:translateY(100dvh) rotate(-90deg)}
 body:is([data-turn="1"],[data-turn="3"]) .installer-window {min-height:0;flex-shrink:0}
-#targetDisk {max-width:100%;color:var(--ink);background:var(--panel)}
+#targetDisk, .drive-info select {
+  width: 100%;
+  max-width: 100%;
+  min-height: 38px;
+  padding: 0 34px 0 12px;
+  border: 1px solid var(--paje-color-border);
+  border-radius: var(--paje-radius-md);
+  background-color: var(--paje-color-surface-alt);
+  color: var(--paje-color-text);
+  font-size: 13px;
+}

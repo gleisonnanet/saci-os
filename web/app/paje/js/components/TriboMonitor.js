@@ -1,236 +1,871 @@
-const labels = {
-  pt:['Monitores','Resolução','Orientação','Frequência','Normal','Esquerda · 90°','Direita · 90°','Invertida · 180°','Testar','Manter ajuste','Confirme em até 20 segundos.','A orientação depende do driver deste monitor.','Padrão do driver'],
-  en:['Displays','Resolution','Orientation','Refresh rate','Normal','Left · 90°','Right · 90°','Inverted · 180°','Test','Keep settings','Confirm within 20 seconds.','Rotation depends on the display driver.','Driver default'],
-  es:['Monitores','Resolución','Orientación','Frecuencia','Normal','Izquierda · 90°','Derecha · 90°','Invertida · 180°','Probar','Conservar ajuste','Confirma en 20 segundos.','La orientación depende del controlador.','Predeterminada']
-};
-class TriboMonitor extends HTMLElement {
-  connectedCallback(){
-    this.innerHTML='<fieldset class="paje-settings-group"><legend></legend><label class="paje-field"><span></span><select name="modo"></select></label><label class="paje-field"><span></span><select name="orientacao"></select></label><label class="paje-field"><span></span><select name="hz"></select></label><div class="paje-field-actions"><button type="button" data-test></button><button type="button" data-keep hidden></button><output role="status"></output></div></fieldset>';
-    const style=document.createElement('style');
-    style.textContent='tribo-monitor [hidden]{display:none!important} tribo-monitor .paje-field{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap} tribo-monitor .paje-field select{max-width:100%} tribo-monitor .firmware-info{display:grid;gap:.8rem} tribo-monitor .firmware-info button{justify-self:start}';
-    this.prepend(style);
-    const lang=document.documentElement.lang.slice(0,2);
-    const text=({
-      en:['Display','Primary','Layout','Extend right','Extend down','Mirror','Detect displays','Waiting for display'],
-      es:['Pantalla','Principal','Disposición','Extender a la derecha','Extender hacia abajo','Duplicar','Detectar pantallas','Esperando pantalla']
-    })[lang]||['Monitor','Principal','Disposição','Estender à direita','Estender abaixo','Espelhar','Detectar monitores','Aguardando monitor'];
-    this.waiting=text[7];
-    const field=(title)=>{
-      const label=document.createElement('label');
-      label.className='paje-field';
-      const select=document.createElement('select');
-      label.append(title,select);
-      this.querySelector('label:has(span)').before(label);
-      return select;
-    };
-    this.output=field(text[0]);
-    this.primary=field(text[1]);
-    this.layout=field(text[2]);
-    ['right','below','mirror'].forEach((v,i)=>this.layout.add(new Option(text[i+3],v)));
-    this.output.onchange=()=>this.showScreen();
-    const detect=document.createElement('button');
-    detect.type='button';detect.textContent=text[6];
-    detect.onclick=()=>this.change('detectar',{});
-    this.querySelector('.paje-field-actions').prepend(detect);
-    this.mode=this.querySelector('[name=modo]');this.orientation=this.querySelector('[name=orientacao]');this.rate=this.querySelector('[name=hz]');
-    this.test=this.querySelector('[data-test]');this.keep=this.querySelector('[data-keep]');this.note=this.querySelector('output');
-    this.buildMargins(lang);
-    this.buildFirmware(lang);
-    this.mode.onchange=()=>this.rates();
-    this.test.onclick=()=>this.change('testar',{saida:this.output.value,principal:this.primary.value,layout:this.layout.value,modo:this.mode.value,orientacao:this.orientation.value,hz:this.rate.value,
-      ...(this.state.limites ? {monitor:this.state.id,margem_h:this.horizontal.value,margem_v:this.vertical.value} : {})});
-    this.keep.onclick=()=>this.change('confirmar',{teste:this.state.teste});
-    this.test.disabled=true;
+const I18N = {
+  pt: {
+    legend: 'Tela e Monitores',
+    svgHint: 'Clique em uma tela para selecioná-la ou arraste para organizar a posição dos monitores.',
+    svgSingleHint: 'Monitor ativo detectado. Conecte um segundo monitor para organizar múltiplas telas.',
+    primaryBadge: 'Principal',
+    display: 'Monitor selecionado',
+    primary: 'Monitor principal',
+    layout: 'Disposição rápida',
+    layouts: {
+      right: 'Estender à direita',
+      left: 'Estender à esquerda',
+      above: 'Estender acima',
+      below: 'Estender abaixo',
+      mirror: 'Espelhar telas',
+      custom: 'Posição personalizada (SVG)'
+    },
+    resolution: 'Resolução',
+    orientation: 'Orientação',
+    refreshRate: 'Taxa de atualização',
+    rotations: ['Normal (Paisagem)', 'Esquerda · 90° (Retrato)', 'Direita · 90° (Retrato)', 'Invertida · 180°'],
+    driverDefault: 'Padrão do driver',
+    detect: 'Atualizar monitores',
+    apply: 'Aplicar e testar',
+    keep: 'Confirmar alteração',
+    confirmNote: 'Confirme em até 20 segundos ou a configuração anterior será restaurada.',
+    rotDriverNote: 'A rotação depende do driver deste monitor.',
+    waiting: 'Aguardando detecção de monitor…',
+    marginsTitle: 'Ajuste de bordas (Overscan / TV)',
+    marginsDesc: 'Use apenas se a imagem estiver cortada nas extremidades de uma TV ou projetor.',
+    marginsH: 'Bordas esquerda e direita',
+    marginsV: 'Bordas superior e inferior',
+    marginsReset: 'Restaurar bordas (0 px)',
+    fwCurrent: 'Resolução atual',
+    fwBoot: 'Modo de vídeo no boot UEFI',
+    fwMax: 'Resolução máxima ao iniciar',
+    fwAuto: 'Automático (melhor resolução)',
+    fwSave: 'Salvar para o próximo boot',
+    fwKms: 'Ativar driver de vídeo (KMS) agora',
+    fwDesc: 'O modo básico UEFI (SCFB) depende do firmware GOP. Ative o driver KMS para trocar resoluções (incluindo 4K) e usar múltiplos monitores em tempo real.',
+    fwSaved: 'Salvo. Reinicie para aplicar.',
+    fwPending: 'Reinicialização pendente',
+    fwMismatch: 'O firmware selecionou outra resolução. Confira as opções de vídeo no UEFI.'
+  },
+  en: {
+    legend: 'Display & Monitors',
+    svgHint: 'Click a display to select it or drag to arrange multi-monitor positions.',
+    svgSingleHint: 'Active display detected. Connect a second display to arrange multiple screens.',
+    primaryBadge: 'Primary',
+    display: 'Selected display',
+    primary: 'Primary display',
+    layout: 'Quick layout',
+    layouts: {
+      right: 'Extend right',
+      left: 'Extend left',
+      above: 'Extend above',
+      below: 'Extend below',
+      mirror: 'Mirror displays',
+      custom: 'Custom position (SVG)'
+    },
+    resolution: 'Resolution',
+    orientation: 'Orientation',
+    refreshRate: 'Refresh rate',
+    rotations: ['Normal (Landscape)', 'Left · 90° (Portrait)', 'Right · 90° (Portrait)', 'Inverted · 180°'],
+    driverDefault: 'Driver default',
+    detect: 'Refresh displays',
+    apply: 'Apply & test',
+    keep: 'Keep changes',
+    confirmNote: 'Confirm within 20 seconds or previous settings will be restored.',
+    rotDriverNote: 'Rotation depends on the display driver.',
+    waiting: 'Waiting for display…',
+    marginsTitle: 'Screen edge adjustment (Overscan / TV)',
+    marginsDesc: 'Use only if image edges are cut off on a TV or projector.',
+    marginsH: 'Left & right edges',
+    marginsV: 'Top & bottom edges',
+    marginsReset: 'Reset edges (0 px)',
+    fwCurrent: 'Current resolution',
+    fwBoot: 'UEFI startup mode',
+    fwMax: 'Maximum resolution at startup',
+    fwAuto: 'Automatic (best resolution)',
+    fwSave: 'Save for next boot',
+    fwKms: 'Activate video driver (KMS) now',
+    fwDesc: 'Basic UEFI mode (SCFB) depends on GOP firmware. Activate the KMS driver for instant resolution switching (including 4K) and multi-monitor support.',
+    fwSaved: 'Saved. Restart to apply.',
+    fwPending: 'Pending restart',
+    fwMismatch: 'The firmware selected a different resolution. Check UEFI display settings.'
+  },
+  es: {
+    legend: 'Pantalla y Monitores',
+    svgHint: 'Haz clic en una pantalla para seleccionarla o arrastra para organizar la posición.',
+    svgSingleHint: 'Pantalla activa detectada. Conecta un segundo monitor para organizar varias pantallas.',
+    primaryBadge: 'Principal',
+    display: 'Monitor seleccionado',
+    primary: 'Monitor principal',
+    layout: 'Disposición rápida',
+    layouts: {
+      right: 'Extender a la derecha',
+      left: 'Extender a la izquierda',
+      above: 'Extender arriba',
+      below: 'Extender abajo',
+      mirror: 'Duplicar pantallas',
+      custom: 'Posición personalizada (SVG)'
+    },
+    resolution: 'Resolución',
+    orientation: 'Orientación',
+    refreshRate: 'Frecuencia',
+    rotations: ['Normal (Horizontal)', 'Izquierda · 90° (Vertical)', 'Derecha · 90° (Vertical)', 'Invertida · 180°'],
+    driverDefault: 'Predeterminada',
+    detect: 'Actualizar monitores',
+    apply: 'Aplicar y probar',
+    keep: 'Confirmar cambios',
+    confirmNote: 'Confirma en 20 segundos o se restaurará la configuración anterior.',
+    rotDriverNote: 'La rotación depende del controlador.',
+    waiting: 'Esperando monitor…',
+    marginsTitle: 'Ajuste de bordes (Overscan / TV)',
+    marginsDesc: 'Úsalo solo si los bordes se recortan en un televisor o proyector.',
+    marginsH: 'Bordes izquierdo y derecho',
+    marginsV: 'Bordes superior e inferior',
+    marginsReset: 'Restablecer bordes (0 px)',
+    fwCurrent: 'Resolución actual',
+    fwBoot: 'Modo de inicio UEFI',
+    fwMax: 'Resolución máxima al iniciar',
+    fwAuto: 'Automático (mejor resolución)',
+    fwSave: 'Guardar para el próximo inicio',
+    fwKms: 'Activar controlador de vídeo (KMS) ahora',
+    fwDesc: 'El modo básico UEFI (SCFB) depende del firmware GOP. Activa el controlador KMS para cambiar resoluciones al instante.',
+    fwSaved: 'Guardado. Reinicia para aplicar.',
+    fwPending: 'Reinicio pendiente',
+    fwMismatch: 'El firmware eligió otra resolución. Revisa la configuración UEFI.'
   }
-  buildFirmware(lang){
-    const words=({
-      en:['Maximum resolution at startup','Automatic driver selection','Save for next boot','Basic UEFI mode (SCFB) cannot change resolution live and depends on firmware GOP modes. Activate the KMS driver for instant resolution switching (including 4K).','Saved. Restart to apply.','Activate video driver (KMS) now'],
-      es:['Resolución máxima al iniciar','Controlador automático','Guardar para el próximo inicio','El modo básico UEFI (SCFB) no cambia la resolución en vivo y depende del firmware GOP. Activa el controlador KMS para cambiar resoluciones al instante (incluido 4K).','Guardado. Reinicia para aplicar.','Activar controlador de vídeo (KMS) ahora']
-    })[lang]||['Resolução máxima ao iniciar','Driver automático','Salvar para o próximo início','O modo básico UEFI (SCFB) não troca a resolução em tempo real e depende dos modos do firmware GOP. Ative o driver KMS para trocar resoluções (inclusive 4K) na hora, sem reiniciar o PC.','Salvo. Reinicie para aplicar.','Ativar driver de vídeo (KMS) agora'];
-    this.firmware=document.createElement('section');
-    this.firmware.hidden=true;
-    this.firmware.className='firmware-info';
-    this.currentLabel=({en:'Current resolution',es:'Resolución actual'})[lang]||'Resolução atual';
-    this.bootWords=({
-      en:['UEFI startup mode','The firmware selected a different resolution. Check display settings in UEFI.','Pending restart'],
-      es:['Modo de inicio UEFI','El firmware eligió una resolución distinta. Revisa la configuración de pantalla en UEFI.','Reinicio pendiente']
-    })[lang]||['Modo de vídeo no boot UEFI','O firmware selecionou outra resolução. Confira as opções de vídeo no UEFI.','Reinicialização pendente'];
-    this.firmware.innerHTML=`<div class="paje-field"><span>${this.currentLabel}</span><strong data-current></strong></div><div class="paje-field" data-boot><span>${this.bootWords[0]}</span><strong></strong></div><strong>${words[0]}</strong><div class="efi-options" role="group" aria-label="${words[0]}"></div>
-      <small data-boot-note role="status"></small><p>${words[3]}</p><div style="display:flex;gap:.5rem;flex-wrap:wrap"><button class="paje-btn paje-btn-primary" type="button" data-save-fw>${words[2]}</button><button class="paje-btn paje-btn-secondary" type="button" data-activate-kms>${words[5]}</button></div>`;
-    this.querySelector('.paje-field-actions').before(this.firmware);
-    this.optionsBox=this.firmware.querySelector('.efi-options');
-    this.optionsBox.style.cssText='display:grid;gap:.4rem;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr))';
-    this.limit='';
-    this.renderLimits=firmware=>{
-      this.limit=firmware.selecionado;
-      this.optionsBox.replaceChildren();
-      for(const mode of [...firmware.limites,'auto']){
-        const button=document.createElement('button');
-        button.type='button';
-        button.textContent=mode==='auto'?words[1]:mode.replace('x',' × ');
-        button.dataset.mode=mode;
-        button.style.justifySelf='stretch';
-        if(mode==='auto')button.style.gridColumn='1/-1';
-        button.onclick=()=>{
-          this.limit=mode;
-          this.note.textContent=button.textContent;
-          this.highlightLimit();
-        };
-        this.optionsBox.append(button);
-      }
-      this.highlightLimit();
+};
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+class TriboMonitor extends HTMLElement {
+  connectedCallback() {
+    this.lang = (document.documentElement.lang || 'pt').slice(0, 2);
+    this.t = I18N[this.lang] || I18N.pt;
+    this.screens = [];
+    this.draftPos = {};
+    this.selectedOutput = '';
+    this.dragState = null;
+    this.scale = 0.08;
+
+    this.innerHTML = `
+      <style>
+        tribo-monitor { display: block; width: 100%; max-width: 820px; }
+        tribo-monitor [hidden] { display: none !important; }
+        tribo-monitor .tm-shell { display: grid; gap: 1rem; }
+        tribo-monitor .tm-stage-card {
+          background: var(--paje-color-surface-alt, #181c24);
+          border: 1px solid var(--paje-color-border, rgba(255,255,255,.12));
+          border-radius: var(--paje-radius-lg, 14px);
+          padding: 1rem;
+          display: grid;
+          gap: .75rem;
+        }
+        tribo-monitor .tm-stage-head {
+          display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap;
+        }
+        tribo-monitor .tm-stage-head small {
+          color: var(--paje-color-text-muted, #9aa4b2); font-size: .82rem;
+        }
+        tribo-monitor .tm-svg-wrap {
+          width: 100%;
+          height: 230px;
+          border-radius: var(--paje-radius-md, 10px);
+          background:
+            radial-gradient(circle at 50% 0%, rgba(56,189,248,.08), transparent 65%),
+            linear-gradient(to right, rgba(255,255,255,.03) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(255,255,255,.03) 1px, transparent 1px),
+            var(--paje-color-bg, #0d1117);
+          background-size: 100% 100%, 24px 24px, 24px 24px, 100% 100%;
+          border: 1px solid var(--paje-color-border, rgba(255,255,255,.1));
+          overflow: hidden;
+          touch-action: none;
+          user-select: none;
+        }
+        tribo-monitor svg.tm-svg { width: 100%; height: 100%; display: block; }
+        tribo-monitor .tm-screen { cursor: pointer; transition: filter .15s ease; }
+        tribo-monitor .tm-screen.draggable { cursor: grab; }
+        tribo-monitor .tm-screen.dragging { cursor: grabbing; filter: drop-shadow(0 8px 18px rgba(0,0,0,.45)); }
+        tribo-monitor .tm-grid {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: .85rem 1rem;
+        }
+        tribo-monitor .tm-field {
+          display: grid;
+          gap: .4rem;
+        }
+        tribo-monitor .tm-field span {
+          font-size: .82rem;
+          font-weight: 600;
+          color: var(--paje-color-text-muted, #9aa4b2);
+        }
+        tribo-monitor .tm-field select {
+          width: 100%;
+          max-width: 100%;
+        }
+        tribo-monitor .tm-actions {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: .75rem;
+          flex-wrap: wrap;
+          padding-top: .5rem;
+          border-top: 1px solid var(--paje-color-border, rgba(255,255,255,.1));
+        }
+        tribo-monitor .tm-btn-group {
+          display: flex;
+          align-items: center;
+          gap: .6rem;
+          flex-wrap: wrap;
+        }
+        tribo-monitor .tm-status {
+          display: block;
+          font-size: .82rem;
+          color: var(--paje-color-text-muted, #9aa4b2);
+          min-height: 1.2em;
+        }
+        tribo-monitor .tm-details {
+          border: 1px solid var(--paje-color-border, rgba(255,255,255,.1));
+          border-radius: var(--paje-radius-md, 10px);
+          padding: .75rem 1rem;
+          background: var(--paje-color-surface-alt, rgba(255,255,255,.02));
+        }
+        tribo-monitor .tm-details summary {
+          cursor: pointer;
+          font-weight: 600;
+          font-size: .88rem;
+          color: var(--paje-color-text);
+        }
+        tribo-monitor .tm-margins-body {
+          display: grid;
+          gap: .75rem;
+          margin-top: .8rem;
+        }
+        tribo-monitor .tm-slider-row {
+          display: grid;
+          grid-template-columns: 150px 1fr 56px;
+          align-items: center;
+          gap: .75rem;
+          font-size: .84rem;
+        }
+        tribo-monitor .tm-firmware {
+          display: grid;
+          gap: .85rem;
+          padding: 1rem;
+          border-radius: var(--paje-radius-md, 10px);
+          border: 1px solid var(--paje-color-border);
+          background: var(--paje-color-surface-alt);
+        }
+        tribo-monitor .tm-efi-options {
+          display: grid;
+          gap: .45rem;
+          grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+        }
+        @media (max-width: 640px) {
+          tribo-monitor .tm-grid { grid-template-columns: 1fr; }
+          tribo-monitor .tm-slider-row { grid-template-columns: 1fr 52px; }
+          tribo-monitor .tm-slider-row span { grid-column: 1 / -1; }
+          tribo-monitor .tm-svg-wrap { height: 190px; }
+        }
+      </style>
+      <div class="tm-shell">
+        <section class="tm-stage-card">
+          <div class="tm-stage-head">
+            <strong data-title>${this.t.legend}</strong>
+            <small data-svg-hint>${this.t.svgSingleHint}</small>
+          </div>
+          <div class="tm-svg-wrap">
+            <svg class="tm-svg" viewBox="0 0 640 230" role="img" aria-label="${this.t.legend}"></svg>
+          </div>
+        </section>
+
+        <div class="tm-grid" data-multi-grid hidden>
+          <label class="tm-field">
+            <span>${this.t.display}</span>
+            <select name="saida"></select>
+          </label>
+          <label class="tm-field">
+            <span>${this.t.primary}</span>
+            <select name="principal"></select>
+          </label>
+          <label class="tm-field" style="grid-column: 1 / -1">
+            <span>${this.t.layout}</span>
+            <select name="layout"></select>
+          </label>
+        </div>
+
+        <div class="tm-grid" data-mode-grid>
+          <label class="tm-field">
+            <span>${this.t.resolution}</span>
+            <select name="modo"></select>
+          </label>
+          <label class="tm-field">
+            <span>${this.t.refreshRate}</span>
+            <select name="hz"></select>
+          </label>
+          <label class="tm-field" style="grid-column: 1 / -1">
+            <span>${this.t.orientation}</span>
+            <select name="orientacao"></select>
+          </label>
+        </div>
+
+        <section class="tm-firmware" data-firmware hidden>
+          <div style="display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap">
+            <span>${this.t.fwCurrent}</span><strong data-fw-current></strong>
+          </div>
+          <div style="display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap" data-fw-boot hidden>
+            <span>${this.t.fwBoot}</span><strong></strong>
+          </div>
+          <strong>${this.t.fwMax}</strong>
+          <div class="tm-efi-options" role="group" aria-label="${this.t.fwMax}"></div>
+          <small data-fw-note role="status" hidden></small>
+          <p style="margin:0;font-size:.84rem;color:var(--paje-color-text-muted)">${this.t.fwDesc}</p>
+          <div class="tm-btn-group">
+            <button type="button" class="paje-btn paje-btn-primary" data-save-fw>${this.t.fwSave}</button>
+            <button type="button" class="paje-btn paje-btn-secondary" data-activate-kms>${this.t.fwKms}</button>
+          </div>
+        </section>
+
+        <details class="tm-details" data-margins hidden>
+          <summary>${this.t.marginsTitle}</summary>
+          <div class="tm-margins-body">
+            <p style="margin:0;font-size:.82rem;color:var(--paje-color-text-muted)">${this.t.marginsDesc}</p>
+            <label class="tm-slider-row">
+              <span>${this.t.marginsH}</span>
+              <input type="range" name="margem_h" min="0" max="100" step="1" value="0">
+              <strong data-val-h style="text-align:end;font-variant-numeric:tabular-nums">0 px</strong>
+            </label>
+            <label class="tm-slider-row">
+              <span>${this.t.marginsV}</span>
+              <input type="range" name="margem_v" min="0" max="100" step="1" value="0">
+              <strong data-val-v style="text-align:end;font-variant-numeric:tabular-nums">0 px</strong>
+            </label>
+            <div>
+              <button type="button" class="paje-btn paje-btn-ghost" data-reset-margins>${this.t.marginsReset}</button>
+            </div>
+          </div>
+        </details>
+
+        <div class="tm-actions">
+          <div class="tm-btn-group">
+            <button type="button" class="paje-btn paje-btn-secondary" data-detect>${this.t.detect}</button>
+            <button type="button" class="paje-btn paje-btn-primary" data-test>${this.t.apply}</button>
+            <button type="button" class="paje-btn paje-btn-primary" data-keep hidden>${this.t.keep}</button>
+          </div>
+          <output class="tm-status" role="status"></output>
+        </div>
+      </div>
+    `;
+
+    this.svg = this.querySelector('svg.tm-svg');
+    this.svgHint = this.querySelector('[data-svg-hint]');
+    this.multiGrid = this.querySelector('[data-multi-grid]');
+    this.modeGrid = this.querySelector('[data-mode-grid]');
+    this.output = this.querySelector('[name=saida]');
+    this.primary = this.querySelector('[name=principal]');
+    this.layout = this.querySelector('[name=layout]');
+    this.mode = this.querySelector('[name=modo]');
+    this.orientation = this.querySelector('[name=orientacao]');
+    this.rate = this.querySelector('[name=hz]');
+    this.firmware = this.querySelector('[data-firmware]');
+    this.optionsBox = this.querySelector('.tm-efi-options');
+    this.margins = this.querySelector('[data-margins]');
+    this.horizontal = this.querySelector('[name=margem_h]');
+    this.vertical = this.querySelector('[name=margem_v]');
+    this.detectBtn = this.querySelector('[data-detect]');
+    this.test = this.querySelector('[data-test]');
+    this.keep = this.querySelector('[data-keep]');
+    this.note = this.querySelector('output');
+
+    for (const [k, label] of Object.entries(this.t.layouts)) {
+      this.layout.add(new Option(label, k));
+    }
+
+    this.output.onchange = () => {
+      this.selectedOutput = this.output.value;
+      this.showScreen();
     };
-    this.highlightLimit=()=>{
-      for(const button of this.optionsBox.children){
-        const selected=button.dataset.mode===this.limit;
-        button.setAttribute('aria-pressed',String(selected));
-        button.className='paje-btn '+(selected?'paje-btn-primary':'paje-btn-secondary');
-      }
+    this.primary.onchange = () => this.renderSvg();
+    this.layout.onchange = () => {
+      this.applyQuickLayoutToDraft(this.layout.value);
+      this.renderSvg();
     };
-    const save=this.firmware.querySelector('[data-save-fw]');
-    save.onclick=async()=>{
-      save.disabled=true;this.optionsBox.inert=true;
-      try{
-        const res=await fetch('/api/paje/tela/firmware?'+new URLSearchParams({limite:this.limit}),{method:'POST'});
-        if(!res.ok)throw Error((await res.json()).detail);
-        const saved=await res.json();
+    this.mode.onchange = () => {
+      this.rates();
+      this.renderSvg();
+    };
+    this.orientation.onchange = () => this.renderSvg();
+
+    this.horizontal.oninput = () => {
+      this.querySelector('[data-val-h]').textContent = `${this.horizontal.value} px`;
+    };
+    this.vertical.oninput = () => {
+      this.querySelector('[data-val-v]').textContent = `${this.vertical.value} px`;
+    };
+    this.querySelector('[data-reset-margins]').onclick = () => {
+      this.horizontal.value = 0;
+      this.vertical.value = 0;
+      this.horizontal.oninput();
+      this.vertical.oninput();
+    };
+
+    this.detectBtn.onclick = () => this.change('detectar', {});
+    this.test.onclick = () => {
+      const payload = {
+        saida: this.output.value,
+        principal: this.primary.value,
+        layout: this.layout.value,
+        modo: this.mode.value,
+        orientacao: this.orientation.value,
+        hz: this.rate.value
+      };
+      if (this.screens.length > 1 && this.layout.value === 'custom') {
+        payload.posicoes = JSON.stringify(this.draftPos);
+      }
+      if (this.state && this.state.limites) {
+        payload.monitor = this.state.id;
+        payload.margem_h = this.horizontal.value;
+        payload.margem_v = this.vertical.value;
+      }
+      this.change('testar', payload);
+    };
+    this.keep.onclick = () => this.change('confirmar', { teste: this.state.teste });
+
+    this.bindFirmwareButtons();
+    this.bindSvgPointerEvents();
+    this.test.disabled = true;
+  }
+
+  disconnectedCallback() {
+    clearTimeout(this.timer);
+  }
+
+  bindFirmwareButtons() {
+    const save = this.querySelector('[data-save-fw]');
+    const kmsBtn = this.querySelector('[data-activate-kms]');
+    save.onclick = async () => {
+      save.disabled = true;
+      this.optionsBox.inert = true;
+      try {
+        const res = await fetch('/api/paje/tela/firmware?' + new URLSearchParams({ limite: this.limit }), { method: 'POST' });
+        if (!res.ok) throw Error((await res.json()).detail);
+        const saved = await res.json();
         this.renderLimits(saved);
         this.showBoot(saved);
-        this.note.textContent=words[4];
-      }catch(error){this.note.textContent=error.message}
-      finally{save.disabled=false;this.optionsBox.inert=false}
+        this.note.textContent = this.t.fwSaved;
+      } catch (err) {
+        this.note.textContent = err.message;
+      } finally {
+        save.disabled = false;
+        this.optionsBox.inert = false;
+      }
     };
-    const kmsBtn=this.firmware.querySelector('[data-activate-kms]');
-    kmsBtn.onclick=async()=>{
-      kmsBtn.disabled=save.disabled=true;
-      try{
-        const res=await fetch('/api/paje/tela/ativar-driver',{method:'POST'});
-        if(!res.ok)throw Error((await res.json()).detail);
-        const out=await res.json();
-        this.note.textContent=out.recarregando?'Recarregando sessão gráfica com driver KMS…':words[4];
-      }catch(error){this.note.textContent=error.message}
-      finally{kmsBtn.disabled=save.disabled=false}
-    };
-  }
-  showBoot({modo_boot,limite_boot,selecionado}){
-    const row=this.firmware.querySelector('[data-boot]');
-    row.hidden=!modo_boot;
-    row.querySelector('strong').textContent=modo_boot?.replace('x',' × ')||'';
-    const note=this.firmware.querySelector('[data-boot-note]');
-    note.textContent=!modo_boot||selecionado==='auto'?'':limite_boot!==selecionado?
-      this.bootWords[2]:modo_boot!==selecionado?this.bootWords[1]:'';
-    note.hidden=!note.textContent;
-  }
-  buildMargins(lang){
-    const words=({
-      en:['Screen margins','Left and right','Top and bottom','Reset margins','Increase margins if the edges are cut off.','Margins unavailable for this display.'],
-      es:['Márgenes de pantalla','Izquierda y derecha','Arriba y abajo','Restablecer márgenes','Aumenta los márgenes si se recortan los bordes.','Márgenes no disponibles para esta pantalla.']
-    })[lang]||['Margens da tela','Esquerda e direita','Superior e inferior','Zerar margens','Aumente as margens se a imagem estiver cortada nas bordas.','Ajuste de margens indisponível neste monitor.'];
-    this.margins=document.createElement('section');
-    this.margins.hidden=true;
-    this.margins.innerHTML=`<strong>${words[0]}</strong><p>${words[4]}</p>
-      <div></div><button type="button" class="paje-btn paje-btn-ghost">${words[3]}</button>`;
-    this.unsupported=document.createElement('small');
-    this.unsupported.textContent=words[5];
-    this.unsupported.hidden=true;
-    this.querySelector('.paje-field-actions').before(this.margins,this.unsupported);
-    const slider=(title,axis)=>{
-      const row=document.createElement('label');
-      row.className='paje-field';
-      row.style.cssText='gap:.6rem;flex-wrap:wrap;margin:.6rem 0';
-      const input=document.createElement('input');
-      input.type='range';input.min=0;input.step=1;input.name='margem_'+axis;
-      input.style.cssText='flex:1;min-width:5rem;accent-color:var(--paje-color-primary)';
-      const value=document.createElement('strong');
-      value.style.cssText='min-width:4em;text-align:end;font-variant-numeric:tabular-nums';
-      input.oninput=()=>{value.textContent=input.value+' px';input.setAttribute('aria-valuetext',value.textContent)};
-      row.append(title,input,value);
-      this.margins.querySelector('div').append(row);
-      return input;
-    };
-    this.horizontal=slider(words[1],'h');
-    this.vertical=slider(words[2],'v');
-    this.margins.querySelector('button').onclick=()=>{
-      for(const input of [this.horizontal,this.vertical]){input.value=0;input.oninput()}
+    kmsBtn.onclick = async () => {
+      kmsBtn.disabled = save.disabled = true;
+      try {
+        const res = await fetch('/api/paje/tela/ativar-driver', { method: 'POST' });
+        if (!res.ok) throw Error((await res.json()).detail);
+        const out = await res.json();
+        this.note.textContent = out.recarregando ? 'Recarregando sessão gráfica com driver KMS…' : this.t.fwSaved;
+      } catch (err) {
+        this.note.textContent = err.message;
+      } finally {
+        kmsBtn.disabled = save.disabled = false;
+      }
     };
   }
-  disconnectedCallback(){clearTimeout(this.timer)}
-  rates(){
-    this.rate.replaceChildren(...this.state.frequencias[this.mode.value].map(h=>new Option(Number(h)?h+' Hz':this.words[12],h)));
-    this.rate.disabled=this.rate.options.length<=1;
-    if(this.mode.value===this.state.atual)this.rate.value=this.state.hz;
+
+  renderLimits(fw) {
+    this.limit = fw.selecionado;
+    this.optionsBox.replaceChildren();
+    for (const mode of [...fw.limites, 'auto']) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.mode = mode;
+      btn.textContent = mode === 'auto' ? this.t.fwAuto : mode.replace('x', ' × ');
+      if (mode === 'auto') btn.style.gridColumn = '1 / -1';
+      btn.onclick = () => {
+        this.limit = mode;
+        this.note.textContent = btn.textContent;
+        this.highlightLimit();
+      };
+      this.optionsBox.append(btn);
+    }
+    this.highlightLimit();
   }
-  async refresh(){
+
+  highlightLimit() {
+    for (const btn of this.optionsBox.children) {
+      const selected = btn.dataset.mode === this.limit;
+      btn.setAttribute('aria-pressed', String(selected));
+      btn.className = 'paje-btn ' + (selected ? 'paje-btn-primary' : 'paje-btn-secondary');
+    }
+  }
+
+  showBoot({ modo_boot, limite_boot, selecionado }) {
+    const row = this.querySelector('[data-fw-boot]');
+    row.hidden = !modo_boot;
+    row.querySelector('strong').textContent = modo_boot?.replace('x', ' × ') || '';
+    const note = this.querySelector('[data-fw-note]');
+    note.textContent = !modo_boot || selecionado === 'auto' ? ''
+      : limite_boot !== selecionado ? this.t.fwPending
+      : modo_boot !== selecionado ? this.t.fwMismatch : '';
+    note.hidden = !note.textContent;
+  }
+
+  getScreenDims(scr) {
+    const modo = scr.saida === this.output.value && this.mode.value ? this.mode.value : (scr.atual || scr.geometria || '1920x1080');
+    const rot = scr.saida === this.output.value && this.orientation.value ? this.orientation.value : (scr.orientacao || 'normal');
+    let [w, h] = modo.split('x').map(Number);
+    if (!w || !h) { w = 1920; h = 1080; }
+    if (rot === 'left' || rot === 'right') return { w: h, h: w, modo, rot };
+    return { w, h, modo, rot };
+  }
+
+  applyQuickLayoutToDraft(layout) {
+    if (this.screens.length < 2 || layout === 'custom') return;
+    const prim = this.primary.value || this.screens[0].saida;
+    const ordered = [...this.screens].sort((a, b) => (a.saida === prim ? -1 : b.saida === prim ? 1 : 0));
+    if (layout === 'left' || layout === 'above') ordered.reverse();
+    let x = 0, y = 0;
+    for (const scr of ordered) {
+      const { w, h } = this.getScreenDims(scr);
+      if (layout === 'mirror') {
+        this.draftPos[scr.saida] = [0, 0];
+      } else {
+        this.draftPos[scr.saida] = [x, y];
+        if (layout === 'right' || layout === 'left') x += w;
+        if (layout === 'below' || layout === 'above') y += h;
+      }
+    }
+  }
+
+  normalizeDraftPos() {
+    const entries = Object.entries(this.draftPos);
+    if (!entries.length) return;
+    const minX = Math.min(...entries.map(([, p]) => p[0]));
+    const minY = Math.min(...entries.map(([, p]) => p[1]));
+    for (const [k, p] of entries) {
+      this.draftPos[k] = [Math.round(p[0] - minX), Math.round(p[1] - minY)];
+    }
+  }
+
+  renderSvg() {
+    this.svg.replaceChildren();
+    if (!this.screens.length) return;
+
+    const boxes = this.screens.map(scr => {
+      const { w, h, modo } = this.getScreenDims(scr);
+      const pos = this.draftPos[scr.saida] || [Number(scr.pos?.[0] || 0), Number(scr.pos?.[1] || 0)];
+      return { scr, x: pos[0], y: pos[1], w, h, modo };
+    });
+
+    const minX = Math.min(...boxes.map(b => b.x));
+    const minY = Math.min(...boxes.map(b => b.y));
+    const maxX = Math.max(...boxes.map(b => b.x + b.w));
+    const maxY = Math.max(...boxes.map(b => b.y + b.h));
+    const spanW = Math.max(maxX - minX, 1280);
+    const spanH = Math.max(maxY - minY, 720);
+
+    const viewW = 640, viewH = 230, pad = 34;
+    this.scale = Math.min((viewW - pad * 2) / spanW, (viewH - pad * 2 - 18) / spanH, 0.085);
+    const totalW = spanW * this.scale;
+    const totalH = spanH * this.scale;
+    const offsetX = (viewW - totalW) / 2 - minX * this.scale;
+    const offsetY = (viewH - totalH - 12) / 2 - minY * this.scale;
+    this.svgOrigin = { offsetX, offsetY };
+
+    const prim = this.primary.value || this.screens[0].saida;
+    const multi = this.screens.length > 1;
+
+    for (const b of boxes) {
+      const sx = offsetX + b.x * this.scale;
+      const sy = offsetY + b.y * this.scale;
+      const sw = Math.max(b.w * this.scale, 86);
+      const sh = Math.max(b.h * this.scale, 56);
+      const isSel = b.scr.saida === this.output.value;
+      const isPrim = b.scr.saida === prim;
+
+      const g = document.createElementNS(SVG_NS, 'g');
+      g.setAttribute('class', `tm-screen${multi ? ' draggable' : ''}${this.dragState?.saida === b.scr.saida ? ' dragging' : ''}`);
+      g.dataset.saida = b.scr.saida;
+
+      // Pedestal / base do monitor
+      const neck = document.createElementNS(SVG_NS, 'rect');
+      neck.setAttribute('x', sx + sw / 2 - 8);
+      neck.setAttribute('y', sy + sh);
+      neck.setAttribute('width', 16);
+      neck.setAttribute('height', 10);
+      neck.setAttribute('fill', isSel ? '#38bdf8' : '#475569');
+      neck.setAttribute('opacity', '0.55');
+      g.append(neck);
+
+      const base = document.createElementNS(SVG_NS, 'rect');
+      base.setAttribute('x', sx + sw / 2 - 24);
+      base.setAttribute('y', sy + sh + 9);
+      base.setAttribute('width', 48);
+      base.setAttribute('height', 4);
+      base.setAttribute('rx', 2);
+      base.setAttribute('fill', isSel ? '#38bdf8' : '#475569');
+      base.setAttribute('opacity', '0.7');
+      g.append(base);
+
+      // Moldura da tela
+      const rect = document.createElementNS(SVG_NS, 'rect');
+      rect.setAttribute('x', sx);
+      rect.setAttribute('y', sy);
+      rect.setAttribute('width', sw);
+      rect.setAttribute('height', sh);
+      rect.setAttribute('rx', 8);
+      rect.setAttribute('fill', isSel ? 'rgba(14, 165, 233, 0.22)' : 'rgba(30, 41, 59, 0.85)');
+      rect.setAttribute('stroke', isSel ? '#38bdf8' : '#64748b');
+      rect.setAttribute('stroke-width', isSel ? 2.5 : 1.5);
+      g.append(rect);
+
+      // Nome da saída
+      const title = document.createElementNS(SVG_NS, 'text');
+      title.setAttribute('x', sx + sw / 2);
+      title.setAttribute('y', sy + sh / 2 - 6);
+      title.setAttribute('text-anchor', 'middle');
+      title.setAttribute('fill', '#f8fafc');
+      title.setAttribute('font-size', '13');
+      title.setAttribute('font-weight', '700');
+      title.textContent = b.scr.saida;
+      g.append(title);
+
+      // Resolução
+      const sub = document.createElementNS(SVG_NS, 'text');
+      sub.setAttribute('x', sx + sw / 2);
+      sub.setAttribute('y', sy + sh / 2 + 12);
+      sub.setAttribute('text-anchor', 'middle');
+      sub.setAttribute('fill', '#cbd5e1');
+      sub.setAttribute('font-size', '10.5');
+      sub.textContent = b.modo.replace('x', ' × ');
+      g.append(sub);
+
+      // Coordenadas (se múltiplas telas)
+      if (multi) {
+        const coord = document.createElementNS(SVG_NS, 'text');
+        coord.setAttribute('x', sx + sw / 2);
+        coord.setAttribute('y', sy + sh - 7);
+        coord.setAttribute('text-anchor', 'middle');
+        coord.setAttribute('fill', '#94a3b8');
+        coord.setAttribute('font-size', '9');
+        coord.textContent = `${Math.round(b.x)}, ${Math.round(b.y)}`;
+        g.append(coord);
+      }
+
+      // Badge Principal
+      if (isPrim) {
+        const badge = document.createElementNS(SVG_NS, 'rect');
+        badge.setAttribute('x', sx + 7);
+        badge.setAttribute('y', sy + 7);
+        badge.setAttribute('width', 62);
+        badge.setAttribute('height', 16);
+        badge.setAttribute('rx', 8);
+        badge.setAttribute('fill', '#0284c7');
+        g.append(badge);
+
+        const btxt = document.createElementNS(SVG_NS, 'text');
+        btxt.setAttribute('x', sx + 38);
+        btxt.setAttribute('y', sy + 18);
+        btxt.setAttribute('text-anchor', 'middle');
+        btxt.setAttribute('fill', '#ffffff');
+        btxt.setAttribute('font-size', '9');
+        btxt.setAttribute('font-weight', '700');
+        btxt.textContent = '★ ' + this.t.primaryBadge;
+        g.append(btxt);
+      }
+
+      this.svg.append(g);
+    }
+  }
+
+  bindSvgPointerEvents() {
+    const svgPoint = (evt) => {
+      const pt = this.svg.createSVGPoint();
+      pt.x = evt.clientX;
+      pt.y = evt.clientY;
+      return pt.matrixTransform(this.svg.getScreenCTM().inverse());
+    };
+
+    this.svg.addEventListener('pointerdown', (evt) => {
+      const target = evt.target.closest('.tm-screen');
+      if (!target) return;
+      const saida = target.dataset.saida;
+      if (saida && saida !== this.output.value) {
+        this.output.value = saida;
+        this.selectedOutput = saida;
+        this.showScreen();
+      }
+      if (this.screens.length < 2) return;
+      const p = svgPoint(evt);
+      const startPos = this.draftPos[saida] || [0, 0];
+      this.dragState = { saida, startX: p.x, startY: p.y, origX: startPos[0], origY: startPos[1], moved: false };
+      this.svg.setPointerCapture(evt.pointerId);
+      this.renderSvg();
+    });
+
+    this.svg.addEventListener('pointermove', (evt) => {
+      if (!this.dragState) return;
+      const p = svgPoint(evt);
+      const dx = (p.x - this.dragState.startX) / this.scale;
+      const dy = (p.y - this.dragState.startY) / this.scale;
+      if (Math.abs(dx) > 15 || Math.abs(dy) > 15) this.dragState.moved = true;
+      let nx = Math.round((this.dragState.origX + dx) / 20) * 20;
+      let ny = Math.round((this.dragState.origY + dy) / 20) * 20;
+
+      // Snap inteligente às bordas dos outros monitores
+      const curScr = this.screens.find(s => s.saida === this.dragState.saida);
+      const curDim = this.getScreenDims(curScr);
+      const snapDist = 140;
+      for (const other of this.screens) {
+        if (other.saida === this.dragState.saida) continue;
+        const oPos = this.draftPos[other.saida] || [0, 0];
+        const oDim = this.getScreenDims(other);
+        if (Math.abs(nx - (oPos[0] + oDim.w)) < snapDist) nx = oPos[0] + oDim.w;
+        else if (Math.abs((nx + curDim.w) - oPos[0]) < snapDist) nx = oPos[0] - curDim.w;
+        else if (Math.abs(nx - oPos[0]) < snapDist) nx = oPos[0];
+
+        if (Math.abs(ny - (oPos[1] + oDim.h)) < snapDist) ny = oPos[1] + oDim.h;
+        else if (Math.abs((ny + curDim.h) - oPos[1]) < snapDist) ny = oPos[1] - curDim.h;
+        else if (Math.abs(ny - oPos[1]) < snapDist) ny = oPos[1];
+      }
+
+      this.draftPos[this.dragState.saida] = [nx, ny];
+      this.layout.value = 'custom';
+      this.renderSvg();
+    });
+
+    const endDrag = () => {
+      if (!this.dragState) return;
+      if (this.dragState.moved) this.normalizeDraftPos();
+      this.dragState = null;
+      this.renderSvg();
+    };
+    this.svg.addEventListener('pointerup', endDrag);
+    this.svg.addEventListener('pointercancel', endDrag);
+  }
+
+  rates() {
+    const freqs = this.state?.frequencias?.[this.mode.value] || [];
+    this.rate.replaceChildren(...freqs.map(h => new Option(Number(h) ? `${h} Hz` : this.t.driverDefault, h)));
+    this.rate.disabled = this.rate.options.length <= 1;
+    if (this.mode.value === this.state.atual && this.state.hz) this.rate.value = this.state.hz;
+  }
+
+  async refresh() {
     clearTimeout(this.timer);
-    this.words=labels[document.documentElement.lang.slice(0,2)]||labels.pt;
-    this.querySelector('legend').textContent=this.words[0];
-    this.querySelectorAll('label span').forEach((span,i)=>span.textContent=this.words[i+1]);
-    this.test.textContent=this.words[8];this.keep.textContent=this.words[9];
-    try{
-      const response=await fetch('/api/paje/tela',{cache:'no-store'});const data=await response.json();
-      if(!response.ok)throw Error(data.detail);
-      this.screens=data.telas||[data];
-      this.keep.hidden=!data.teste;
-      for(const field of [this.output,this.primary,this.layout])field.parentElement.hidden=this.screens.length<2;
-      for(const field of [this.mode,this.orientation,this.rate])field.parentElement.hidden=!this.screens.length;
-      if(!this.screens.length){
-        this.firmware.hidden=this.margins.hidden=this.unsupported.hidden=true;
-        this.test.disabled=true;this.note.textContent=this.waiting;
-        if(this.isConnected)this.timer=setTimeout(()=>this.refresh(),3000);
+    try {
+      const res = await fetch('/api/paje/tela', { cache: 'no-store' });
+      const data = await res.json();
+      if (!res.ok) throw Error(data.detail);
+      this.screens = data.telas || (data.saida ? [data] : []);
+      this.keep.hidden = !data.teste;
+      this.multiGrid.hidden = this.screens.length < 2;
+      this.svgHint.textContent = this.screens.length > 1 ? this.t.svgHint : this.t.svgSingleHint;
+
+      if (!this.screens.length) {
+        this.modeGrid.hidden = this.firmware.hidden = this.margins.hidden = true;
+        this.test.disabled = true;
+        this.note.textContent = this.t.waiting;
+        if (this.isConnected) this.timer = setTimeout(() => this.refresh(), 3000);
         return;
       }
-      const selected=this.output.value;
-      for(const field of [this.output,this.primary]){
-        field.replaceChildren(...this.screens.map(p=>new Option(p.saida,p.saida)));
-        field.value=data.saida;
+
+      this.draftPos = {};
+      for (const s of this.screens) {
+        this.draftPos[s.saida] = [Number(s.pos?.[0] || 0), Number(s.pos?.[1] || 0)];
       }
-      if(this.screens.some(p=>p.saida===selected))this.output.value=selected;
-      this.layout.value=this.screens.some(p=>Number(p.pos?.[0]))?'right':
-        this.screens.some(p=>Number(p.pos?.[1]))?'below':'mirror';
-      this.token=data.teste;
+
+      const prevSel = this.selectedOutput || this.output.value;
+      for (const sel of [this.output, this.primary]) {
+        sel.replaceChildren(...this.screens.map(p => new Option(p.saida, p.saida)));
+        sel.value = data.saida || this.screens[0].saida;
+      }
+      if (this.screens.some(p => p.saida === prevSel)) this.output.value = prevSel;
+      const primScreen = this.screens.find(p => p.principal) || this.screens[0];
+      this.primary.value = primScreen.saida;
+
+      if (this.screens.length > 1) {
+        const xs = this.screens.map(p => Number(p.pos?.[0] || 0));
+        const ys = this.screens.map(p => Number(p.pos?.[1] || 0));
+        if (xs.every(v => v === 0) && ys.every(v => v === 0)) this.layout.value = 'mirror';
+        else if (ys.every(v => v === 0)) this.layout.value = 'right';
+        else if (xs.every(v => v === 0)) this.layout.value = 'below';
+        else this.layout.value = 'custom';
+      }
+
+      this.token = data.teste;
       this.showScreen();
-      if(data.teste&&this.isConnected)this.timer=setTimeout(()=>this.refresh(),1000);
-    }catch(error){this.note.textContent=error.message;this.test.disabled=true;this.keep.hidden=true}
+      if (data.teste && this.isConnected) this.timer = setTimeout(() => this.refresh(), 1000);
+    } catch (err) {
+      this.note.textContent = err.message;
+      this.test.disabled = true;
+      this.keep.hidden = true;
+    }
   }
-  showScreen(){
-      const data={...this.screens.find(p=>p.saida===this.output.value),teste:this.token};
-      this.state=data;
-      this.margins.hidden=!data.limites;
-      this.firmware.hidden=!data.firmware;
-      this.unsupported.hidden=!!data.limites||!!data.firmware;
-      for(const field of [this.mode,this.orientation,this.rate])field.parentElement.hidden=!!data.firmware;
-      if(data.firmware){
-        this.firmware.querySelector('[data-current]').textContent=data.geometria.replace('x',' × ');
-        this.renderLimits(data.firmware);
-        this.showBoot(data.firmware);
+
+  showScreen() {
+    const found = this.screens.find(p => p.saida === this.output.value) || this.screens[0];
+    if (!found) return;
+    const data = { ...found, teste: this.token };
+    this.state = data;
+    this.margins.hidden = !data.limites;
+    this.firmware.hidden = !data.firmware;
+    this.modeGrid.hidden = !!data.firmware;
+    this.test.hidden = !!data.firmware;
+
+    if (data.firmware) {
+      this.querySelector('[data-fw-current]').textContent = (data.geometria || '').replace('x', ' × ');
+      this.renderLimits(data.firmware);
+      this.showBoot(data.firmware);
+    }
+
+    if (data.limites) {
+      for (const [axis, input] of [['h', this.horizontal], ['v', this.vertical]]) {
+        input.max = data.limites[axis];
+        input.value = data.margens[axis];
+        input.disabled = !!data.teste;
+        input.oninput();
       }
-      this.test.hidden=!!data.firmware;
-      if(data.limites){
-        for(const [axis,input] of [['h',this.horizontal],['v',this.vertical]]){
-          input.max=data.limites[axis];
-          input.value=data.margens[axis];
-          input.disabled=!!data.teste;
-          input.oninput();
-        }
-        this.margins.querySelector('button').disabled=!!data.teste;
-      }
-      this.mode.replaceChildren(...data.modos.map(m=>new Option(m,m)));this.mode.value=data.atual;
-      this.orientation.replaceChildren(...data.orientacoes.map(o=>new Option(this.words[4+['normal','left','right','inverted'].indexOf(o)],o)));
-      this.orientation.value=data.orientacao;this.rates();
-      this.mode.disabled=data.modos.length===1;
-      this.orientation.disabled=data.orientacoes.length===1;
-      this.rate.disabled=this.rate.options.length<=1;
-      this.test.disabled=!!data.teste||(!data.limites&&this.screens.length===1&&(this.mode.disabled&&this.orientation.disabled&&this.rate.disabled));this.keep.hidden=!data.teste;
-      this.note.textContent=data.firmware?'UEFI · SCFB':data.teste?this.words[10]:(data.driver || data.saida)+' · '+data.geometria+(data.orientacoes.length===1?' · '+this.words[11]:'');
+      this.querySelector('[data-reset-margins]').disabled = !!data.teste;
+    }
+
+    const modos = data.modos || [];
+    const orientacoes = data.orientacoes || ['normal'];
+    this.mode.replaceChildren(...modos.map(m => new Option(m.replace('x', ' × '), m)));
+    this.mode.value = data.atual;
+    this.orientation.replaceChildren(...orientacoes.map(o => {
+      const idx = ['normal', 'left', 'right', 'inverted'].indexOf(o);
+      return new Option(this.t.rotations[idx >= 0 ? idx : 0], o);
+    }));
+    this.orientation.value = data.orientacao || 'normal';
+    this.rates();
+
+    this.mode.disabled = modos.length <= 1;
+    this.orientation.disabled = orientacoes.length <= 1;
+    this.rate.disabled = this.rate.options.length <= 1;
+    this.test.disabled = !!data.teste || (!data.limites && this.screens.length === 1 && this.mode.disabled && this.orientation.disabled && this.rate.disabled);
+    this.keep.hidden = !data.teste;
+
+    this.note.textContent = data.firmware
+      ? 'UEFI · SCFB'
+      : data.teste
+        ? this.t.confirmNote
+        : `${data.driver || data.saida} · ${(data.geometria || '').replace('x', ' × ')}${orientacoes.length <= 1 ? ' · ' + this.t.rotDriverNote : ''}`;
+
+    this.renderSvg();
   }
-  async change(action,params){
-    this.test.disabled=this.keep.disabled=true;
-    try{
-      const response=await fetch('/api/paje/tela/'+action+'?'+new URLSearchParams(params),{method:'POST'});
-      if(!response.ok)throw Error((await response.json()).detail);
+
+  async change(action, params) {
+    this.test.disabled = this.keep.disabled = true;
+    try {
+      const res = await fetch('/api/paje/tela/' + action + '?' + new URLSearchParams(params), { method: 'POST' });
+      if (!res.ok) throw Error((await res.json()).detail);
       await this.refresh();
-    }catch(error){await this.refresh();this.note.textContent=error.message}
-    finally{this.keep.disabled=false}
+    } catch (err) {
+      await this.refresh();
+      this.note.textContent = err.message;
+    } finally {
+      this.keep.disabled = false;
+    }
   }
 }
-customElements.define('tribo-monitor',TriboMonitor);
+
+customElements.define('tribo-monitor', TriboMonitor);
