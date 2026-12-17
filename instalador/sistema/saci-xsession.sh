@@ -160,6 +160,14 @@ if [ -f /etc/saci-desktop ]; then
     fi
 fi
 
+if [ ! -f /etc/saci-desktop ] && [ -f /usr/local/share/saci-installer/grafico/sessao.py ]; then
+    (
+        while :; do
+            sleep 1.5
+            DISPLAY="${DISPLAY:-:0}" XAUTHORITY="${XAUTHORITY:-}" /usr/local/bin/python3.12 -c "import sys; sys.path.insert(0,'/usr/local/share/saci-installer/grafico'); import sessao; sessao._fit_kiosk_to_root()" 2>/dev/null || :
+        done
+    ) &
+fi
 set -- "$@" --kiosk "$url"
 [ -z "${TRIBO_BOOT_DIR:-}" ] || touch "$TRIBO_BOOT_DIR/browser"
 exec /usr/sbin/chroot -u "$session_user" -g "$session_group" -G "$session_groups" / "$@" > /tmp/saci-firefox.log 2>&1
