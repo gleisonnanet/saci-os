@@ -26,7 +26,7 @@ paje-panel {
               visibility var(--desk-mode-ease);
 }
 
-.paje-desktop[data-dock-style="custom"] .paje-panel {
+[data-dock-style="custom"] .paje-panel {
   background: var(--tribo-dock-custom-bg, var(--desk-chrome)) !important;
   backdrop-filter: blur(var(--tribo-dock-custom-blur, 18px)) !important;
   -webkit-backdrop-filter: blur(var(--tribo-dock-custom-blur, 18px)) !important;
@@ -34,7 +34,7 @@ paje-panel {
   border: 1px solid rgba(255, 255, 255, 0.16) !important;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45) !important;
 }
-.paje-desktop[data-dock-style="custom"][data-dock-custom-3d="true"] .paje-panel {
+[data-dock-style="custom"][data-dock-custom-3d="true"] .paje-panel {
   background: transparent !important;
   border: 0 !important;
   box-shadow: none !important;
@@ -45,7 +45,7 @@ paje-panel {
   align-items: flex-end !important;
   isolation: isolate;
 }
-.paje-desktop[data-dock-style="custom"][data-dock-custom-3d="true"] .paje-panel::before {
+[data-dock-style="custom"][data-dock-custom-3d="true"] .paje-panel::before {
   content: "";
   position: absolute;
   z-index: -1;
@@ -59,7 +59,7 @@ paje-panel {
   clip-path: var(--tribo-dock-custom-clip, polygon(8% 0%, 92% 0%, 100% 100%, 0% 100%));
   border-radius: var(--tribo-dock-custom-radius, 10px) var(--tribo-dock-custom-radius, 10px) 2px 2px;
 }
-.paje-desktop[data-dock-style="custom"][data-dock-custom-3d="true"] .paje-panel::after {
+[data-dock-style="custom"][data-dock-custom-3d="true"] .paje-panel::after {
   content: "";
   position: absolute;
   z-index: -1;

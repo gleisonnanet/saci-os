@@ -1,24 +1,63 @@
 import { desktopState } from '../services/DesktopState.js';
-import { appById, nativeById } from '../services/AppRegistry.js';
-import { windows } from '../services/WindowManager.js';
+import { appById, nativeById, apps as allRegisteredApps } from '../services/AppRegistry.js';
 import { globalEventBus } from '../../../../paje-ui/js/core/EventBus.js';
 
-const styles=[['glass','Vidro arredondado'],['shelf','Base em perspectiva'],['flat','Plano escuro'],['metal','Metálico clássico'],['custom','Personalizado (3D / Degradê)']];
-const positions=[['bottom','Inferior'],['top','Superior'],['left','Esquerda'],['right','Direita']];
-const aligns=[['start','Início'],['center','Centro'],['end','Final']];
-const defaultPins=['web-saci','terminal','externo-firefox','web-discos','loja'];
-const names={'web-saci':'Saci',terminal:'Terminal','externo-firefox':'Firefox','web-discos':'Discos',loja:'Loja'};
-const icons={'web-saci':'files.svg',terminal:'terminal.svg','externo-firefox':'firefox.png','web-discos':'discos.svg',loja:'store.svg'};
+const BUILTIN_STYLES = [
+  ['glass', 'Vidro arredondado'],
+  ['shelf', 'Base em perspectiva'],
+  ['flat', 'Plano escuro'],
+  ['metal', 'Metálico clássico'],
+  ['custom', 'Personalizado (3D / Degradê)']
+];
+const POSITIONS = [['bottom', 'Inferior'], ['top', 'Superior'], ['left', 'Esquerda'], ['right', 'Direita']];
+const ALIGNS = [['start', 'Início'], ['center', 'Centro'], ['end', 'Final']];
+const DEFAULT_PINS = ['web-saci', 'terminal', 'externo-firefox', 'web-discos', 'loja'];
+const NAMES = { 'web-saci': 'Saci', terminal: 'Terminal', 'externo-firefox': 'Firefox', 'web-discos': 'Discos', loja: 'Loja' };
+const ICONS = { 'web-saci': 'files.svg', terminal: 'terminal.svg', 'externo-firefox': 'firefox.png', 'web-discos': 'discos.svg', loja: 'store.svg' };
+
+const COLOR_SWATCHES = [
+  '#0f172a', '#1e2433', '#2a3347', '#18181b', '#090d16', '#334155',
+  '#e67e22', '#f59e0b', '#ef4444', '#ec4899', '#a855f7', '#6366f1',
+  '#3b82f6', '#0ea5e9', '#06b6d4', '#14b8a6', '#22c55e', '#f8fafc'
+];
+
+function buildGradientCss(dc) {
+  const h2r = (hex, a) => {
+    const m = String(hex || '#1e2433').replace('#', '');
+    const n = parseInt(m.length === 3 ? m.split('').map(x => x + x).join('') : m, 16) || 0;
+    return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+  };
+  const alpha = Math.max(0.15, Math.min(1, Number(dc.opacity ?? 0.78)));
+  const ta = dc.bgImage ? Math.min(0.45, alpha * 0.45) : alpha;
+  const stops = dc.c3
+    ? `${h2r(dc.c1, ta)}, ${h2r(dc.c3, ta)}, ${h2r(dc.c2, ta)}`
+    : `${h2r(dc.c1, ta)}, ${h2r(dc.c2, ta)}`;
+  const ang = Number(dc.angle ?? 135);
+  const grad = dc.gradType === 'radial'
+    ? `radial-gradient(circle at center, ${stops})`
+    : dc.gradType === 'conic'
+      ? `conic-gradient(from ${ang}deg at 50% 50%, ${stops}, ${h2r(dc.c1, ta)})`
+      : `linear-gradient(${ang}deg, ${stops})`;
+  return dc.bgImage ? `${grad}, url('${dc.bgImage}') center/cover no-repeat` : grad;
+}
 
 class PajeDockSettings extends HTMLElement {
-  connectedCallback(){
-    if(this.firstElementChild){this.sync();this.drawPins();return;}
-    this.innerHTML=`<section class="dock-settings-card" aria-label="Personalizar Dock">
-      <header><div><strong>Personalizar Dock</strong><small>Prévia em tempo real</small></div><button type="button" data-close aria-label="Fechar">×</button></header>
+  connectedCallback() {
+    if (this.firstElementChild) {
+      this.sync();
+      this.drawPins();
+      return;
+    }
+    this.activePresetIdx = -1;
+    this.innerHTML = `<section class="dock-settings-card" aria-label="Personalizar Dock">
       <div class="dock-settings-body">
         <fieldset><legend>Formato</legend><div class="dock-settings-format"><button type="button" data-format="true">Compacto</button><button type="button" data-format="false">Painel expandido</button></div></fieldset>
-        <fieldset data-styles><legend>Estilo</legend><div class="dock-style-grid">${styles.map(([id,label])=>`<button type="button" data-style="${id}"><span class="dock-style-preview style-${id}"><i></i><i></i><i></i><i></i></span><small>${label}</small></button>`).join('')}</div></fieldset>
-        <fieldset data-custom-dock-box><legend>Personalização Visual do Dock (Tempo Real)</legend>
+        <fieldset data-styles>
+          <legend>Estilo do Dock</legend>
+          <div class="dock-style-grid" data-style-grid></div>
+        </fieldset>
+        <fieldset data-custom-dock-box>
+          <legend>Editor Visual do Dock (Tempo Real)</legend>
           <div style="display:grid;gap:10px;">
             <label style="display:grid;gap:4px;font-size:12px;"><span>Tipo de Degradê</span>
               <select class="paje-input" data-dc="gradType">
@@ -28,12 +67,13 @@ class PajeDockSettings extends HTMLElement {
               </select>
             </label>
             <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
-              <label style="display:grid;gap:4px;font-size:12px;"><span>Cor 1</span><input type="color" data-dc="c1" style="width:100%;height:32px;"></label>
-              <label style="display:grid;gap:4px;font-size:12px;"><span>Cor 2</span><input type="color" data-dc="c2" style="width:100%;height:32px;"></label>
-              <label style="display:grid;gap:4px;font-size:12px;"><span><input type="checkbox" data-dc-c3on style="width:13px;height:13px;margin-right:4px;vertical-align:middle;">Cor 3</span><input type="color" data-dc="c3" style="width:100%;height:32px;"></label>
+              <div data-color-slot="c1"></div>
+              <div data-color-slot="c2"></div>
+              <div data-color-slot="c3"></div>
             </div>
             <label class="dock-settings-slider"><span>Ângulo / Rotação <output data-dc-val="angle"></output></span><input type="range" min="0" max="360" step="5" data-dc="angle"></label>
             <label class="dock-settings-slider"><span>Perspectiva 3D (Trapézio) <output data-dc-val="tilt"></output></span><input type="range" min="0" max="55" step="1" data-dc="tilt"></label>
+            <label class="dock-settings-slider"><span>Espessura 3D <output data-dc-val="thickness"></output></span><input type="range" min="2" max="20" step="1" data-dc="thickness"></label>
             <label class="dock-settings-slider"><span>Opacidade <output data-dc-val="opacity"></output></span><input type="range" min="15" max="100" step="1" data-dc="opacity"></label>
             <label class="dock-settings-slider"><span>Blur (Vidro) <output data-dc-val="blur"></output></span><input type="range" min="0" max="32" step="1" data-dc="blur"></label>
             <label class="dock-settings-slider"><span>Raio das Bordas <output data-dc-val="radius"></output></span><input type="range" min="0" max="28" step="1" data-dc="radius"></label>
@@ -41,131 +81,340 @@ class PajeDockSettings extends HTMLElement {
               <label class="paje-btn" style="flex:1;cursor:pointer;text-align:center;font-size:12px;">Imagem de Fundo (Workspace)<input type="file" accept="image/*" data-dc-bg hidden></label>
               <button type="button" class="paje-btn" data-dc-bg-clear style="font-size:12px;">Limpar</button>
             </div>
-            <div style="display:flex;gap:8px;align-items:center;padding-top:6px;border-top:1px solid var(--paje-color-border,rgba(255,255,255,.1));">
-              <input type="text" class="paje-input" data-dc-preset-name placeholder="Nome do novo estilo de Dock…" style="flex:1;min-height:34px;font-size:12.5px;">
-              <button type="button" class="paje-btn paje-btn-primary" data-dc-save-preset style="min-height:34px;font-size:12px;">+ Salvar novo Dock</button>
+            <div style="display:flex;gap:8px;align-items:center;padding-top:8px;border-top:1px solid var(--paje-color-border,rgba(255,255,255,.1));">
+              <input type="text" class="paje-input" data-dc-preset-name placeholder="Nome do estilo de Dock…" style="flex:1;min-height:34px;font-size:12.5px;">
+              <button type="button" class="paje-btn paje-btn-primary" data-dc-save-preset style="min-height:34px;font-size:12px;">+ Salvar estilo</button>
             </div>
-            <div data-dc-presets style="display:flex;flex-wrap:wrap;gap:6px;"></div>
           </div>
         </fieldset>
-        <fieldset><legend>Posição</legend><div class="dock-settings-segment">${positions.map(([id,label])=>`<button type="button" data-position="${id}">${label}</button>`).join('')}</div></fieldset>
-        <fieldset data-align-group><legend>Alinhamento</legend><div class="dock-settings-segment">${aligns.map(([id,label])=>`<button type="button" data-align="${id}">${label}</button>`).join('')}</div></fieldset>
+        <fieldset><legend>Posição</legend><div class="dock-settings-segment">${POSITIONS.map(([id, label]) => `<button type="button" data-position="${id}">${label}</button>`).join('')}</div></fieldset>
+        <fieldset data-align-group><legend>Alinhamento</legend><div class="dock-settings-segment">${ALIGNS.map(([id, label]) => `<button type="button" data-align="${id}">${label}</button>`).join('')}</div></fieldset>
         <fieldset><legend>Tamanho e comportamento</legend><label class="dock-settings-slider"><span>Escala dos ícones <output data-scale-value></output></span><input type="range" min="32" max="72" step="4" data-scale></label>
         <label class="dock-settings-toggle">Ocultar automaticamente<input type="checkbox" role="switch" data-toggle="dockAutohide"></label><label class="dock-settings-toggle">Ampliar ao passar o mouse<input type="checkbox" role="switch" data-toggle="dockMagnify"></label></fieldset>
-        <fieldset><legend>Aplicativos fixados</legend><div data-pins></div><small class="dock-settings-note">Altere a ordem dos atalhos ou remova os que não usa.</small></fieldset>
-      </div><footer><button type="button" data-reset>Restaurar padrão</button><button type="button" data-close>Concluído</button></footer></section>`;
-    this.querySelector('header').remove();
-    this.querySelector('footer [data-close]').remove();
-    for(const [attr,key,convert] of [['format','dockCompact',v=>v==='true'],['style','dockStyle',v=>v],['position','dockPosition',v=>v],['align','dockAlign',v=>v]]){
-      for(const el of this.querySelectorAll('[data-'+attr+']'))el.onclick=()=>desktopState.set(key,convert(el.dataset[attr]));
-      desktopState.subscribe(key,()=>this.sync());
+        <fieldset>
+          <legend>Aplicativos fixados no Dock</legend>
+          <div data-pins></div>
+          <div style="display:flex;gap:8px;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid var(--paje-color-border,rgba(255,255,255,.1));">
+            <select class="paje-input" data-add-pin-select style="flex:1;min-height:34px;font-size:12.5px;"></select>
+            <button type="button" class="paje-btn paje-btn-primary" data-add-pin-btn style="min-height:34px;font-size:12px;">+ Fixar no Dock</button>
+          </div>
+          <small class="dock-settings-note">Altere a ordem, adicione qualquer aplicativo instalado ou remova atalhos.</small>
+        </fieldset>
+      </div><footer><button type="button" data-reset>Restaurar padrão</button></footer></section>`;
+
+    // Monta seletores de cor inline (nunca abre janela GTK em tela cheia!)
+    this.mountInlineColorPicker('c1', 'Cor 1', false);
+    this.mountInlineColorPicker('c2', 'Cor 2', false);
+    this.mountInlineColorPicker('c3', 'Cor 3', true);
+
+    for (const [attr, key, convert] of [['format', 'dockCompact', v => v === 'true'], ['position', 'dockPosition', v => v], ['align', 'dockAlign', v => v]]) {
+      for (const el of this.querySelectorAll('[data-' + attr + ']')) el.onclick = () => desktopState.set(key, convert(el.dataset[attr]));
+      desktopState.subscribe(key, () => this.sync());
     }
-    const scale=this.querySelector('[data-scale]');scale.oninput=()=>desktopState.set('dockScale',Number(scale.value));
-    desktopState.subscribe('dockScale',()=>this.sync());
-    for(const el of this.querySelectorAll('[data-toggle]')){el.onchange=()=>desktopState.set(el.dataset.toggle,el.checked);desktopState.subscribe(el.dataset.toggle,()=>this.sync());}
-    desktopState.subscribe('dockPinned',()=>this.drawPins());
-    globalEventBus.on('paje:nativos',()=>this.drawPins());
-    window.addEventListener('paje:locale-change',()=>this.drawPins());
-    const updateCustom = (patch) => {
-      const cur = { gradType: 'linear', c1: '#1e2433', c2: '#2a3347', c3: '', angle: 135, opacity: 0.78, blur: 18, radius: 18, tilt: 0, bgImage: '', ...(desktopState.get('dockCustom') || {}) };
-      desktopState.set('dockStyle', 'custom');
-      desktopState.set('dockCustom', { ...cur, ...patch });
-    };
+    const scale = this.querySelector('[data-scale]');
+    scale.oninput = () => desktopState.set('dockScale', Number(scale.value));
+    desktopState.subscribe('dockScale', () => this.sync());
+    for (const el of this.querySelectorAll('[data-toggle]')) {
+      el.onchange = () => desktopState.set(el.dataset.toggle, el.checked);
+      desktopState.subscribe(el.dataset.toggle, () => this.sync());
+    }
+
     for (const el of this.querySelectorAll('[data-dc]')) {
       const k = el.dataset.dc;
       const ev = el.tagName === 'SELECT' ? 'onchange' : 'oninput';
       el[ev] = () => {
-        if (k === 'opacity') updateCustom({ opacity: Number(el.value) / 100 });
-        else if (['angle', 'blur', 'radius', 'tilt'].includes(k)) updateCustom({ [k]: Number(el.value) });
-        else if (k === 'c3') { const cb = this.querySelector('[data-dc-c3on]'); if (cb) cb.checked = true; updateCustom({ c3: el.value }); }
-        else updateCustom({ [k]: el.value });
+        if (k === 'opacity') this.updateCustom({ opacity: Number(el.value) / 100 });
+        else if (['angle', 'blur', 'radius', 'tilt', 'thickness'].includes(k)) this.updateCustom({ [k]: Number(el.value) });
+        else this.updateCustom({ [k]: el.value });
       };
     }
-    const c3on = this.querySelector('[data-dc-c3on]');
-    if (c3on) c3on.onchange = () => updateCustom({ c3: c3on.checked ? (this.querySelector('[data-dc="c3"]')?.value || '#3b82f6') : '' });
+
     const bgFile = this.querySelector('[data-dc-bg]');
     if (bgFile) bgFile.onchange = () => {
-      const f = bgFile.files?.[0]; if (!f) return;
+      const f = bgFile.files?.[0];
+      if (!f) return;
       const r = new FileReader();
-      r.onload = () => updateCustom({ bgImage: String(r.result || '') });
+      r.onload = () => this.updateCustom({ bgImage: String(r.result || '') });
       r.readAsDataURL(f);
     };
     const bgClr = this.querySelector('[data-dc-bg-clear]');
-    if (bgClr) bgClr.onclick = () => updateCustom({ bgImage: '' });
+    if (bgClr) bgClr.onclick = () => this.updateCustom({ bgImage: '' });
+
     const savePresetBtn = this.querySelector('[data-dc-save-preset]');
     const presetNameInput = this.querySelector('[data-dc-preset-name]');
-    const renderPresets = () => {
-      const box = this.querySelector('[data-dc-presets]');
-      if (!box) return;
-      const list = Array.isArray(desktopState.get('dockPresets')) ? desktopState.get('dockPresets') : [];
-      box.innerHTML = '';
-      for (const [idx, pr] of list.entries()) {
-        const chip = document.createElement('div');
-        chip.style.cssText = 'display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:999px;border:1px solid var(--paje-color-border,rgba(255,255,255,.16));background:var(--paje-color-surface-alt,#181d29);font-size:12px;';
-        chip.innerHTML = `<button type="button" data-use style="border:0;background:transparent;color:inherit;cursor:pointer;padding:0;font-weight:600;"></button><button type="button" data-del title="Remover" style="border:0;background:transparent;color:#f87171;cursor:pointer;padding:0 2px;font-size:13px;">×</button>`;
-        chip.querySelector('[data-use]').textContent = pr.name;
-        chip.querySelector('[data-use]').onclick = () => {
-          desktopState.set('dockStyle', 'custom');
-          desktopState.set('dockCustom', { ...pr.config });
-        };
-        chip.querySelector('[data-del]').onclick = () => {
-          const next = list.filter((_, i) => i !== idx);
-          desktopState.set('dockPresets', next);
-        };
-        box.appendChild(chip);
-      }
-    };
     if (savePresetBtn) {
       savePresetBtn.onclick = () => {
-        const name = (presetNameInput?.value || '').trim() || `Meu Dock ${(desktopState.get('dockPresets')?.length || 0) + 1}`;
-        const cur = { ...(desktopState.get('dockCustom') || {}) };
         const list = Array.isArray(desktopState.get('dockPresets')) ? [...desktopState.get('dockPresets')] : [];
-        list.push({ name, config: cur });
+        const cur = { ...(desktopState.get('dockCustom') || {}) };
+        const name = (presetNameInput?.value || '').trim();
+        if (this.activePresetIdx >= 0 && this.activePresetIdx < list.length && (!name || name === list[this.activePresetIdx].name)) {
+          list[this.activePresetIdx] = { name: name || list[this.activePresetIdx].name, config: cur };
+        } else {
+          list.push({ name: name || `Meu Dock ${list.length + 1}`, config: cur });
+          this.activePresetIdx = list.length - 1;
+        }
+        desktopState.set('dockStyle', 'custom');
         desktopState.set('dockPresets', list);
         if (presetNameInput) presetNameInput.value = '';
-        renderPresets();
+        this.renderStyleGrid();
       };
     }
-    desktopState.subscribe('dockPresets', renderPresets);
-    desktopState.subscribe('dockCustom', () => this.sync());
-    renderPresets();
 
-    this.querySelector('[data-reset]').onclick=()=>{for(const [key,val] of Object.entries({dockCompact:true,dockStyle:'glass',dockCustom:{gradType:'linear',c1:'#1e2433',c2:'#2a3347',c3:'',angle:135,opacity:0.78,blur:18,radius:18,tilt:0,bgImage:''},dockPosition:'bottom',dockAlign:'center',dockScale:48,dockAutohide:false,dockMagnify:true,dockPinned:[...defaultPins]}))desktopState.set(key,val);};
-    this.sync();this.drawPins();
-  }
-  sync(){
-    const compact=desktopState.get('dockCompact');
-    for(const [attr,key] of [['format','dockCompact'],['style','dockStyle'],['position','dockPosition'],['align','dockAlign']]){
-      for(const el of this.querySelectorAll('[data-'+attr+']')){el.setAttribute('aria-pressed',String(String(desktopState.get(key))===el.dataset[attr]));el.disabled=!compact&&['style','align'].includes(attr);}
+    const addPinBtn = this.querySelector('[data-add-pin-btn]');
+    const addPinSel = this.querySelector('[data-add-pin-select]');
+    if (addPinBtn && addPinSel) {
+      addPinBtn.onclick = () => {
+        const id = addPinSel.value;
+        if (!id) return;
+        const pins = [...desktopState.get('dockPinned')];
+        if (!pins.includes(id)) desktopState.set('dockPinned', [...pins, id]);
+      };
     }
-    this.querySelector('[data-styles]').hidden=!compact;this.querySelector('[data-align-group]').hidden=!compact;
-    const size=desktopState.get('dockScale');this.querySelector('[data-scale]').value=size;this.querySelector('[data-scale-value]').textContent=size+' px';
-    for(const el of this.querySelectorAll('[data-toggle]'))el.checked=desktopState.get(el.dataset.toggle);
-    const dc = { gradType: 'linear', c1: '#1e2433', c2: '#2a3347', c3: '', angle: 135, opacity: 0.78, blur: 18, radius: 18, tilt: 0, bgImage: '', ...(desktopState.get('dockCustom') || {}) };
+
+    desktopState.subscribe('dockStyle', () => this.sync());
+    desktopState.subscribe('dockCustom', () => this.sync());
+    desktopState.subscribe('dockPresets', () => this.renderStyleGrid());
+    desktopState.subscribe('dockPinned', () => this.drawPins());
+    globalEventBus.on('paje:nativos', () => this.drawPins());
+    window.addEventListener('paje:locale-change', () => this.drawPins());
+
+    this.querySelector('[data-reset]').onclick = () => {
+      this.activePresetIdx = -1;
+      for (const [key, val] of Object.entries({
+        dockCompact: true, dockStyle: 'glass',
+        dockCustom: { gradType: 'linear', c1: '#1e2433', c2: '#2a3347', c3: '', angle: 135, opacity: 0.78, blur: 18, radius: 18, tilt: 0, thickness: 6, bgImage: '' },
+        dockPosition: 'bottom', dockAlign: 'center', dockScale: 48, dockAutohide: false, dockMagnify: true, dockPinned: [...DEFAULT_PINS]
+      })) desktopState.set(key, val);
+    };
+
+    this.renderStyleGrid();
+    this.sync();
+    this.drawPins();
+  }
+
+  getCustom() {
+    return {
+      gradType: 'linear', c1: '#1e2433', c2: '#2a3347', c3: '', angle: 135,
+      opacity: 0.78, blur: 18, radius: 18, tilt: 0, thickness: 6, bgImage: '',
+      ...(desktopState.get('dockCustom') || {})
+    };
+  }
+
+  updateCustom(patch) {
+    const next = { ...this.getCustom(), ...patch };
+    desktopState.set('dockStyle', 'custom');
+    desktopState.set('dockCustom', next);
+    if (this.activePresetIdx >= 0) {
+      const list = Array.isArray(desktopState.get('dockPresets')) ? [...desktopState.get('dockPresets')] : [];
+      if (list[this.activePresetIdx]) {
+        list[this.activePresetIdx] = { ...list[this.activePresetIdx], config: next };
+        desktopState.set('dockPresets', list);
+      }
+    }
+  }
+
+  mountInlineColorPicker(key, label, optional) {
+    const host = this.querySelector(`[data-color-slot="${key}"]`);
+    if (!host) return;
+    host.style.cssText = 'position:relative;display:grid;gap:4px;font-size:12px;';
+    host.innerHTML = `
+      <span style="display:flex;align-items:center;gap:4px;">
+        ${optional ? `<input type="checkbox" data-opt="${key}" style="width:13px;height:13px;">` : ''}
+        <span>${label}</span>
+      </span>
+      <button type="button" data-swatch-btn="${key}" style="display:flex;align-items:center;gap:6px;width:100%;height:32px;padding:3px 7px;border-radius:8px;border:1px solid var(--paje-color-border,rgba(255,255,255,.16));background:var(--paje-color-surface-alt,#181d29);color:inherit;cursor:pointer;font-size:11.5px;">
+        <span data-swatch-dot="${key}" style="width:18px;height:18px;border-radius:5px;border:1px solid rgba(255,255,255,.25);flex-shrink:0;"></span>
+        <span data-swatch-hex="${key}" style="font-family:monospace;font-size:11px;opacity:.85;"></span>
+      </button>
+      <div data-swatch-pop="${key}" hidden style="position:absolute;top:calc(100% + 4px);left:0;z-index:80;width:210px;padding:8px;border-radius:10px;background:var(--paje-color-surface,#141923);border:1px solid var(--paje-color-border,rgba(255,255,255,.2));box-shadow:0 14px 36px rgba(0,0,0,.6);display:grid;gap:6px;">
+        <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:4px;" data-palette></div>
+        <input type="text" data-hex-in placeholder="#1e2433" maxlength="7" style="width:100%;padding:4px 7px;border-radius:6px;border:1px solid var(--paje-color-border,rgba(255,255,255,.16));background:var(--paje-color-bg,#0d1117);color:inherit;font-family:monospace;font-size:12px;">
+      </div>
+    `;
+    const btn = host.querySelector(`[data-swatch-btn="${key}"]`);
+    const pop = host.querySelector(`[data-swatch-pop="${key}"]`);
+    const pal = host.querySelector('[data-palette]');
+    const hexIn = host.querySelector('[data-hex-in]');
+    const optCb = host.querySelector(`[data-opt="${key}"]`);
+
+    for (const hex of COLOR_SWATCHES) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.style.cssText = `width:26px;height:22px;border-radius:5px;border:1px solid rgba(255,255,255,.2);background:${hex};cursor:pointer;padding:0;`;
+      b.onclick = () => {
+        if (optCb) optCb.checked = true;
+        this.updateCustom({ [key]: hex });
+        pop.hidden = true;
+      };
+      pal.appendChild(b);
+    }
+    hexIn.onchange = () => {
+      const v = hexIn.value.trim();
+      if (/^#[0-9a-fA-F]{6}$/.test(v)) {
+        if (optCb) optCb.checked = true;
+        this.updateCustom({ [key]: v });
+      }
+    };
+    if (optCb) {
+      optCb.onchange = () => this.updateCustom({ [key]: optCb.checked ? (this.getCustom()[key] || '#3b82f6') : '' });
+    }
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      const wasHidden = pop.hidden;
+      this.querySelectorAll('[data-swatch-pop]').forEach(p => { p.hidden = true; });
+      pop.hidden = !wasHidden;
+      if (!pop.hidden) hexIn.value = this.getCustom()[key] || '#3b82f6';
+    };
+    document.addEventListener('pointerdown', (e) => { if (!host.contains(e.target)) pop.hidden = true; });
+  }
+
+  renderStyleGrid() {
+    const grid = this.querySelector('[data-style-grid]');
+    if (!grid) return;
+    const currentStyle = desktopState.get('dockStyle');
+    const presets = Array.isArray(desktopState.get('dockPresets')) ? desktopState.get('dockPresets') : [];
+    grid.innerHTML = '';
+
+    for (const [id, label] of BUILTIN_STYLES) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.style = id;
+      const pressed = currentStyle === id && (id !== 'custom' || this.activePresetIdx === -1);
+      btn.setAttribute('aria-pressed', String(pressed));
+      btn.innerHTML = `<span class="dock-style-preview style-${id}"><i></i><i></i><i></i><i></i></span><small>${label}</small>`;
+      btn.onclick = () => {
+        this.activePresetIdx = -1;
+        desktopState.set('dockStyle', id);
+        this.renderStyleGrid();
+      };
+      grid.appendChild(btn);
+    }
+
+    presets.forEach((pr, idx) => {
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'position:relative;display:grid;';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const pressed = currentStyle === 'custom' && this.activePresetIdx === idx;
+      btn.setAttribute('aria-pressed', String(pressed));
+      const bg = buildGradientCss(pr.config || {});
+      btn.innerHTML = `<span class="dock-style-preview" style="background:${bg};border-radius:${Math.min(10, Number(pr.config?.radius ?? 10))}px;"><i></i><i></i><i></i><i></i></span><small></small>`;
+      btn.querySelector('small').textContent = pr.name;
+      btn.onclick = () => {
+        this.activePresetIdx = idx;
+        const nameIn = this.querySelector('[data-dc-preset-name]');
+        if (nameIn) nameIn.value = pr.name;
+        desktopState.set('dockStyle', 'custom');
+        desktopState.set('dockCustom', { ...pr.config });
+        this.renderStyleGrid();
+      };
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.title = 'Remover estilo';
+      del.textContent = '×';
+      del.style.cssText = 'position:absolute;top:4px;right:4px;width:20px;height:20px;min-height:0;padding:0;border-radius:50%;border:0;background:rgba(15,23,42,.85);color:#f87171;cursor:pointer;font-size:13px;line-height:1;';
+      del.onclick = (e) => {
+        e.stopPropagation();
+        const next = presets.filter((_, i) => i !== idx);
+        if (this.activePresetIdx === idx) this.activePresetIdx = -1;
+        desktopState.set('dockPresets', next);
+      };
+      wrap.append(btn, del);
+      grid.appendChild(wrap);
+    });
+  }
+
+  sync() {
+    const compact = desktopState.get('dockCompact');
+    for (const [attr, key] of [['format', 'dockCompact'], ['position', 'dockPosition'], ['align', 'dockAlign']]) {
+      for (const el of this.querySelectorAll('[data-' + attr + ']')) {
+        el.setAttribute('aria-pressed', String(String(desktopState.get(key)) === el.dataset[attr]));
+        el.disabled = !compact && attr === 'align';
+      }
+    }
+    this.querySelector('[data-styles]').hidden = !compact;
+    this.querySelector('[data-align-group]').hidden = !compact;
+    const size = desktopState.get('dockScale');
+    this.querySelector('[data-scale]').value = size;
+    this.querySelector('[data-scale-value]').textContent = size + ' px';
+    for (const el of this.querySelectorAll('[data-toggle]')) el.checked = desktopState.get(el.dataset.toggle);
+
+    const dc = this.getCustom();
     const setDc = (k, v) => { const e = this.querySelector(`[data-dc="${k}"]`); if (e) e.value = v; };
     const setVal = (k, v) => { const e = this.querySelector(`[data-dc-val="${k}"]`); if (e) e.textContent = v; };
-    setDc('gradType', dc.gradType); setDc('c1', dc.c1); setDc('c2', dc.c2);
-    if (dc.c3) setDc('c3', dc.c3);
-    const cb3 = this.querySelector('[data-dc-c3on]'); if (cb3) cb3.checked = !!dc.c3;
+    setDc('gradType', dc.gradType);
     setDc('angle', dc.angle); setVal('angle', `${dc.angle}°`);
     setDc('tilt', dc.tilt); setVal('tilt', `${dc.tilt}°`);
+    setDc('thickness', dc.thickness); setVal('thickness', `${dc.thickness}px`);
     setDc('opacity', Math.round(dc.opacity * 100)); setVal('opacity', `${Math.round(dc.opacity * 100)}%`);
     setDc('blur', dc.blur); setVal('blur', `${dc.blur}px`);
     setDc('radius', dc.radius); setVal('radius', `${dc.radius}px`);
-  }
-  drawPins(){
-    const host=this.querySelector('[data-pins]');if(!host)return;
-    const pins=[...desktopState.get('dockPinned')];host.replaceChildren();
-    const btn=(text,title,fn,disabled=false)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.title=title;b.setAttribute('aria-label',title);b.onclick=fn;b.disabled=disabled;return b;};
-    for(const [i,id] of pins.entries()){
-      const app=appById(id)||nativeById(id);const row=document.createElement('div');row.className='dock-settings-pin';
-      const icon=app?.logo||(icons[id]&&'/app/paje/icons/system/apps/'+icons[id]);if(icon){const img=document.createElement('img');img.src=icon;img.alt='';row.append(img);}
-      const label=document.createElement('span');label.textContent=app?.name||names[id]||id;row.append(label);
-      const move=delta=>{const next=[...pins];[next[i],next[i+delta]]=[next[i+delta],next[i]];desktopState.set('dockPinned',next);};
-      row.append(btn('↑','Mover para cima',()=>move(-1),i===0),btn('↓','Mover para baixo',()=>move(1),i===pins.length-1),btn('×','Desafixar',()=>desktopState.set('dockPinned',pins.filter(p=>p!==id))));host.append(row);
+
+    for (const k of ['c1', 'c2', 'c3']) {
+      const dot = this.querySelector(`[data-swatch-dot="${k}"]`);
+      const hex = this.querySelector(`[data-swatch-hex="${k}"]`);
+      const cb = this.querySelector(`[data-opt="${k}"]`);
+      const val = dc[k] || '';
+      if (dot) dot.style.background = val || 'transparent';
+      if (hex) hex.textContent = val || 'off';
+      if (cb) cb.checked = !!val;
     }
-    const available=defaultPins.filter(id=>!pins.includes(id));
-    for(const id of available){host.append(btn('+ '+names[id],'Fixar '+names[id],()=>desktopState.set('dockPinned',[...pins,id])));}
+    const saveBtn = this.querySelector('[data-dc-save-preset]');
+    if (saveBtn) saveBtn.textContent = this.activePresetIdx >= 0 ? 'Salvar alterações' : '+ Salvar estilo';
+    this.renderStyleGrid();
+  }
+
+  async drawPins() {
+    const host = this.querySelector('[data-pins]');
+    const sel = this.querySelector('[data-add-pin-select]');
+    if (!host) return;
+    const pins = [...desktopState.get('dockPinned')];
+    host.replaceChildren();
+    const btn = (text, title, fn, disabled = false) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = text; b.title = title; b.setAttribute('aria-label', title); b.onclick = fn; b.disabled = disabled; return b;
+    };
+    for (const [i, id] of pins.entries()) {
+      const app = appById(id) || nativeById(id);
+      const row = document.createElement('div');
+      row.className = 'dock-settings-pin';
+      const icon = app?.logo || (ICONS[id] && '/app/paje/icons/system/apps/' + ICONS[id]);
+      if (icon) { const img = document.createElement('img'); img.src = icon; img.alt = ''; row.append(img); }
+      const label = document.createElement('span');
+      label.textContent = app?.name || NAMES[id] || id;
+      row.append(label);
+      const move = delta => { const next = [...pins]; [next[i], next[i + delta]] = [next[i + delta], next[i]]; desktopState.set('dockPinned', next); };
+      row.append(btn('↑', 'Mover para cima', () => move(-1), i === 0), btn('↓', 'Mover para baixo', () => move(1), i === pins.length - 1), btn('×', 'Desafixar', () => desktopState.set('dockPinned', pins.filter(p => p !== id))));
+      host.append(row);
+    }
+
+    if (sel) {
+      const candidates = new Map();
+      for (const id of DEFAULT_PINS) candidates.set(id, NAMES[id] || id);
+      try {
+        for (const a of (allRegisteredApps() || [])) {
+          if (a?.id) candidates.set(a.id, a.name || a.id);
+        }
+      } catch {}
+      try {
+        const r = await fetch('/api/loja/apps', { cache: 'no-store' });
+        if (r.ok) {
+          const d = await r.json();
+          for (const a of (d.apps || [])) {
+            if (a.copia_instalada && a.id) candidates.set(a.id, a.nome || a.id);
+          }
+        }
+      } catch {}
+      sel.innerHTML = '';
+      let added = 0;
+      for (const [id, name] of [...candidates.entries()].sort((a, b) => a[1].localeCompare(b[1]))) {
+        if (pins.includes(id)) continue;
+        sel.add(new Option(name, id));
+        added += 1;
+      }
+      if (!added) sel.add(new Option('Todos os apps já estão fixados', ''));
+    }
   }
 }
-customElements.define('paje-dock-settings',PajeDockSettings);
+
+customElements.define('paje-dock-settings', PajeDockSettings);
