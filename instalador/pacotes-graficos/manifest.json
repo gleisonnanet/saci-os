@@ -69,6 +69,74 @@
     "v4l-utils",
     "webcamd"
   ],
+  "resolved_roots": [
+    "py312-sqlalchemy20",
+    "py312-paramiko",
+    "tor",
+    "hunspell",
+    "xpra",
+    "py312-websockets",
+    "xorg-vfbserver",
+    "xf86-video-scfb",
+    "numlockx",
+    "xset",
+    "doas",
+    "sudo",
+    "code-server",
+    "clamav",
+    "llama-cpp",
+    "git-lite",
+    "npm-node22",
+    "yarn-node22",
+    "ffmpeg",
+    "gstreamer1-libav",
+    "gstreamer1-plugins-good",
+    "gstreamer1-plugins-bad",
+    "gstreamer1-plugins-ugly",
+    "mesa-dri",
+    "mesa-libs",
+    "libva",
+    "vulkan-loader",
+    "podman",
+    "buildah",
+    "skopeo",
+    "sqlite3",
+    "py312-sqlite3",
+    "postgresql16-client",
+    "redis",
+    "curl",
+    "wget",
+    "jq",
+    "ripgrep",
+    "tmux",
+    "gmake",
+    "cmake",
+    "pkgconf",
+    "py312-fastapi",
+    "py312-uvicorn",
+    "py312-starlette",
+    "py312-pydantic",
+    "py312-python-multipart",
+    "py312-httpx",
+    "py312-aiohttp",
+    "py312-requests",
+    "py312-pyyaml",
+    "py312-python-dotenv",
+    "py312-orjson",
+    "py312-alembic",
+    "py312-aiosqlite",
+    "py312-pip",
+    "py312-virtualenv",
+    "py312-pillow",
+    "py312-imageio",
+    "py312-av",
+    "py312-pyaudio",
+    "py312-sounddevice",
+    "py312-soundfile",
+    "sox",
+    "v4l-utils",
+    "webcamd"
+  ],
   "packages": [
     {
       "name": "py312-greenlet",
@@ -1109,6 +1177,590 @@
       "path": "All/Hashed/yarn-node22-1.22.19_3~2$rxcfzjs3.pkg",
       "size": 961132,
       "sum": "2$rxcfzjs3m8ph3y4dz7imh3tgi4iecmyx6aypzr57rk3d8uteutwxnoi7yyo3t5busjsh5ktgcc7j731i5j6fxttp5hj7qse5apfnabd"
+    },
+    {
+      "name": "gstreamer1-libav",
+      "version": "1.28.9",
+      "file": "gstreamer1-libav-1.28.9.pkg",
+      "path": "All/Hashed/gstreamer1-libav-1.28.9~2$oyypqmhs.pkg",
+      "size": 105400,
+      "sum": "2$oyypqmhszhmu8jw6m8f6jzaiajz3xu1duo347ijyzq4158zfboj1pc1j6r177qs149rkmbm8a4nd4zfw15eh78zuo6cns39b4rr8agd"
+    },
+    {
+      "name": "conmon",
+      "version": "2.2.1_12",
+      "file": "conmon-2.2.1_12.pkg",
+      "path": "All/Hashed/conmon-2.2.1_12~2$wkk1m9ro.pkg",
+      "size": 41799,
+      "sum": "2$wkk1m9rog3e8ttw9p7kzy9xgueji7r5ruhoy44xy7zt6fg4rirrwfbwtgm19ctf394cx4i9ajwao1sm8hbe5dhtg7fssgf4fcrotzpy"
+    },
+    {
+      "name": "containernetworking-plugins",
+      "version": "0.6_22",
+      "file": "containernetworking-plugins-0.6_22.pkg",
+      "path": "All/Hashed/containernetworking-plugins-0.6_22~2$ye41y3zu.pkg",
+      "size": 2623451,
+      "sum": "2$ye41y3zut7rfiwjr1frz5ckkcn6y5ob1tqxb6sbre9hk7dngzyurt8xb1e41x5cqsx8rtpp74s6hd6xwpn8p67eftq8otzk183ks4pn"
+    },
+    {
+      "name": "containers-common",
+      "version": "0.64.2_4",
+      "file": "containers-common-0.64.2_4.pkg",
+      "path": "All/Hashed/containers-common-0.64.2_4~2$oj7n47r6.pkg",
+      "size": 76778,
+      "sum": "2$oj7n47r68zxc7kq9fbbs6psmx4q563gp3wry5bho5cy8t4jyd3cam4pzffbufs8qwekn74zoatn9rjx8u5w7ky7ti6xxwhdh5bf5kwd"
+    },
+    {
+      "name": "libassuan",
+      "version": "3.0.2",
+      "file": "libassuan-3.0.2.pkg",
+      "path": "All/Hashed/libassuan-3.0.2~2$ch1dqtqe.pkg",
+      "size": 86422,
+      "sum": "2$ch1dqtqef1af9jm331k6a334c7nqiiesqp1dcsn35cugku3y8rze5qbj8gzywpbqcokhu7awfz7y639zw34y9gxy5emgk76x4sgfend"
+    },
+    {
+      "name": "libksba",
+      "version": "1.8.1_1",
+      "file": "libksba-1.8.1_1.pkg",
+      "path": "All/Hashed/libksba-1.8.1_1~2$tuysbzc3.pkg",
+      "size": 206563,
+      "sum": "2$tuysbzc396igg8fmrwhjjki5nbh96z8dzijkbgsdm7st9dartc9kddkuwoa911ue7pifg7n6kif8dt1m3u7odyz3bt7fmkk4ym5hpqy"
+    },
+    {
+      "name": "npth",
+      "version": "1.8",
+      "file": "npth-1.8.pkg",
+      "path": "All/Hashed/npth-1.8~2$zhpjywib.pkg",
+      "size": 22947,
+      "sum": "2$zhpjywibkf8oqmsf8j7jjzauqwu8ufnt5snuwp8qexq7b865yzzrejowf4m3c4rix9rfy91caddufbh6nfzjhmu4up6bggf8e7s85od"
+    },
+    {
+      "name": "pinentry-curses",
+      "version": "1.3.3",
+      "file": "pinentry-curses-1.3.3.pkg",
+      "path": "All/Hashed/pinentry-curses-1.3.3~2$bkf8qaso.pkg",
+      "size": 39744,
+      "sum": "2$bkf8qasozaminnwif9kcd7n8qtcsgptp7sinmfceqqtd4m4jhkg4nn3nt5saggjkpknx8mxydhmcwpkyya6qhoypc747j55tpsfo13y"
+    },
+    {
+      "name": "pinentry",
+      "version": "1.3.3",
+      "file": "pinentry-1.3.3.pkg",
+      "path": "All/Hashed/pinentry-1.3.3~2$g3ptawoi.pkg",
+      "size": 18556,
+      "sum": "2$g3ptawoibdakknagise5xtj8g5ihwdm5eog6s13kgy4sehn5zr7tg7ufojz5zpqnhr763op3ryb4q91hjkng17is6gn9ssjw8q8okhy"
+    },
+    {
+      "name": "gnupg",
+      "version": "2.5.24_1",
+      "file": "gnupg-2.5.24_1.pkg",
+      "path": "All/Hashed/gnupg-2.5.24_1~2$1gjgs6xs.pkg",
+      "size": 2882110,
+      "sum": "2$1gjgs6xss68ap4re5bsggtf13j8uydgfrgmjp5ifoh94yfesir89d77gtryags5634oqfcgxw74hc5xr1ad3igg77to1nfupmrkw4dd"
+    },
+    {
+      "name": "gpgme",
+      "version": "2.3.1_1",
+      "file": "gpgme-2.3.1_1.pkg",
+      "path": "All/Hashed/gpgme-2.3.1_1~2$p3m6btnm.pkg",
+      "size": 346159,
+      "sum": "2$p3m6btnm3scw4eorkjpz53wtjzzqtjbcp5txnczynzd1i7as8tkumxuqjmc3ptiys1qq3u9mtbs48mkjqsg7ryom7epfjrydebdpkfb"
+    },
+    {
+      "name": "ocijail",
+      "version": "0.6.1",
+      "file": "ocijail-0.6.1.pkg",
+      "path": "All/Hashed/ocijail-0.6.1~2$ydkhdg3i.pkg",
+      "size": 267567,
+      "sum": "2$ydkhdg3ihpmx5wea6y7aipgdwz6d75q97dcngbq3uji7j4ghzmikwu5omj31rc6jopcbdjqyameya5c4ch54tw46ucdcirbhmmqsfzn"
+    },
+    {
+      "name": "podman",
+      "version": "5.8.10_1",
+      "file": "podman-5.8.10_1.pkg",
+      "path": "All/Hashed/podman-5.8.10_1~2$dihfxyon.pkg",
+      "size": 51253147,
+      "sum": "2$dihfxyonzc6ohseiqz16ud1qt6hh64e11zfa4r6jc6a3df5ohxhpqo44d6bm5zwn7cf3gxc7x8pyh7gorqmfm795ouc493ssk6i4aqy"
+    },
+    {
+      "name": "buildah",
+      "version": "1.43.2_8",
+      "file": "buildah-1.43.2_8.pkg",
+      "path": "All/Hashed/buildah-1.43.2_8~2$6kpqixkt.pkg",
+      "size": 21928977,
+      "sum": "2$6kpqixkt3agcxcyrgrjwmckwqknqcgoiez46gwnhf7ew78rurnsnj7mjojuxdmigyhs9zkucjui6py9g9ps11xugors31u7m4q5xxon"
+    },
+    {
+      "name": "skopeo",
+      "version": "1.22.2_10",
+      "file": "skopeo-1.22.2_10.pkg",
+      "path": "All/Hashed/skopeo-1.22.2_10~2$b9shy6d6.pkg",
+      "size": 16172285,
+      "sum": "2$b9shy6d6iwpgudedztybrodkk365td1cc5znjk4qi77oq7j4khapgo1rrhgtbfb7suoq1s3qizhi4nhri98tk5k8nrhbxrgfn71shtb"
+    },
+    {
+      "name": "postgresql16-client",
+      "version": "16.16",
+      "file": "postgresql16-client-16.16.pkg",
+      "path": "All/Hashed/postgresql16-client-16.16~2$gjkt1erh.pkg",
+      "size": 3550173,
+      "sum": "2$gjkt1erhpk5fxqyhu98rjeajz1phywryqtunkgibhj8n4w9pwjh9x9tc3um1b5kczbyjsz9kykaudu1rnyse7gedicsduqmm4h3n7hb"
+    },
+    {
+      "name": "redis",
+      "version": "8.10.3_1",
+      "file": "redis-8.10.3_1.pkg",
+      "path": "All/Hashed/redis-8.10.3_1~2$f3dhmiqo.pkg",
+      "size": 1552361,
+      "sum": "2$f3dhmiqohj4hd98efnrx9rebfsz7m4w6sxoaq33k8gibetcnh8xp1ojsff84wnfruho7yy9mq3mb6iofnyhoiapeuc38q5cexw8jb4y"
+    },
+    {
+      "name": "wget",
+      "version": "1.25.0_1",
+      "file": "wget-1.25.0_1.pkg",
+      "path": "All/Hashed/wget-1.25.0_1~2$4rz5maxo.pkg",
+      "size": 786119,
+      "sum": "2$4rz5maxo8rrfm1c1hnzwbyixjyjhjmgyfhj65aszciso7ruw4im61jjffjkx3mfm5fxouu45u6ajpm7tf1x4cykbschdsn3expjak1b"
+    },
+    {
+      "name": "oniguruma",
+      "version": "6.9.10_1",
+      "file": "oniguruma-6.9.10_1.pkg",
+      "path": "All/Hashed/oniguruma-6.9.10_1~2$56c1o7hm.pkg",
+      "size": 259227,
+      "sum": "2$56c1o7hmiyp3m983gom19e9ksejuccripmjg3i48h387hutt5z6udj3p4fw6wwimbf13ert1fp9tqqgx4aznqgtudy4be7ifhkxzqxn"
+    },
+    {
+      "name": "jq",
+      "version": "1.8.2_1",
+      "file": "jq-1.8.2_1.pkg",
+      "path": "All/Hashed/jq-1.8.2_1~2$du5dkzyw.pkg",
+      "size": 347659,
+      "sum": "2$du5dkzywt1pcccmuh3pukjy98qje1jz4dz7ns5x1wgtkwgnzkdwinkmdcco3t37i5pfnbyf9txi9w8jojuhjhiu5mm75ikduc58xijy"
+    },
+    {
+      "name": "ripgrep",
+      "version": "16.0.0",
+      "file": "ripgrep-16.0.0.pkg",
+      "path": "All/Hashed/ripgrep-16.0.0~2$ydz9x5fg.pkg",
+      "size": 1394912,
+      "sum": "2$ydz9x5fg6y8cmc77hyj5z3aqmkai4s9f5ty4bf3z5dn1kpdof3ba7sfji7cpfkomdh68u5931stsgmhnrpaicu7sub4p1ntyoicm19d"
+    },
+    {
+      "name": "tmux",
+      "version": "3.7c_1",
+      "file": "tmux-3.7c_1.pkg",
+      "path": "All/Hashed/tmux-3.7c_1~2$a4kqs6by.pkg",
+      "size": 519464,
+      "sum": "2$a4kqs6byajiw6a4tjwzmdr57dsmwixji1sz1d1ou14tfnsm7t3c46pm1uw9c9miy63yetgx3yp4mmd86ayqmrx4wghqycy6p76m1bsy"
+    },
+    {
+      "name": "jsoncpp",
+      "version": "1.9.8_1",
+      "file": "jsoncpp-1.9.8_1.pkg",
+      "path": "All/Hashed/jsoncpp-1.9.8_1~2$sbzy8maz.pkg",
+      "size": 138437,
+      "sum": "2$sbzy8maz9q7aijtgofeeneyz9qchdwut5e8fdc7z154ny91zcugihtm6f35ptnfzjpg5yjhn3yystbsw8ynf5t4guxt565g1gs8wmen"
+    },
+    {
+      "name": "pkg",
+      "version": "2.9.2",
+      "file": "pkg-2.9.2.pkg",
+      "path": "All/Hashed/pkg-2.9.2~2$76zdwajo.pkg",
+      "size": 6358801,
+      "sum": "2$76zdwajoeygpuqtggwh8y7bcgzhdqigwjd58kkyujhxoffixe1mw8u6z5smqoy4x3ffxoaw13ca71ccmafwqdduoj4wm45kkeizfrub"
+    },
+    {
+      "name": "rhash",
+      "version": "1.4.6_1",
+      "file": "rhash-1.4.6_1.pkg",
+      "path": "All/Hashed/rhash-1.4.6_1~2$5tquu3gu.pkg",
+      "size": 246475,
+      "sum": "2$5tquu3gubhwaofcometyyuja5fhaghqdyd3ep6eh3emapyeymdr485bua55e5ifa9bnmj8i3n6ned9muy7xdr3ysuadpjebs77djzzd"
+    },
+    {
+      "name": "cmake-core",
+      "version": "3.31.12_4",
+      "file": "cmake-core-3.31.12_4.pkg",
+      "path": "All/Hashed/cmake-core-3.31.12_4~2$47g4ipce.pkg",
+      "size": 15129636,
+      "sum": "2$47g4ipceg3rde5nyu38rpr8wzhc415z9mfsxdj6twi4dm4ed47mmewsdijpusjfdaz7qar75ofoziw9wgw8qo91rg8rg6pkhcu9z5pb"
+    },
+    {
+      "name": "cmake-doc",
+      "version": "3.31.12",
+      "file": "cmake-doc-3.31.12.pkg",
+      "path": "All/Hashed/cmake-doc-3.31.12~2$juqimaz4.pkg",
+      "size": 6689454,
+      "sum": "2$juqimaz4t31qgne3bn9cb6nkid9s5xd4rfoqnmgjx3z8frnhky73cuhfudesdf3paeart4pmrusijd7oai19fiahwthmbxakwn469od"
+    },
+    {
+      "name": "cmake-man",
+      "version": "3.31.12",
+      "file": "cmake-man-3.31.12.pkg",
+      "path": "All/Hashed/cmake-man-3.31.12~2$wydoafot.pkg",
+      "size": 840966,
+      "sum": "2$wydoafotrzjfnmd76koo3esghmpdoijyma4ckifk9k4o7bjxamwg69muftfzgibsdaimzon1ysa6si9cgmwdpz4yjpsm4ewawm1cj4y"
+    },
+    {
+      "name": "cmake",
+      "version": "3.31.12",
+      "file": "cmake-3.31.12.pkg",
+      "path": "All/Hashed/cmake-3.31.12~2$qd1gstzo.pkg",
+      "size": 873,
+      "sum": "2$qd1gstzo6fe3p57yq4x5mrm7yyd4d9pce67obbp71onykq38efxghesgk9e6g4q7e7comaco5ebhrk6nydj8swpnbh73kerufea34fn"
+    },
+    {
+      "name": "pkgconf",
+      "version": "3.0.7_1,1",
+      "file": "pkgconf-3.0.7_1,1.pkg",
+      "path": "All/Hashed/pkgconf-3.0.7_1,1~2$omwzm9yb.pkg",
+      "size": 143786,
+      "sum": "2$omwzm9yb7omkc91cgfeptcyr1y3rqm7qtjubje6sg8punrt7nu117m536oszpkysufb6dkznppwmyu985s3txnq15qcsetsgco5m5by"
+    },
+    {
+      "name": "py312-pydantic",
+      "version": "1.10.20_2,1",
+      "file": "py312-pydantic-1.10.20_2,1.pkg",
+      "path": "All/Hashed/py312-pydantic-1.10.20_2,1~2$jwzumdph.pkg",
+      "size": 330147,
+      "sum": "2$jwzumdphr3ikxw3ir455hu8ragcby6ax7d8ns5hrkkrhtzmrfgpcesjdmt8ptw6p9h3zdnugtn63ombxhpaisegy5m48ojf9qaf57hy"
+    },
+    {
+      "name": "py312-aiohappyeyeballs",
+      "version": "2.7.1",
+      "file": "py312-aiohappyeyeballs-2.7.1.pkg",
+      "path": "All/Hashed/py312-aiohappyeyeballs-2.7.1~2$c6yfdku8.pkg",
+      "size": 24103,
+      "sum": "2$c6yfdku8851auyqij9nrjkgp34b3mtoixhkath1pugfhcf6imedtmcjmbjrr74kk4a9k3hcxt5m4hpje7qd6bb5grgtdorsc9e6smxn"
+    },
+    {
+      "name": "py312-frozenlist",
+      "version": "1.8.0",
+      "file": "py312-frozenlist-1.8.0.pkg",
+      "path": "All/Hashed/py312-frozenlist-1.8.0~2$97yzis47.pkg",
+      "size": 43464,
+      "sum": "2$97yzis47y14reb41kyouc4y4uefqfmnkz1rpn454jcro31jhm4hnsbxzmir91jb48tp697bzo78appyz9d9xg7mgedrbjxzhd88px5y"
+    },
+    {
+      "name": "py312-aiosignal",
+      "version": "1.4.0",
+      "file": "py312-aiosignal-1.4.0.pkg",
+      "path": "All/Hashed/py312-aiosignal-1.4.0~2$8n1hg5sq.pkg",
+      "size": 9640,
+      "sum": "2$8n1hg5sq7hm1bh3to14kwf8o51daf45a7i1qks6edarntwq149mko7zesqpgb9g6jx9e8816dm6gzda5eq536xj3f844kxs6roescmd"
+    },
+    {
+      "name": "py312-multidict",
+      "version": "6.8.0",
+      "file": "py312-multidict-6.8.0.pkg",
+      "path": "All/Hashed/py312-multidict-6.8.0~2$4uw5peam.pkg",
+      "size": 69350,
+      "sum": "2$4uw5peamp1fgjhgw37ok5tci4aamzoxubc6riidx13gsnqcuuuhk1mit8rhnrc1iipezgh4ung1k11tziizqbib3y1w6gtwtmzdxr7y"
+    },
+    {
+      "name": "py312-propcache",
+      "version": "0.5.4",
+      "file": "py312-propcache-0.5.4.pkg",
+      "path": "All/Hashed/py312-propcache-0.5.4~2$sq3fzb6h.pkg",
+      "size": 43838,
+      "sum": "2$sq3fzb6hpqd68dgnkdw3unc3e7f5usw7hxoyyowpcgffomd8ggmqa318yrt59udpj8jkpia5mu1jbahguyn9kx8st37o5ppxncmq11n"
+    },
+    {
+      "name": "py312-yarl",
+      "version": "1.24.5",
+      "file": "py312-yarl-1.24.5.pkg",
+      "path": "All/Hashed/py312-yarl-1.24.5~2$h1er5puj.pkg",
+      "size": 121036,
+      "sum": "2$h1er5puj7nbxwm5zuckw19qy7tpzm7x1bjn5sudssyzco8f19ihzh7jqc3qbrrkhu7zipgtfj7idbninc9o1ot86azc4t7sy37jrray"
+    },
+    {
+      "name": "py312-aiohttp",
+      "version": "3.14.3_1",
+      "file": "py312-aiohttp-3.14.3_1.pkg",
+      "path": "All/Hashed/py312-aiohttp-3.14.3_1~2$6wsug31b.pkg",
+      "size": 711079,
+      "sum": "2$6wsug31boexdxkx7akxxotbfhx9697z89h1kqsnhof97kpiu8zzjuukk59kumhj94bt1eb4qjm6jmnkcmkfdkyude8jokidz5wih3hb"
+    },
+    {
+      "name": "py312-charset-normalizer",
+      "version": "3.5.1",
+      "file": "py312-charset-normalizer-3.5.1.pkg",
+      "path": "All/Hashed/py312-charset-normalizer-3.5.1~2$wcdj79qr.pkg",
+      "size": 230423,
+      "sum": "2$wcdj79qrzdtbmrf3cdm6iq3kgwkgt7ee4oaaf36s83mhmekiw6y1j9kjwdcwk1ryoqruq3mu5cu3euy6yu3spppdkqqb97ihmco6uzb"
+    },
+    {
+      "name": "py312-pysocks",
+      "version": "1.7.1_1",
+      "file": "py312-pysocks-1.7.1_1.pkg",
+      "path": "All/Hashed/py312-pysocks-1.7.1_1~2$j6xfxkpw.pkg",
+      "size": 32280,
+      "sum": "2$j6xfxkpweo987jcijbqubq7metayk3f4nnw8g7saz4orsgn959cg5p83bbxibqkmcqr6zj77i9yiag4bt8q9ec873b4iwot5rjkzdad"
+    },
+    {
+      "name": "py312-urllib3",
+      "version": "2.8.0_1,1",
+      "file": "py312-urllib3-2.8.0_1,1.pkg",
+      "path": "All/Hashed/py312-urllib3-2.8.0_1,1~2$oisqaj57.pkg",
+      "size": 243796,
+      "sum": "2$oisqaj576gr3udagficzazf4zwwaykpmk7ek995spo151jgsod5h3nz63hrpsopj1wbxh69tw6gmd5pmtu3ardw3wr1izkji4ratu3y"
+    },
+    {
+      "name": "py312-requests",
+      "version": "2.34.2_1",
+      "file": "py312-requests-2.34.2_1.pkg",
+      "path": "All/Hashed/py312-requests-2.34.2_1~2$6baqydfj.pkg",
+      "size": 139818,
+      "sum": "2$6baqydfjdpmgare4ubhx6oqfs8qb4q7ky8j93tib4kb7h9awf73spnen73wod68rf4tpakhad5ha4jdj1qtn7m4t45h91g51dsgfmyd"
+    },
+    {
+      "name": "py312-python-dotenv",
+      "version": "1.2.3",
+      "file": "py312-python-dotenv-1.2.3.pkg",
+      "path": "All/Hashed/py312-python-dotenv-1.2.3~2$hfa6g7bp.pkg",
+      "size": 41894,
+      "sum": "2$hfa6g7bpifwtko9u7zihe4jyux3yzrnqgghpdauunysptje99qc7msawtig1huju1fowtfbieysqxmeerrhcb7itxrz6srf3xmhu6kn"
+    },
+    {
+      "name": "py312-orjson",
+      "version": "3.11.9_3",
+      "file": "py312-orjson-3.11.9_3.pkg",
+      "path": "All/Hashed/py312-orjson-3.11.9_3~2$u1yee5fc.pkg",
+      "size": 282406,
+      "sum": "2$u1yee5fcaxi71guin3qd6zriajubyfzgk4qe878x1osadghib83ydkerya7gzcr7o1tjghg8b6muu7ugcnpp4cjfjis5g5d1dncn3nb"
+    },
+    {
+      "name": "py312-mako",
+      "version": "1.3.12",
+      "file": "py312-mako-1.3.12.pkg",
+      "path": "All/Hashed/py312-mako-1.3.12~2$wz1cjesx.pkg",
+      "size": 171252,
+      "sum": "2$wz1cjesxxewpj8468djt5jo81j5jt543qa1t1spu48nnctya6rbagqney1geg6z6x618ph7osju4hz3565ubj5ea1ydroohyardrezn"
+    },
+    {
+      "name": "py312-alembic",
+      "version": "1.17.2",
+      "file": "py312-alembic-1.17.2.pkg",
+      "path": "All/Hashed/py312-alembic-1.17.2~2$rmdf3wz3.pkg",
+      "size": 448324,
+      "sum": "2$rmdf3wz3cd3knccouqq16ksoh5qu349ss9wnk7t1wq3dr91umzydgay5zhbcj831eydqoxwkp459y7jf4j8b8riab7xdp8xejshzybd"
+    },
+    {
+      "name": "py312-aiosqlite",
+      "version": "0.22.1",
+      "file": "py312-aiosqlite-0.22.1.pkg",
+      "path": "All/Hashed/py312-aiosqlite-0.22.1~2$jj5753tr.pkg",
+      "size": 48392,
+      "sum": "2$jj5753trhedkj91yrju8zxfp3fpfe8fbdofh6ijfjcxbwx3tuwdz4bf3k4iisjt8pkokoxjnqxhnqr8uqzk8e7kqozssiuk18r1ci3y"
+    },
+    {
+      "name": "py312-pip",
+      "version": "23.3.2_5",
+      "file": "py312-pip-23.3.2_5.pkg",
+      "path": "All/Hashed/py312-pip-23.3.2_5~2$t3z5juhc.pkg",
+      "size": 3169312,
+      "sum": "2$t3z5juhcfnmsuzgp5xzsz1cgbsf6ifeymdq8mfs8i9zitwwpwxzmrbbgekxkasn5wnd5k4w3ui6epyhww198mxfm5b5nxd9zaxc997d"
+    },
+    {
+      "name": "py312-distlib",
+      "version": "0.4.3",
+      "file": "py312-distlib-0.4.3.pkg",
+      "path": "All/Hashed/py312-distlib-0.4.3~2$uap6c7zf.pkg",
+      "size": 430344,
+      "sum": "2$uap6c7zfm1ikujo4pzxdkdpdqgz9ehj18zg9o3zpmzxtk46fxmrpjectu93kmms1hg5uontonm5rky6h8f6747ts156cmr8g1bmkiby"
+    },
+    {
+      "name": "py312-filelock",
+      "version": "3.32.5",
+      "file": "py312-filelock-3.32.5.pkg",
+      "path": "All/Hashed/py312-filelock-3.32.5~2$ti77dduz.pkg",
+      "size": 190062,
+      "sum": "2$ti77dduz5rxs13dxkdfr8h5mdrykxtzco3angrszc59jtrkohyzpfwhodejz4fait98zmwc4nqffzdhjjq453g7ozxoxqo78f4163hd"
+    },
+    {
+      "name": "py312-platformdirs",
+      "version": "4.11.12",
+      "file": "py312-platformdirs-4.11.12.pkg",
+      "path": "All/Hashed/py312-platformdirs-4.11.12~2$uoybbq9k.pkg",
+      "size": 48535,
+      "sum": "2$uoybbq9kpezfypakqw41a3cfjdd9yhqo1nm86qjrc1ow5wacar845mza8rh8tg8t74kx63uzoxnh1bwy51hskjakweym49iffod6b1n"
+    },
+    {
+      "name": "py312-python-discovery",
+      "version": "1.6.1",
+      "file": "py312-python-discovery-1.6.1.pkg",
+      "path": "All/Hashed/py312-python-discovery-1.6.1~2$uo1rsngf.pkg",
+      "size": 87743,
+      "sum": "2$uo1rsngfmsweaad3bei74e49a7ameqqssswre3t7yoqseeaxsgnjjdpiucgjg6qzmyhbzg789f4b57c4gtpoou9ap9z3x8x8rzofwkb"
+    },
+    {
+      "name": "py312-virtualenv",
+      "version": "21.13.0_1",
+      "file": "py312-virtualenv-21.13.0_1.pkg",
+      "path": "All/Hashed/py312-virtualenv-21.13.0_1~2$c91d4kte.pkg",
+      "size": 5377266,
+      "sum": "2$c91d4kteqzk3649f4o19scjn68w7chdmhpx3rw15z66xw4edctyukmqqwnu3irtouha7ab1518rnszq946sowcmon5f8nbxrmnpbgun"
+    },
+    {
+      "name": "freeimage",
+      "version": "3.18.0_7",
+      "file": "freeimage-3.18.0_7.pkg",
+      "path": "All/Hashed/freeimage-3.18.0_7~2$yftdhorw.pkg",
+      "size": 7516013,
+      "sum": "2$yftdhorwpb8t3r9xkw7rrr8hew6dkdf4swjba7hpx39dqtakzz3pip9de7f8xo3mrrbhfe9hp3potsmwbnkkakmqta53as9fefpouub"
+    },
+    {
+      "name": "py312-imageio-ffmpeg",
+      "version": "0.6.0",
+      "file": "py312-imageio-ffmpeg-0.6.0.pkg",
+      "path": "All/Hashed/py312-imageio-ffmpeg-0.6.0~2$8hamcrgj.pkg",
+      "size": 33688,
+      "sum": "2$8hamcrgj1tpie7js55ub1qebwujoqsteemnsaiax5kdmz1fw7tx6wzywbhjstmh863w9hsm9man8os574otyxbsjzpfzzfiwccm3atb"
+    },
+    {
+      "name": "py312-psutil",
+      "version": "7.2.2_2",
+      "file": "py312-psutil-7.2.2_2.pkg",
+      "path": "All/Hashed/py312-psutil-7.2.2_2~2$5xf5r33q.pkg",
+      "size": 218827,
+      "sum": "2$5xf5r33qmrf4cccq1ranrjmc85t4m7mxxntbq7wcq6qn3jwer3ykrbo3ahixusfpmjqk1sr6uy7nptaa1zhio8atycn6gjuz1rmuurd"
+    },
+    {
+      "name": "py312-imageio",
+      "version": "2.37.4",
+      "file": "py312-imageio-2.37.4.pkg",
+      "path": "All/Hashed/py312-imageio-2.37.4~2$qc8zwm3o.pkg",
+      "size": 596834,
+      "sum": "2$qc8zwm3o4s8grafpfc6dit9px8cf9it78cutxjgrwoe4tox7smo7hu6myy3sru8g8y8naynrwiigkgp6zx9bdr9ihufqojuiz3yagnn"
+    },
+    {
+      "name": "py312-av",
+      "version": "18.1.0",
+      "file": "py312-av-18.1.0.pkg",
+      "path": "All/Hashed/py312-av-18.1.0~2$hgeph696.pkg",
+      "size": 1112765,
+      "sum": "2$hgeph696ubjnshddt4u88ounec6y17osgtchi1abkgkqzdn7yrj74n9gitgtmuzk61butbzaihnmkko8jzqaxb8ghd5ikqmbp6rhypd"
+    },
+    {
+      "name": "libsamplerate",
+      "version": "0.2.2_2",
+      "file": "libsamplerate-0.2.2_2.pkg",
+      "path": "All/Hashed/libsamplerate-0.2.2_2~2$yitph5z6.pkg",
+      "size": 1387569,
+      "sum": "2$yitph5z6dmmh9d8wjctm5et53ucyep8jrdfmahokd93tmkewfefs7fmdtymb3yc7ghe4qodb1kaj8n3g5u4sphy6t1dhjjopfymc3ty"
+    },
+    {
+      "name": "libsysinfo",
+      "version": "0.0.3_3",
+      "file": "libsysinfo-0.0.3_3.pkg",
+      "path": "All/Hashed/libsysinfo-0.0.3_3~2$p8dmaqp4.pkg",
+      "size": 29816,
+      "sum": "2$p8dmaqp4ejc8sbskda4swh8wmbxrbwz7e1yqtrznmyohrsqr53jderit91aqrs7f9otzjiik1jzinwenpwxc8c3ubrabciiu9m7w4dd"
+    },
+    {
+      "name": "jackit",
+      "version": "1.9.22_4",
+      "file": "jackit-1.9.22_4.pkg",
+      "path": "All/Hashed/jackit-1.9.22_4~2$wqkmnq1m.pkg",
+      "size": 481170,
+      "sum": "2$wqkmnq1mpeezwhsyeoqpo5ox8mhmzheribtxaja84ek4p691oyoi45c5oqkfg8x8bj6t6k8u5hzxpoq77cyx8ete3j4x4jtsc1racqd"
+    },
+    {
+      "name": "portaudio",
+      "version": "19.6.0_9,1",
+      "file": "portaudio-19.6.0_9,1.pkg",
+      "path": "All/Hashed/portaudio-19.6.0_9,1~2$rcit6i9m.pkg",
+      "size": 190617,
+      "sum": "2$rcit6i9m7b93uc43eke9si49zghraafhgck5c65pxftok5mihpjfq7cskqgnt1wzm68magkd935jmd1oxgwu9oupa3c8eujk68id6en"
+    },
+    {
+      "name": "py312-pyaudio",
+      "version": "0.2.14_1",
+      "file": "py312-pyaudio-0.2.14_1.pkg",
+      "path": "All/Hashed/py312-pyaudio-0.2.14_1~2$po9dgffs.pkg",
+      "size": 67406,
+      "sum": "2$po9dgffsfniki4h47tyr7p7j77tu7rsce8kq3afpfq348mzm649kz9w14kcbsrsctgzi76c3cirkapji74x51egewy59i8fbwm15bgd"
+    },
+    {
+      "name": "py312-sounddevice",
+      "version": "0.5.6",
+      "file": "py312-sounddevice-0.5.6.pkg",
+      "path": "All/Hashed/py312-sounddevice-0.5.6~2$ag63xwdn.pkg",
+      "size": 61768,
+      "sum": "2$ag63xwdne1nf3pg3ohdhxxowwtoofiz33nhjyxubyf6e8j46gzqgbk39ahw1ewwjgdr6n6zni563crrxazzrcohccfm5y3ytte9hrun"
+    },
+    {
+      "name": "py312-soundfile",
+      "version": "0.14.0",
+      "file": "py312-soundfile-0.14.0.pkg",
+      "path": "All/Hashed/py312-soundfile-0.14.0~2$me3xs9qg.pkg",
+      "size": 49396,
+      "sum": "2$me3xs9qgkuteewxwsy4ppttp9xw7ngrgh5h4y9wu4ftuk981o4is6xo1mrxdjhhduf6ophhg94m97te5u5u7oa5w96egsdn3zyzreab"
+    },
+    {
+      "name": "gsm",
+      "version": "1.0.24",
+      "file": "gsm-1.0.24.pkg",
+      "path": "All/Hashed/gsm-1.0.24~2$g8ehxmmb.pkg",
+      "size": 51835,
+      "sum": "2$g8ehxmmbud9hjxek5e9sqhpnfasnhongr1cjhpm3h8cm3zgretz4omnmd1wwn4wpokxogpdrs37nw3pcz1wy7xgq8jwrtok6yo3457d"
+    },
+    {
+      "name": "libao",
+      "version": "1.2.0_8",
+      "file": "libao-1.2.0_8.pkg",
+      "path": "All/Hashed/libao-1.2.0_8~2$hfj3hhkc.pkg",
+      "size": 57044,
+      "sum": "2$hfj3hhkcffb9ius5hidgnbr13tm6ug6pdwht7ntmi5zdpjq49n9f1ucj491qbcsdcs6xmn3uki3scxcnfhzewtrrs3gsykeu986maud"
+    },
+    {
+      "name": "libmad",
+      "version": "0.16.4_1",
+      "file": "libmad-0.16.4_1.pkg",
+      "path": "All/Hashed/libmad-0.16.4_1~2$8h6d6nes.pkg",
+      "size": 76545,
+      "sum": "2$8h6d6nesqo1aex8aat4a3mgoeoi9kfz5fjcoppii8tu5xcfyjcqjswc3rrmekp969hpntf4pe916qckzthitdqpgufnghsnh7d3whzb"
+    },
+    {
+      "name": "opusfile",
+      "version": "0.12_2",
+      "file": "opusfile-0.12_2.pkg",
+      "path": "All/Hashed/opusfile-0.12_2~2$pb8xtf1n.pkg",
+      "size": 88144,
+      "sum": "2$pb8xtf1n97tjsyekjx8pi5tre6jeec9dkinewggtu5z3khcobkdkh8pbxjdeod3uaazbuo953ic9ipr3d56f45xbgtua3c1idacn4ay"
+    },
+    {
+      "name": "sox",
+      "version": "14.4.2.20210509_8",
+      "file": "sox-14.4.2.20210509_8.pkg",
+      "path": "All/Hashed/sox-14.4.2.20210509_8~2$nhpsca7g.pkg",
+      "size": 393147,
+      "sum": "2$nhpsca7gtrmmw95bzbbhbudxaab63okthoq3kc1ikgsmd4i3pxpe35euux9mgskohh4mckjjrphopwidaswqcm51w9io6cr5tgo3idn"
+    },
+    {
+      "name": "argp-standalone",
+      "version": "1.5.0_1",
+      "file": "argp-standalone-1.5.0_1.pkg",
+      "path": "All/Hashed/argp-standalone-1.5.0_1~2$d75c9ym9.pkg",
+      "size": 32810,
+      "sum": "2$d75c9ym9sw9z7xmsq1d14hzicu4f4tearhifdgs41wj77ygcy5bd9k5dp6t6fcqryajs7mxasbaneyqnbksdtfuudwpn5erk98usc1y"
+    },
+    {
+      "name": "v4l-utils",
+      "version": "1.23.0_5",
+      "file": "v4l-utils-1.23.0_5.pkg",
+      "path": "All/Hashed/v4l-utils-1.23.0_5~2$qxygne5s.pkg",
+      "size": 659506,
+      "sum": "2$qxygne5sbenith3nffyei6p9aye7s97riper7pmbin79j1cmyye3tikti6occtkuz61x5apcxhj5h74o6q75knz4gp3uuey9e8tbmby"
+    },
+    {
+      "name": "webcamd",
+      "version": "5.17.1.2_3",
+      "file": "webcamd-5.17.1.2_3.pkg",
+      "path": "All/Hashed/webcamd-5.17.1.2_3~2$mtscfn3o.pkg",
+      "size": 1839106,
+      "sum": "2$mtscfn3o936ni1mxfgpc3oz6s49h3x9r8kemxzx33iaonssek5ixcsmsubdd65wwjnqxcop4bntepxjr1ucyaxnnran37f9tf9qwsyb"
     }
   ]
 }

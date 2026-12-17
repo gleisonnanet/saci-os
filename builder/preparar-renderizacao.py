@@ -30,9 +30,12 @@ def download(row):
 def prepare():
     CACHE.mkdir(parents=True,exist_ok=True);PACKAGES.mkdir(parents=True,exist_ok=True)
     # nss já vem na ISO base (com certutil).
-    roots=('py312-sqlalchemy20','py312-paramiko','tor','hunspell','xpra','py312-websockets','xorg-vfbserver','xf86-video-scfb','numlockx','xset','doas','sudo','code-server','clamav','llama-cpp','git-lite','npm-node22','yarn-node22')
-    if LOCK.exists() and set(roots)<=set(json.loads(LOCK.read_text()).get('roots',[])):
-        manifest=json.loads(LOCK.read_text());rows=manifest['packages']
+    default_roots=('py312-sqlalchemy20','py312-paramiko','tor','hunspell','xpra','py312-websockets','xorg-vfbserver','xf86-video-scfb','numlockx','xset','doas','sudo','code-server','clamav','llama-cpp','git-lite','npm-node22','yarn-node22')
+    existing_lock=json.loads(LOCK.read_text()) if LOCK.exists() else {}
+    roots=tuple(existing_lock.get('roots') or default_roots)
+    resolved_set=set(existing_lock.get('resolved_roots',[]))
+    if LOCK.exists() and set(roots)<=resolved_set and existing_lock.get('packages'):
+        manifest=existing_lock;rows=manifest['packages']
     else:
         site=CACHE/'packagesite.pkg'
         if not site.exists():
@@ -59,7 +62,7 @@ def prepare():
             for dep in item.get('deps',{}):visit(dep)
             rows.append(dict(name=name,version=item['version'],file=name+'-'+item['version']+'.pkg',path=item['path'],size=item['pkgsize'],sum=item['sum']))
         for name in roots:visit(name)
-        manifest={'repository':REPO,'abi':'FreeBSD:15:amd64','roots':list(roots),'packages':rows}
+        manifest={'repository':REPO,'abi':'FreeBSD:15:amd64','roots':list(roots),'resolved_roots':list(roots),'packages':rows}
     with cf.ThreadPoolExecutor(max_workers=8) as pool:list(pool.map(download,rows))
     if not LOCK.exists() or json.loads(LOCK.read_text())!=manifest:LOCK.write_text(json.dumps(manifest,indent=2)+'\n')
     print(f'{len(rows)} archives verified; {sum(r["size"] for r in rows)//1048576} MiB',flush=True)
