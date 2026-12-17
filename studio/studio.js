@@ -14,7 +14,6 @@
       const id = btn.dataset.tab;
       document.querySelectorAll('.st-nav-btn').forEach(b => b.classList.toggle('active', b === btn));
       document.querySelectorAll('.st-tab').forEach(t => t.classList.toggle('active', t.id === `tab-${id}`));
-      if (id === 'design') loadElementsCss();
       if (id === 'preview' && !document.getElementById('live-frame').src) loadPreviewTarget();
       if (id === 'packages') loadPackages();
       if (id === 'services') loadServices();
@@ -367,38 +366,6 @@
     pollJob(job_id, logEl, loadUsbDevices);
   };
 
-  // ---- 1B. Design Tokens Unificados (tokens.css) ----
-  async function loadTokens() {
-    const res = await fetch('/api/studio/tokens');
-    const data = await res.json();
-    const grid = document.getElementById('tokens-grid');
-    if (!grid) return;
-    grid.innerHTML = '';
-    for (const tk of data.tokens || []) {
-      const box = document.createElement('div');
-      box.style.cssText = 'display:flex;align-items:center;gap:8px;background:#0b0e15;border:1px solid #29334a;border-radius:8px;padding:7px 9px;';
-      box.innerHTML = `<input type="color" data-var="${tk.var}" value="${tk.value}" style="width:30px;height:30px;border:0;background:transparent;cursor:pointer;">`
-        + `<div style="min-width:0;"><div style="font-size:12px;font-weight:600;color:#e2e8f0;">${tk.label}</div><div style="font-size:10.5px;color:#64748b;overflow:hidden;text-overflow:ellipsis;">${tk.var}</div></div>`;
-      grid.appendChild(box);
-    }
-  }
-
-  document.getElementById('btn-save-tokens').onclick = async () => {
-    const payload = {};
-    document.querySelectorAll('#tokens-grid input[type="color"]').forEach(inp => {
-      payload[inp.dataset.var] = inp.value;
-    });
-    const r = await fetch('/api/studio/tokens', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ tokens: payload })
-    });
-    if (r.ok) {
-      toast('Tokens globais salvos! Configurações, Loja e Instalador atualizados.');
-      if (liveFrame.src) liveFrame.src = `/preview/${selTarget.value}/index.html?t=${Date.now()}`;
-    }
-  };
-
   // Upload do vídeo de boot (boot-loop.mp4)
   const inpBootVideo = document.getElementById('inp-boot-video');
   if (inpBootVideo) {
@@ -420,30 +387,8 @@
     };
   }
 
-  // ---- 2B. Design System (Datasheet + elements.css + Breakpoints) ----
-  const elCssEditor = document.getElementById('elements-css-editor');
+  // ---- 2B. Design System (Viewport Switcher) ----
   const dsFrame = document.getElementById('datasheet-frame');
-  async function loadElementsCss() {
-    if (!elCssEditor) return;
-    const res = await fetch('/api/studio/elements-css');
-    const data = await res.json();
-    elCssEditor.value = data.content || '';
-  }
-  const btnSaveElCss = document.getElementById('btn-save-elements-css');
-  if (btnSaveElCss) {
-    btnSaveElCss.onclick = async () => {
-      const r = await fetch('/api/studio/elements-css', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ content: elCssEditor.value })
-      });
-      if (r.ok) {
-        toast('elements.css salvo! Datasheet e previews atualizados.');
-        if (dsFrame) dsFrame.src = `/datasheet?t=${Date.now()}`;
-        if (liveFrame.src) liveFrame.src = `/preview/${selTarget.value}/index.html?t=${Date.now()}`;
-      }
-    };
-  }
   document.querySelectorAll('.vp-btn').forEach(btn => {
     btn.onclick = () => {
       document.querySelectorAll('.vp-btn').forEach(b => b.classList.toggle('primary', b === btn));
@@ -452,5 +397,4 @@
   });
 
   loadIdentity();
-  loadTokens();
 })();
