@@ -14,6 +14,7 @@
       const id = btn.dataset.tab;
       document.querySelectorAll('.st-nav-btn').forEach(b => b.classList.toggle('active', b === btn));
       document.querySelectorAll('.st-tab').forEach(t => t.classList.toggle('active', t.id === `tab-${id}`));
+      if (id === 'design') loadElementsCss();
       if (id === 'preview' && !document.getElementById('live-frame').src) loadPreviewTarget();
       if (id === 'packages') loadPackages();
       if (id === 'services') loadServices();
@@ -73,8 +74,15 @@
     liveFrame.src = `/preview/${target}/index.html?t=${Date.now()}`;
     const res = await fetch(`/api/studio/preview-files/${target}`);
     const data = await res.json();
-    selFile.innerHTML = data.files.map(f => `<option value="${f}">${f}</option>`).join('');
-    if (data.files.length) loadCodeFile(data.files[0]);
+    const sorted = (data.files || []).slice().sort((a, b) => {
+      const rank = f => f.startsWith('modulos/') && f.includes('-panel') ? 0
+        : f.startsWith('modulos/') ? 1
+        : f.endsWith('.css') ? 2
+        : f === 'index.html' ? 3 : 4;
+      return rank(a) - rank(b) || a.localeCompare(b);
+    });
+    selFile.innerHTML = sorted.map(f => `<option value="${f}">${f}</option>`).join('');
+    if (sorted.length) loadCodeFile(sorted[0]);
   }
 
   async function loadCodeFile(path) {
@@ -294,6 +302,56 @@
       if (liveFrame.src) liveFrame.src = `/preview/${selTarget.value}/index.html?t=${Date.now()}`;
     }
   };
+
+  // Upload do vídeo de boot (boot-loop.mp4)
+  const inpBootVideo = document.getElementById('inp-boot-video');
+  if (inpBootVideo) {
+    inpBootVideo.onchange = async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const fd = new FormData();
+      fd.append('file', file);
+      toast('Enviando vídeo de boot...');
+      const r = await fetch('/api/studio/boot-video', { method: 'POST', body: fd });
+      if (r.ok) {
+        toast('Vídeo de boot atualizado!');
+        document.getElementById('boot-video-preview').src = `/api/studio/boot-video?t=${Date.now()}`;
+      } else {
+        toast('Erro ao enviar vídeo MP4.');
+      }
+    };
+  }
+
+  // ---- 2B. Design System (Datasheet + elements.css + Breakpoints) ----
+  const elCssEditor = document.getElementById('elements-css-editor');
+  const dsFrame = document.getElementById('datasheet-frame');
+  async function loadElementsCss() {
+    if (!elCssEditor) return;
+    const res = await fetch('/api/studio/elements-css');
+    const data = await res.json();
+    elCssEditor.value = data.content || '';
+  }
+  const btnSaveElCss = document.getElementById('btn-save-elements-css');
+  if (btnSaveElCss) {
+    btnSaveElCss.onclick = async () => {
+      const r = await fetch('/api/studio/elements-css', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content: elCssEditor.value })
+      });
+      if (r.ok) {
+        toast('elements.css salvo! Datasheet e previews atualizados.');
+        if (dsFrame) dsFrame.src = `/datasheet?t=${Date.now()}`;
+        if (liveFrame.src) liveFrame.src = `/preview/${selTarget.value}/index.html?t=${Date.now()}`;
+      }
+    };
+  }
+  document.querySelectorAll('.vp-btn').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.vp-btn').forEach(b => b.classList.toggle('primary', b === btn));
+      if (dsFrame) dsFrame.style.width = btn.dataset.vp;
+    };
+  });
 
   loadIdentity();
   loadTokens();

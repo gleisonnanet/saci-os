@@ -148,6 +148,52 @@ async def upload_boot_image(name: str, file: UploadFile = File(...)):
     return {"ok": True, "name": name, "size": len(raw)}
 
 
+@app.get("/api/studio/boot-video")
+def get_boot_video():
+    p = BOOT_IMAGES / "boot-loop.mp4"
+    if not p.is_file():
+        raise HTTPException(404, "boot-loop.mp4 não encontrado.")
+    return FileResponse(p, media_type="video/mp4", headers={"Cache-Control": "no-store"})
+
+
+@app.post("/api/studio/boot-video")
+async def upload_boot_video(file: UploadFile = File(...)):
+    raw = await file.read()
+    if len(raw) < 64:
+        raise HTTPException(400, "Arquivo de vídeo inválido.")
+    if len(raw) > 120 * 1024 * 1024:
+        raise HTTPException(413, "Vídeo excede 120 MiB.")
+    BOOT_IMAGES.mkdir(parents=True, exist_ok=True)
+    (BOOT_IMAGES / "boot-loop.mp4").write_bytes(raw)
+    return {"ok": True, "size": len(raw)}
+
+
+ELEMENTS_CSS = REPO / "web" / "paje-ui" / "css" / "elements.css"
+
+
+@app.get("/datasheet")
+def serve_datasheet():
+    return FileResponse(STUDIO_DIR / "datasheet.html", headers={"Cache-Control": "no-store"})
+
+
+@app.get("/api/studio/elements-css")
+def get_elements_css():
+    return {
+        "file": str(ELEMENTS_CSS),
+        "content": ELEMENTS_CSS.read_text(encoding="utf-8") if ELEMENTS_CSS.is_file() else "",
+    }
+
+
+class ElementsCssReq(BaseModel):
+    content: str
+
+
+@app.post("/api/studio/elements-css")
+def save_elements_css(req: ElementsCssReq):
+    ELEMENTS_CSS.write_text(req.content, encoding="utf-8")
+    return {"ok": True, "bytes": len(req.content.encode("utf-8"))}
+
+
 TOKENS_FILE = REPO / "web" / "paje-ui" / "css" / "tokens.css"
 EDITABLE_TOKENS = [
     ("--paje-color-primary", "Cor Primária"),
@@ -293,26 +339,116 @@ def serve_paje_branding(asset: str):
     return _serve_web_shared(f"paje-branding/{asset}")
 
 
-# Mocks das APIs do Tribo OS para o Preview ao Vivo funcionar 100% interativo
+# Mocks das APIs do Tribo OS para o Preview ao Vivo funcionar 100% interativo (zero 404)
+MOCK_STORE: dict[str, Any] = {}
+
+
+@app.get("/api/paje/tela")
 @app.get("/api/screen")
 @app.get("/api/settings/screen")
 @app.get("/api/apps/configuracoes/screen")
 def mock_get_screen():
-    return MOCK_SCREEN
+    return {
+        **MOCK_SCREEN,
+        "atual": MOCK_SCREEN["current"],
+        "boot": MOCK_SCREEN["boot_mode"],
+        "saida": MOCK_SCREEN["output"],
+        "saidas": [{"nome": "HDMI-1", "conectada": True, "modos": MOCK_SCREEN["modes"], "atual": MOCK_SCREEN["current"]}],
+        "modos": MOCK_SCREEN["modes"],
+        "resolucoes": MOCK_SCREEN["modes"],
+        "escala": MOCK_SCREEN["scale"],
+        "reinicio_pendente": False,
+        "video_basico": False,
+    }
 
 
+@app.post("/api/paje/tela")
 @app.post("/api/screen")
 @app.post("/api/settings/screen")
 @app.post("/api/apps/configuracoes/screen")
 async def mock_set_screen(request: Request):
-    body = await request.json()
-    mode = body.get("mode") or body.get("resolution")
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    mode = body.get("mode") or body.get("resolution") or body.get("resolucao") or body.get("modo")
     if mode:
         MOCK_SCREEN["current"] = mode
         MOCK_SCREEN["boot_mode"] = mode
-    if "scale" in body:
-        MOCK_SCREEN["scale"] = body["scale"]
-    return {"ok": True, **MOCK_SCREEN}
+    if "scale" in body or "escala" in body:
+        MOCK_SCREEN["scale"] = body.get("scale", body.get("escala", 100))
+    return {"ok": True, **mock_get_screen()}
+
+
+@app.get("/api/audio")
+def mock_get_audio():
+    return MOCK_STORE.get("audio", {
+        "volume": 75,
+        "muted": False,
+        "default_sink": "pcm0",
+        "sinks": [{"id": "pcm0", "name": "HDMI / DisplayPort (Preview)", "active": True}, {"id": "pcm1", "name": "Saída Analógica (Preview)", "active": False}],
+        "sources": [{"id": "rec0", "name": "Microfone Integrado (Preview)", "active": True}],
+    })
+
+
+@app.post("/api/audio")
+async def mock_set_audio(request: Request):
+    body = await request.json()
+    cur = mock_get_audio()
+    cur.update(body if isinstance(body, dict) else {})
+    MOCK_STORE["audio"] = cur
+    return {"ok": True, **cur}
+
+
+@app.get("/api/saci/machine")
+def mock_machine():
+    cfg = load_studio_cfg()
+    return {
+        "os": cfg.get("os_name", "Tribo OS"),
+        "hostname": "tribo-preview",
+        "kernel": "FreeBSD 15.2-RC1 (Preview Studio)",
+        "cpu": "x86_64 · Ambiente de Preview",
+        "memory_gb": 16,
+        "disk_gb": 512,
+    }
+
+
+@app.api_route("/api/settings/{subpath:path}", methods=["GET", "POST", "PUT", "DELETE"])
+async def mock_settings_catchall(subpath: str, request: Request):
+    key = f"settings:{subpath}"
+    if request.method == "GET":
+        if key in MOCK_STORE:
+            return MOCK_STORE[key]
+        if subpath.startswith("accounts"):
+            return {"accounts": [{"username": "gleison", "full_name": "Gleison (Preview)", "admin": True, "uid": 1001}]}
+        if subpath.startswith("panel"):
+            return {"position": "bottom", "autohide": False, "size": 48, "clock": True}
+        return {"ok": True, "preview": True, "path": subpath, "items": [], "values": {}}
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    if isinstance(body, dict):
+        cur = MOCK_STORE.get(key, {})
+        if isinstance(cur, dict):
+            cur.update(body)
+            MOCK_STORE[key] = cur
+        else:
+            MOCK_STORE[key] = body
+    return {"ok": True, "preview": True, "saved": MOCK_STORE.get(key, {})}
+
+
+@app.api_route("/api/apps/{ident}/{subpath:path}", methods=["GET", "POST", "PUT", "DELETE"])
+async def mock_apps_catchall(ident: str, subpath: str, request: Request):
+    key = f"app:{ident}:{subpath}"
+    if request.method == "GET":
+        return MOCK_STORE.get(key, {"ok": True, "preview": True, "items": []})
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    MOCK_STORE[key] = body
+    return {"ok": True, "preview": True}
 
 
 @app.get("/api/setup")

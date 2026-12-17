@@ -1,0 +1,132 @@
+/* Pajé UI — Folha Base Unificada de Elementos HTML (gerenciada pelo Tribo OS Studio)
+ * Fonte única para todos os apps: Configurações, Loja, Instalador e Desktop.
+ */
+
+/* === GLOBAL (Desktop) === */
+h1, h2, h3, h4, h5, h6 {
+  color: var(--paje-color-text);
+  font-family: var(--paje-font-sans);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  margin-top: 0;
+}
+h1 { font-size: var(--paje-font-size-3xl); font-weight: 700; }
+h2 { font-size: var(--paje-font-size-2xl); font-weight: 700; }
+h3 { font-size: var(--paje-font-size-xl); font-weight: 600; }
+h4 { font-size: var(--paje-font-size-lg); font-weight: 600; }
+h5 { font-size: var(--paje-font-size-base); font-weight: 600; }
+h6 { font-size: var(--paje-font-size-sm); font-weight: 600; color: var(--paje-color-text-muted); }
+
+p { color: var(--paje-color-text); line-height: 1.55; }
+small { color: var(--paje-color-text-muted); font-size: var(--paje-font-size-xs); }
+a { color: var(--paje-color-primary); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code, pre {
+  font-family: var(--paje-font-mono);
+  background: var(--paje-color-surface-elevated);
+  border: 1px solid var(--paje-color-border-subtle);
+  border-radius: var(--paje-radius-sm);
+}
+code { padding: 2px 6px; font-size: 0.9em; }
+pre { padding: var(--paje-space-3); overflow-x: auto; }
+hr { border: 0; border-top: 1px solid var(--paje-color-border-subtle); margin: var(--paje-space-4) 0; }
+
+fieldset {
+  border: 1px solid var(--paje-color-border);
+  border-radius: var(--paje-radius-lg);
+  padding: var(--paje-space-4);
+  background: var(--paje-color-surface);
+  margin: 0 0 var(--paje-space-4);
+}
+legend {
+  padding: 0 var(--paje-space-2);
+  font-size: var(--paje-font-size-sm);
+  font-weight: 600;
+  color: var(--paje-color-text);
+}
+label {
+  color: var(--paje-color-text);
+  font-size: var(--paje-font-size-sm);
+  font-weight: 500;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="email"],
+input[type="number"],
+input[type="search"],
+input[type="url"],
+select,
+textarea {
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: var(--paje-color-bg);
+  color: var(--paje-color-text);
+  border: 1px solid var(--paje-color-border);
+  border-radius: var(--paje-radius-md);
+  padding: 8px 12px;
+  font-family: var(--paje-font-sans);
+  font-size: var(--paje-font-size-sm);
+  line-height: 1.4;
+  transition: border-color var(--paje-transition-fast), box-shadow var(--paje-transition-fast);
+}
+select {
+  padding-right: 34px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23a0a0a0' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  cursor: pointer;
+}
+select option {
+  background-color: var(--paje-color-surface);
+  color: var(--paje-color-text);
+}
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--paje-color-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--paje-color-primary) 24%, transparent);
+}
+input[type="range"] { accent-color: var(--paje-color-primary); cursor: pointer; }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--paje-color-primary); cursor: pointer; }
+
+progress {
+  accent-color: var(--paje-color-primary);
+  border-radius: var(--paje-radius-full);
+  overflow: hidden;
+  height: 8px;
+}
+
+table { width: 100%; border-collapse: collapse; font-size: var(--paje-font-size-sm); }
+th, td {
+  padding: var(--paje-space-2) var(--paje-space-3);
+  border-bottom: 1px solid var(--paje-color-border-subtle);
+  text-align: left;
+}
+th { color: var(--paje-color-text-muted); font-weight: 600; font-size: var(--paje-font-size-xs); text-transform: uppercase; }
+
+details {
+  border: 1px solid var(--paje-color-border-subtle);
+  border-radius: var(--paje-radius-md);
+  padding: var(--paje-space-3);
+  background: var(--paje-color-surface);
+}
+summary { cursor: pointer; font-weight: 600; color: var(--paje-color-text); }
+
+/* === TABLET (<= 1024px) === */
+@media (max-width: 1024px) {
+  h1 { font-size: 1.65rem; }
+  h2 { font-size: 1.35rem; }
+  fieldset { padding: var(--paje-space-3); }
+}
+
+/* === CELULAR / MOBILE (<= 640px) === */
+@media (max-width: 640px) {
+  h1 { font-size: 1.4rem; }
+  h2 { font-size: 1.2rem; }
+  input[type="text"], input[type="password"], input[type="search"], select, textarea {
+    font-size: 16px; /* evita auto-zoom em navegadores móveis */
+    min-height: 44px; /* área de toque confortável */
+  }
+  button { min-height: 40px; }
+  fieldset { padding: var(--paje-space-3); border-radius: var(--paje-radius-md); }
+}

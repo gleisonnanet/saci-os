@@ -15,10 +15,11 @@
       </div>
       <nav class="st-nav">
         <button class="st-nav-btn active" data-tab="identity" type="button">1. Identidade &amp; Boot</button>
-        <button class="st-nav-btn" data-tab="preview" type="button">2. Live Preview &amp; Código</button>
-        <button class="st-nav-btn" data-tab="packages" type="button">3. Pacotes FreeBSD (ISO)</button>
-        <button class="st-nav-btn" data-tab="services" type="button">4. Serviços (rc.d)</button>
-        <button class="st-nav-btn" data-tab="iso" type="button">5. Gerar ISO &amp; Pendrive</button>
+        <button class="st-nav-btn" data-tab="design" type="button">2. Design System (Datasheet)</button>
+        <button class="st-nav-btn" data-tab="preview" type="button">3. Live Preview &amp; Módulos</button>
+        <button class="st-nav-btn" data-tab="packages" type="button">4. Pacotes FreeBSD (ISO)</button>
+        <button class="st-nav-btn" data-tab="services" type="button">5. Serviços (rc.d)</button>
+        <button class="st-nav-btn" data-tab="iso" type="button">6. Gerar ISO &amp; Pendrive</button>
       </nav>
       <div class="st-foot">
         <div>Servidor local: <code>127.0.0.1:18420</code></div>
@@ -54,8 +55,39 @@
           </div>
           <div id="tokens-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;"></div>
         </div>
+        <h3 class="st-sec-title">Vídeo de Boot (<code>boot/images/boot-loop.mp4</code>)</h3>
+        <div class="st-card st-row" style="align-items:center;">
+          <video id="boot-video-preview" src="/api/studio/boot-video" controls loop muted style="width:280px;height:158px;background:#000;border-radius:8px;"></video>
+          <div style="flex:1;min-width:220px;">
+            <p class="st-muted" style="margin:0 0 10px;">Este vídeo MP4 é empacotado junto com as imagens de boot da ISO.</p>
+            <label class="st-btn primary" style="display:inline-block;">Substituir Vídeo de Boot (.mp4)<input id="inp-boot-video" type="file" accept="video/mp4" hidden></label>
+          </div>
+        </div>
         <h3 class="st-sec-title">Imagens de Boot (PNG — clique em Substituir para trocar antes de gerar a ISO)</h3>
         <div id="boot-grid" class="st-boot-grid"></div>
+      </section>
+
+      <!-- ABA 2: DESIGN SYSTEM (DATASHEET + BREAKPOINTS) -->
+      <section id="tab-design" class="st-tab">
+        <header class="st-head">
+          <h2>Design System — Datasheet Completo &amp; Responsividade</h2>
+          <div class="st-row">
+            <button class="st-btn vp-btn primary" data-vp="100%" type="button">Desktop (100%)</button>
+            <button class="st-btn vp-btn" data-vp="768px" type="button">Tablet (768px)</button>
+            <button class="st-btn vp-btn" data-vp="390px" type="button">Celular (390px)</button>
+            <button id="btn-save-elements-css" class="st-btn success" type="button">Salvar CSS Base (elements.css)</button>
+          </div>
+        </header>
+        <div class="st-split">
+          <div class="st-editor-box">
+            <div class="st-pane-label">paje-ui/css/elements.css (Global + @media Tablet 1024px + @media Celular 640px)</div>
+            <textarea id="elements-css-editor" spellcheck="false"></textarea>
+          </div>
+          <div class="st-preview-box" style="align-items:center;background:#080a0f;">
+            <div class="st-pane-label" style="width:100%;">Datasheet ao vivo (h1–h6, inputs, select, fieldset, botões, tabela, details)</div>
+            <iframe id="datasheet-frame" src="/datasheet" style="width:100%;flex:1;border:0;background:#121212;transition:width .2s;"></iframe>
+          </div>
+        </div>
       </section>
 
       <!-- ABA 2: LIVE PREVIEW & EDITOR -->

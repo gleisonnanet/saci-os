@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Datasheet de Elementos HTML — Tribo OS (Pajé UI)</title>
+  <link rel="stylesheet" href="/paje-ui/css/paje.css">
+  <style>
+    body { margin: 0; padding: 20px; background: var(--paje-color-bg); color: var(--paje-color-text); }
+    .ds-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .ds-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; }
+    .ds-col { display: flex; flex-direction: column; gap: 8px; }
+  </style>
+</head>
+<body>
+  <header style="margin-bottom:18px;">
+    <h1>Datasheet Completo — Pajé UI</h1>
+    <p>Todos os elementos HTML renderizados ao vivo com <code>tokens.css</code> + <code>elements.css</code>.</p>
+  </header>
+
+  <div class="ds-grid">
+    <fieldset>
+      <legend>Tipografia (h1 – h6, p, small, a, code)</legend>
+      <h1>Título H1</h1>
+      <h2>Título H2</h2>
+      <h3>Título H3</h3>
+      <h4>Título H4</h4>
+      <h5>Título H5</h5>
+      <h6>Título H6</h6>
+      <p>Parágrafo padrão com <strong>negrito</strong>, <em>itálico</em>, <a href="#top">link interativo</a> e <code>código inline</code>.</p>
+      <small>Texto auxiliar / legenda (small).</small>
+      <hr>
+      <pre>const tribo = { os: "Tribo OS", theme: "unified" };</pre>
+    </fieldset>
+
+    <fieldset>
+      <legend>Inputs, Select &amp; Formulários</legend>
+      <div class="ds-col">
+        <label>Texto (input[type="text"])<input type="text" value="Tribo OS" style="width:100%;margin-top:4px;"></label>
+        <label>Busca (input[type="search"])<input type="search" placeholder="Buscar configurações..." style="width:100%;margin-top:4px;"></label>
+        <label>Seleção (select + option)
+          <select style="width:100%;margin-top:4px;">
+            <option>3840x2160 (4K UHD)</option>
+            <option selected>1920x1080 (Full HD)</option>
+            <option>1366x768 (HD)</option>
+          </select>
+        </label>
+        <label>Número &amp; Senha
+          <div class="ds-row" style="margin-top:4px;">
+            <input type="number" value="120" style="width:100px;">
+            <input type="password" value="12345678" style="flex:1;">
+          </div>
+        </label>
+        <label>Área de texto (textarea)<textarea rows="2" style="width:100%;margin-top:4px;">Exemplo de texto multilinha.</textarea></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Botões, Sliders, Checkboxes &amp; Progresso</legend>
+      <div class="ds-row">
+        <button class="paje-btn paje-btn-primary" type="button">Primário</button>
+        <button class="paje-btn" type="button">Secundário</button>
+        <button class="paje-btn paje-btn-danger" type="button">Perigo</button>
+        <button class="paje-btn" type="button" disabled>Desabilitado</button>
+      </div>
+      <div class="ds-col">
+        <label>Slider (input[type="range"])<input type="range" min="0" max="100" value="60" style="width:100%;"></label>
+        <div class="ds-row">
+          <label><input type="checkbox" checked> Checkbox ativo</label>
+          <label><input type="radio" name="r" checked> Rádio A</label>
+          <label><input type="radio" name="r"> Rádio B</label>
+        </div>
+        <label>Progresso (progress)<progress value="68" max="100" style="width:100%;margin-top:4px;"></progress></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Tabelas, Details &amp; Superfícies (div)</legend>
+      <table>
+        <thead><tr><th>Elemento</th><th>Token</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Monitor 1</td><td>HDMI-1</td><td>1920×1080</td></tr>
+          <tr><td>Monitor 2</td><td>DP-1</td><td>2560×1440</td></tr>
+        </tbody>
+      </table>
+      <details style="margin-top:12px;" open>
+        <summary>Bloco expansível (&lt;details&gt; / &lt;summary&gt;)</summary>
+        <p style="margin:8px 0 0;">Conteúdo interno em superfície elevada usando o mesmo sistema de tokens.</p>
+      </details>
+    </fieldset>
+  </div>
+</body>
+</html>
