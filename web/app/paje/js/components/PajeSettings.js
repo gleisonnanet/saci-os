@@ -76,7 +76,40 @@ async function mountWallpaper(host, lang) {
   creditsBox.style.cssText = 'opacity:.85;line-height:1.45';
   animField.append(animTitle, animSelect, creditsBox);
 
-  wrap.append(staticField, animField);
+  const modeField = document.createElement('label');
+  modeField.style.cssText = 'display:grid;gap:6px';
+  const modeTitle = document.createElement('strong');
+  modeTitle.textContent = ['Ativação do papel de parede animado', 'Animated wallpaper activation', 'Activación del fondo animado'][lang];
+  const modeSelect = document.createElement('select');
+  modeSelect.className = 'paje-input';
+  const modeOpts = [
+    ['off', ['Desativado (manter estático)', 'Disabled (keep static)', 'Desactivado (mantener estático)'][lang]],
+    ['always', ['Sempre ativo (manter rodando)', 'Always active', 'Siempre activo'][lang]],
+    ['idle', ['Ativar por ociosidade (trocar ao ficar parado)', 'Activate when idle', 'Activar por inactividad'][lang]],
+  ];
+  for (const [v, t] of modeOpts) modeSelect.add(new Option(t, v));
+  modeSelect.value = desktopState.get('animatedWallpaperMode') || (desktopState.get('animatedWallpaper') ? 'always' : 'off');
+  modeField.append(modeTitle, modeSelect);
+
+  const idleField = document.createElement('label');
+  idleField.style.cssText = 'display:grid;gap:6px';
+  const idleTitle = document.createElement('strong');
+  idleTitle.textContent = ['Tempo de ociosidade para ativar', 'Idle time before activation', 'Tiempo de inactividad'][lang];
+  const idleSelect = document.createElement('select');
+  idleSelect.className = 'paje-input';
+  for (const [sec, txt] of [[15, '15 segundos'], [30, '30 segundos'], [60, '1 minuto'], [120, '2 minutos'], [300, '5 minutos']]) {
+    idleSelect.add(new Option(txt, String(sec)));
+  }
+  idleSelect.value = String(desktopState.get('animatedWallpaperIdleSec') || 60);
+  idleField.append(idleTitle, idleSelect);
+
+  const syncModeVisibility = () => {
+    const hasAnim = !!animSelect.value;
+    modeField.hidden = !hasAnim;
+    idleField.hidden = !hasAnim || modeSelect.value !== 'idle';
+  };
+
+  wrap.append(staticField, animField, modeField, idleField);
   host.replaceChildren(wrap);
 
   const origin = appOrigin();
@@ -116,12 +149,30 @@ async function mountWallpaper(host, lang) {
       const current = desktopState.get('animatedWallpaper') || '';
       if (animated.some(a => a.id === current)) animSelect.value = current;
       renderCredits(animSelect.value);
+      syncModeVisibility();
     }
   } catch { /* mantém opção desativado */ }
 
+  syncModeVisibility();
+
   animSelect.onchange = () => {
     desktopState.set('animatedWallpaper', animSelect.value);
+    if (animSelect.value && (desktopState.get('animatedWallpaperMode') || 'off') === 'off') {
+      modeSelect.value = 'always';
+      desktopState.set('animatedWallpaperMode', 'always');
+    } else if (!animSelect.value) {
+      modeSelect.value = 'off';
+      desktopState.set('animatedWallpaperMode', 'off');
+    }
     renderCredits(animSelect.value);
+    syncModeVisibility();
+  };
+  modeSelect.onchange = () => {
+    desktopState.set('animatedWallpaperMode', modeSelect.value);
+    syncModeVisibility();
+  };
+  idleSelect.onchange = () => {
+    desktopState.set('animatedWallpaperIdleSec', Number(idleSelect.value) || 60);
   };
 }
 

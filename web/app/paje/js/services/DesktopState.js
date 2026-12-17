@@ -6,7 +6,7 @@
 import { Store } from '../../../../paje-ui/js/core/Store.js';
 
 const PREFS_KEY = 'paje_desktop_prefs';
-const PERSISTED = ['wallpaper', 'animatedWallpaper', 'theme','dockPosition','dockAlign','dockStyle','dockScale','dockCompact','dockAutohide','dockMagnify','dockPinned','dockPinnedVersion'];
+const PERSISTED = ['wallpaper', 'animatedWallpaper', 'animatedWallpaperMode', 'animatedWallpaperIdleSec', 'theme','dockPosition','dockAlign','dockStyle','dockScale','dockCompact','dockAutohide','dockMagnify','dockPinned','dockPinnedVersion'];
 
 export const WALLPAPERS = [
   { id: 'saci', label: 'Tribo OS', file: 'wallpaper.png' },
@@ -22,6 +22,8 @@ const DEFAULTS = {
   mode: 'desktop',
   wallpaper: 'saci',
   animatedWallpaper: '',
+  animatedWallpaperMode: 'off',
+  animatedWallpaperIdleSec: 60,
   theme: 'dark',
   dockPosition:'bottom', dockAlign:'center', dockStyle:'glass', dockScale:48, dockCompact:true, dockAutohide:false, dockMagnify:true,
   dockPinned:['web-saci','terminal','externo-firefox','web-discos','loja'], dockPinnedVersion:1,

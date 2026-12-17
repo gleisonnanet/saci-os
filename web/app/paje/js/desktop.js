@@ -99,16 +99,19 @@ export class PajeDesktop {
     });
   }
 
-  async applyWallpaper() {
-    document.body.style.setProperty('--paje-wallpaper', `url('${desktopState.wallpaperUrl}')`);
-    const surface = document.querySelector('#paje-surface');
-    if (!surface) return;
-    const animId = desktopState.get('animatedWallpaper') || '';
-    const existing = surface.querySelector(':scope > .paje-live-wallpaper');
-    if (!animId) {
-      existing?.remove();
-      return;
+  stopWallpaperIdleWatcher() {
+    clearTimeout(this._wpIdleTimer);
+    this._wpIdleTimer = null;
+    if (this._wpIdleHandler) {
+      for (const ev of ['pointermove', 'mousedown', 'keydown', 'wheel', 'touchstart']) {
+        window.removeEventListener(ev, this._wpIdleHandler, true);
+      }
+      this._wpIdleHandler = null;
     }
+  }
+
+  async mountLiveWallpaper(surface, animId) {
+    const existing = surface.querySelector(':scope > .paje-live-wallpaper');
     const origin = this.appOrigin();
     let entry = 'index.html';
     let query = '?mode=wallpaper';
@@ -125,6 +128,7 @@ export class PajeDesktop {
     if (desktopState.get('animatedWallpaper') !== animId) return;
     const url = `${origin}/app/${encodeURIComponent(animId)}/${entry}${query}${hash}`;
     if (existing && existing.dataset.app === animId && existing.src === url) {
+      existing.style.opacity = '1';
       this.syncWallpaperState();
       return;
     }
@@ -137,9 +141,55 @@ export class PajeDesktop {
     frame.setAttribute('tabindex', '-1');
     frame.sandbox = 'allow-scripts allow-same-origin';
     frame.referrerPolicy = 'no-referrer';
-    frame.onload = () => this.syncWallpaperState();
+    frame.style.transition = 'opacity .75s ease';
+    frame.style.opacity = '0';
+    frame.onload = () => {
+      this.syncWallpaperState();
+      requestAnimationFrame(() => { frame.style.opacity = '1'; });
+    };
     frame.src = url;
     surface.prepend(frame);
+  }
+
+  async applyWallpaper() {
+    document.body.style.setProperty('--paje-wallpaper', `url('${desktopState.wallpaperUrl}')`);
+    const surface = document.querySelector('#paje-surface');
+    if (!surface) return;
+    this.stopWallpaperIdleWatcher();
+
+    const animId = desktopState.get('animatedWallpaper') || '';
+    const mode = desktopState.get('animatedWallpaperMode') || (animId ? 'always' : 'off');
+    const existing = surface.querySelector(':scope > .paje-live-wallpaper');
+
+    if (!animId || mode === 'off') {
+      existing?.remove();
+      return;
+    }
+
+    if (mode === 'always') {
+      await this.mountLiveWallpaper(surface, animId);
+      return;
+    }
+
+    // Modo por ociosidade: mantém papel de parede estático enquanto o usuário mexe;
+    // ativa o animado somente após N segundos sem atividade.
+    existing?.remove();
+    const idleMs = Math.max(10, Number(desktopState.get('animatedWallpaperIdleSec') || 60)) * 1000;
+    const armIdle = () => {
+      clearTimeout(this._wpIdleTimer);
+      const cur = surface.querySelector(':scope > .paje-live-wallpaper');
+      if (cur) cur.remove();
+      this._wpIdleTimer = setTimeout(() => {
+        if (desktopState.get('animatedWallpaper') === animId && desktopState.get('animatedWallpaperMode') === 'idle') {
+          this.mountLiveWallpaper(surface, animId);
+        }
+      }, idleMs);
+    };
+    this._wpIdleHandler = armIdle;
+    for (const ev of ['pointermove', 'mousedown', 'keydown', 'wheel', 'touchstart']) {
+      window.addEventListener(ev, this._wpIdleHandler, { capture: true, passive: true });
+    }
+    armIdle();
   }
 
   applyTheme() {
@@ -161,6 +211,8 @@ export class PajeDesktop {
     desktopState.subscribe('theme', () => this.applyTheme());
     desktopState.subscribe('wallpaper', () => this.applyWallpaper());
     desktopState.subscribe('animatedWallpaper', () => this.applyWallpaper());
+    desktopState.subscribe('animatedWallpaperMode', () => this.applyWallpaper());
+    desktopState.subscribe('animatedWallpaperIdleSec', () => this.applyWallpaper());
 
     desktopState.subscribe('mode', () => {
       this.applyMode();
