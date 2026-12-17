@@ -117,6 +117,12 @@ PREFS
 }
 CSS
 HOME="$session_home" XDG_CONFIG_HOME="$session_home/.config" /usr/local/bin/python3.12 -I /usr/local/share/saci-installer/tribo_fonts.py init >> "$profile/user.js" || echo "Tribo: Fontconfig indisponível" >&2
+if [ ! -f "$session_home/.icons/default/index.theme" ] && [ -f /usr/local/share/saci-installer/tribo_cursor_theme.py ]; then
+    HOME="$session_home" /usr/local/bin/python3.12 -I /usr/local/share/saci-installer/tribo_cursor_theme.py graphite 32 || :
+fi
+if [ -f "$session_home/.Xresources" ] && [ -x /usr/local/bin/xrdb ]; then
+    DISPLAY="${DISPLAY:-:0}" XAUTHORITY="${XAUTHORITY:-}" /usr/local/bin/xrdb -merge "$session_home/.Xresources" 2>/dev/null || :
+fi
 chmod 700 "$profile"
 USER_PROFILE
 [ "$?" -eq 0 ] || exit 1

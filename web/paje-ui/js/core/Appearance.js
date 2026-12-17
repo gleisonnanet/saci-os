@@ -148,6 +148,43 @@ function usePointers(doc,{cursor,size,cursorColor}){
   const events=['pointerover','pointerdown','pointerup','gotpointercapture','lostpointercapture']
   for(const name of events)doc.addEventListener(name,update,true)
   doc.addEventListener('pointerout',clear,true)
+
+  // Propaga o cursor customizado (ex.: Grafite) para todos os iframes de mesma origem
+  // (inclui apps Rust/WASM Craft, Saci, Loja, Configurações, etc.)
+  const hookIframe = (iframe) => {
+    const bind = () => {
+      try {
+        const cdoc = iframe.contentDocument
+        if (cdoc && cdoc !== doc && cdoc.head) {
+          usePointers(cdoc, { cursor, size, cursorColor })
+        }
+      } catch {}
+    }
+    bind()
+    iframe.addEventListener('load', bind)
+  }
+  if (doc === document) {
+    doc.querySelectorAll('iframe').forEach(hookIframe)
+    const mo = new MutationObserver((muts) => {
+      for (const m of muts) {
+        for (const n of m.addedNodes) {
+          if (n.nodeType !== 1) continue
+          if (n.tagName === 'IFRAME') hookIframe(n)
+          else n.querySelectorAll?.('iframe').forEach(hookIframe)
+        }
+      }
+    })
+    if (doc.body) mo.observe(doc.body, { childList: true, subtree: true })
+    watchers.set(doc, { cursor, size, stop() {
+      mo.disconnect()
+      clear()
+      rules.remove()
+      for (const name of events) doc.removeEventListener(name, update, true)
+      doc.removeEventListener('pointerout', clear, true)
+    }})
+    return
+  }
+
   watchers.set(doc,{cursor,size,stop(){
     clear()
     rules.remove()
