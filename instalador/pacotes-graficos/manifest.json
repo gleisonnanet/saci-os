@@ -47,7 +47,6 @@
     "py312-fastapi",
     "py312-uvicorn",
     "py312-starlette",
-    "py312-pydantic",
     "py312-python-multipart",
     "py312-httpx",
     "py312-aiohttp",
@@ -115,7 +114,6 @@
     "py312-fastapi",
     "py312-uvicorn",
     "py312-starlette",
-    "py312-pydantic",
     "py312-python-multipart",
     "py312-httpx",
     "py312-aiohttp",
@@ -1417,14 +1415,6 @@
       "path": "All/Hashed/pkgconf-3.0.7_1,1~2$omwzm9yb.pkg",
       "size": 143786,
       "sum": "2$omwzm9yb7omkc91cgfeptcyr1y3rqm7qtjubje6sg8punrt7nu117m536oszpkysufb6dkznppwmyu985s3txnq15qcsetsgco5m5by"
-    },
-    {
-      "name": "py312-pydantic",
-      "version": "1.10.20_2,1",
-      "file": "py312-pydantic-1.10.20_2,1.pkg",
-      "path": "All/Hashed/py312-pydantic-1.10.20_2,1~2$jwzumdph.pkg",
-      "size": 330147,
-      "sum": "2$jwzumdphr3ikxw3ir455hu8ragcby6ax7d8ns5hrkkrhtzmrfgpcesjdmt8ptw6p9h3zdnugtn63ombxhpaisegy5m48ojf9qaf57hy"
     },
     {
       "name": "py312-aiohappyeyeballs",
