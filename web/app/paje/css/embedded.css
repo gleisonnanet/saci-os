@@ -34,3 +34,13 @@
 :root[data-paje-embedded] [class*="-window-controls"]:not(.paje-window-controls) {
   display: none;
 }
+
+/* Oculta barras extras de wrapper (ex.: .tribo-bar dos apps Craft) quando embarcados em janela do sistema.
+   O modal de Workspace continua funcionando sob demanda ao abrir/salvar/exportar. */
+:root[data-paje-embedded] .tribo-bar {
+  display: none !important;
+}
+:root[data-paje-embedded] #craft-frame {
+  height: 100vh !important;
+  flex: 1 1 100% !important;
+}
