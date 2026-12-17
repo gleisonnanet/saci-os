@@ -22,20 +22,106 @@
     };
   });
 
-  // ---- 1. Identidade & Boot ----
+  // ---- 1. Identidade, Menu de Boot Multilíngue, Resoluções & Mídia Validada ----
+  const MENU_LABELS = {
+    title: 'Título do Menu',
+    start_live: 'Opção: Iniciar Live / Desktop',
+    install: 'Opção: Instalar no Disco',
+    safe_video: 'Opção: Vídeo Básico (UEFI SCFB)',
+    recovery: 'Opção: Terminal de Recuperação',
+    reboot: 'Opção: Reiniciar',
+    shutdown: 'Opção: Desligar',
+  };
+  let bootMenuState = {};
+  let bootResState = [];
+  const selBootLang = document.getElementById('sel-boot-lang');
+
+  function renderBootMenuFields() {
+    const box = document.getElementById('boot-menu-fields');
+    if (!box || !selBootLang) return;
+    const lang = selBootLang.value || 'pt-BR';
+    const current = bootMenuState[lang] || {};
+    box.innerHTML = '';
+    for (const [key, lbl] of Object.entries(MENU_LABELS)) {
+      const wrap = document.createElement('label');
+      wrap.style.cssText = 'display:grid;gap:4px;font-size:12px;color:#cbd5e1;';
+      wrap.innerHTML = `<span>${lbl}</span><input type="text" class="st-input" data-menu-key="${key}">`;
+      const inp = wrap.querySelector('input');
+      inp.value = current[key] || '';
+      inp.oninput = () => {
+        bootMenuState[lang] = bootMenuState[lang] || {};
+        bootMenuState[lang][key] = inp.value;
+      };
+      box.append(wrap);
+    }
+  }
+
+  function renderBootResolutions() {
+    const box = document.getElementById('boot-res-list');
+    if (!box) return;
+    box.innerHTML = '';
+    for (const res of bootResState) {
+      const chip = document.createElement('span');
+      chip.style.cssText = 'display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#1e293b;border:1px solid #334155;font-size:12px;font-family:monospace;';
+      chip.innerHTML = `${res.replace('x', ' × ')} <button type="button" style="background:transparent;border:0;color:#f87171;cursor:pointer;padding:0;min-height:0;font-size:13px;" title="Remover">×</button>`;
+      chip.querySelector('button').onclick = () => {
+        bootResState = bootResState.filter(x => x !== res);
+        renderBootResolutions();
+      };
+      box.append(chip);
+    }
+  }
+
+  if (selBootLang) selBootLang.onchange = renderBootMenuFields;
+  const btnAddRes = document.getElementById('btn-add-res');
+  if (btnAddRes) {
+    btnAddRes.onclick = () => {
+      const inp = document.getElementById('inp-add-res');
+      const v = (inp.value || '').trim().toLowerCase().replace(/\s+/g, '');
+      if (!/^\d{3,4}x\d{3,4}$/.test(v)) { toast('Formato inválido. Use LARGURAxALTURA (ex: 3440x1440).'); return; }
+      if (!bootResState.includes(v)) bootResState.unshift(v);
+      inp.value = '';
+      renderBootResolutions();
+    };
+  }
+
   async function loadIdentity() {
     const res = await fetch('/api/studio/identity');
     const data = await res.json();
     document.getElementById('inp-os-name').value = data.config.os_name || 'Tribo OS';
     document.getElementById('inp-os-tagline').value = data.config.os_tagline || '';
+    bootMenuState = data.config.boot_menu || {};
+    bootResState = Array.from(data.config.boot_resolutions || []);
+    if (selBootLang) selBootLang.value = data.config.boot_menu_lang || 'pt-BR';
+    renderBootMenuFields();
+    renderBootResolutions();
+
+    // Vídeo de Boot — especificação + metadados reais
+    if (data.video) {
+      const sp = data.video.spec || {};
+      const specEl = document.getElementById('boot-video-spec');
+      const actEl = document.getElementById('boot-video-actual');
+      if (specEl) specEl.textContent = `Especificação obrigatória: ${sp.recommended || 'MP4 1280×720 até 1920×1080'}`;
+      if (actEl) {
+        const mb = (data.video.size / (1024 * 1024)).toFixed(2);
+        const dim = data.video.width ? `${data.video.width}×${data.video.height}` : 'resolução não detectada';
+        actEl.textContent = data.video.exists
+          ? `Arquivo atual: ${dim} · codec ${data.video.codec || 'mp4'} · ${data.video.duration || '?'}s · ${mb} MiB`
+          : 'Nenhum vídeo boot-loop.mp4 encontrado.';
+      }
+    }
+
     const grid = document.getElementById('boot-grid');
     grid.innerHTML = '';
     for (const im of data.images) {
       const card = document.createElement('div');
       card.className = 'boot-card';
       const kb = (im.size / 1024).toFixed(1);
+      const sp = im.spec || {};
+      const actualDim = im.width ? `${im.width}×${im.height}` : 'ausente';
       card.innerHTML = `<img src="/api/studio/boot-image/${im.name}?t=${im.mtime}" alt="${im.name}">`
-        + `<div class="boot-meta"><strong>${im.name}</strong><span>${kb} KB</span></div>`
+        + `<div class="boot-meta"><strong>${im.name}</strong><span>${actualDim} · ${kb} KB</span></div>`
+        + `<small style="display:block;font-size:11px;color:#38bdf8;margin-bottom:6px;">${sp.label || ''}: ${sp.recommended || ''}<br><span style="color:#94a3b8;">Aceito: ${sp.min_w}×${sp.min_h} até ${sp.max_w}×${sp.max_h}</span></small>`
         + `<label class="st-btn" style="text-align:center;">Substituir PNG<input type="file" accept="image/png" hidden></label>`;
       card.querySelector('input').onchange = async (e) => {
         const file = e.target.files[0];
@@ -43,8 +129,11 @@
         const fd = new FormData();
         fd.append('file', file);
         const r = await fetch(`/api/studio/boot-image/${im.name}`, { method: 'POST', body: fd });
-        if (r.ok) { toast(`Imagem ${im.name} atualizada!`); loadIdentity(); }
-        else toast('Erro ao enviar imagem (use PNG válido).');
+        if (r.ok) { toast(`Imagem ${im.name} validada e atualizada!`); loadIdentity(); }
+        else {
+          const err = await r.json().catch(() => ({}));
+          toast(err.detail || 'Erro ao enviar imagem (verifique formato PNG e resolução).');
+        }
       };
       grid.appendChild(card);
     }
@@ -56,10 +145,17 @@
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         os_name: document.getElementById('inp-os-name').value,
-        os_tagline: document.getElementById('inp-os-tagline').value
+        os_tagline: document.getElementById('inp-os-tagline').value,
+        boot_menu_lang: selBootLang ? selBootLang.value : 'pt-BR',
+        boot_menu: bootMenuState,
+        boot_resolutions: bootResState,
       })
     });
-    if (r.ok) toast('Identidade do OS salva!');
+    if (r.ok) toast('Identidade, textos do menu de boot e resoluções salvos!');
+    else {
+      const err = await r.json().catch(() => ({}));
+      toast(err.detail || 'Erro ao salvar identidade.');
+    }
   };
 
   // ---- 2. Live Preview & Editor ----
@@ -314,10 +410,12 @@
       toast('Enviando vídeo de boot...');
       const r = await fetch('/api/studio/boot-video', { method: 'POST', body: fd });
       if (r.ok) {
-        toast('Vídeo de boot atualizado!');
+        toast('Vídeo de boot validado e atualizado!');
         document.getElementById('boot-video-preview').src = `/api/studio/boot-video?t=${Date.now()}`;
+        loadIdentity();
       } else {
-        toast('Erro ao enviar vídeo MP4.');
+        const err = await r.json().catch(() => ({}));
+        toast(err.detail || 'Erro ao enviar vídeo MP4.');
       }
     };
   }

@@ -121,25 +121,138 @@ def studio_js():
     return FileResponse(STUDIO_DIR / "studio.js", media_type="application/javascript", headers={"Cache-Control": "no-cache"})
 
 
-# ---------------- 1. Identidade & Imagens de Boot ----------------
+# ---------------- 1. Identidade, Menu de Boot, Resoluções & Mídia Validada ----------------
+BOOT_IMAGE_SPECS = {
+    "boot.png": {
+        "label": "Tela de Boot (Splash)",
+        "min_w": 1280, "min_h": 720, "max_w": 3840, "max_h": 2160,
+        "recommended": "1920×1080 (PNG 16:9, até 10 MiB)", "max_mb": 10,
+    },
+    "installer.png": {
+        "label": "Fundo do Instalador",
+        "min_w": 1280, "min_h": 720, "max_w": 3840, "max_h": 2160,
+        "recommended": "1920×1080 (PNG 16:9, até 10 MiB)", "max_mb": 10,
+    },
+    "menu.png": {
+        "label": "Fundo do Menu de Boot",
+        "min_w": 1280, "min_h": 720, "max_w": 3840, "max_h": 2160,
+        "recommended": "1920×1080 (PNG 16:9, até 10 MiB)", "max_mb": 10,
+    },
+    "shutdown.png": {
+        "label": "Tela de Desligamento",
+        "min_w": 1280, "min_h": 720, "max_w": 3840, "max_h": 2160,
+        "recommended": "1920×1080 (PNG 16:9, até 10 MiB)", "max_mb": 10,
+    },
+    "logo.png": {
+        "label": "Logotipo do Sistema",
+        "min_w": 128, "min_h": 128, "max_w": 1024, "max_h": 1024,
+        "recommended": "512×512 (PNG transparente, até 4 MiB)", "max_mb": 4,
+    },
+}
+
+BOOT_VIDEO_SPEC = {
+    "min_w": 1280, "min_h": 720, "max_w": 1920, "max_h": 1080, "max_mb": 80,
+    "recommended": "MP4 (H.264 / yuv420p) · 1280×720 até 1920×1080 (16:9) · 24–60 fps · máx. 80 MiB",
+}
+
+DEFAULT_BOOT_MENU = {
+    "pt-BR": {
+        "title": "Menu de Inicialização — Tribo OS",
+        "start_live": "Iniciar Tribo OS (Modo Live / Desktop)",
+        "install": "Instalar Tribo OS no Disco",
+        "safe_video": "Iniciar com Vídeo Básico (UEFI SCFB)",
+        "recovery": "Terminal de Recuperação (Root)",
+        "reboot": "Reiniciar Computador",
+        "shutdown": "Desligar Computador",
+    },
+    "en": {
+        "title": "Boot Menu — Tribo OS",
+        "start_live": "Start Tribo OS (Live / Desktop)",
+        "install": "Install Tribo OS to Disk",
+        "safe_video": "Start with Basic Video (UEFI SCFB)",
+        "recovery": "Recovery Shell (Root)",
+        "reboot": "Reboot Computer",
+        "shutdown": "Power Off",
+    },
+    "es": {
+        "title": "Menú de Arranque — Tribo OS",
+        "start_live": "Iniciar Tribo OS (Modo Live / Escritorio)",
+        "install": "Instalar Tribo OS en el Disco",
+        "safe_video": "Iniciar con Vídeo Básico (UEFI SCFB)",
+        "recovery": "Consola de Recuperación (Root)",
+        "reboot": "Reiniciar Equipo",
+        "shutdown": "Apagar Equipo",
+    },
+}
+
+DEFAULT_BOOT_RESOLUTIONS = [
+    "3840x2160", "2560x1440", "1920x1200", "1920x1080",
+    "1680x1050", "1600x900", "1440x900", "1366x768",
+    "1280x1024", "1280x800", "1280x720", "1024x768",
+]
+
+
+def _png_dimensions(raw: bytes) -> tuple[int, int]:
+    if len(raw) < 24 or not raw.startswith(b"\x89PNG\r\n\x1a\n") or raw[12:16] != b"IHDR":
+        return (0, 0)
+    w = int.from_bytes(raw[16:20], "big")
+    h = int.from_bytes(raw[20:24], "big")
+    return (w, h)
+
+
+def _probe_video(path: Path) -> dict[str, Any]:
+    info: dict[str, Any] = {"exists": path.is_file(), "size": path.stat().st_size if path.is_file() else 0, "width": 0, "height": 0, "codec": "", "duration": 0.0}
+    if not path.is_file():
+        return info
+    try:
+        res = subprocess.run(
+            ["ffprobe", "-v", "error", "-select_streams", "v:0",
+             "-show_entries", "stream=width,height,codec_name:format=duration",
+             "-of", "json", str(path)],
+            capture_output=True, text=True, timeout=5,
+        )
+        if res.returncode == 0:
+            data = json.loads(res.stdout)
+            st = (data.get("streams") or [{}])[0]
+            info["width"] = int(st.get("width") or 0)
+            info["height"] = int(st.get("height") or 0)
+            info["codec"] = str(st.get("codec_name") or "")
+            info["duration"] = round(float((data.get("format") or {}).get("duration") or 0), 1)
+    except Exception:
+        pass
+    return info
+
+
 class IdentityUpdate(BaseModel):
     os_name: str
     os_tagline: str = ""
+    boot_menu_lang: str = "pt-BR"
+    boot_menu: dict[str, dict[str, str]] | None = None
+    boot_resolutions: list[str] | None = None
 
 
 @app.get("/api/studio/identity")
 def get_identity():
     cfg = load_studio_cfg()
+    cfg.setdefault("boot_menu_lang", "pt-BR")
+    menu = {lang: {**vals, **(cfg.get("boot_menu", {}).get(lang) or {})} for lang, vals in DEFAULT_BOOT_MENU.items()}
+    cfg["boot_menu"] = menu
+    cfg["boot_resolutions"] = cfg.get("boot_resolutions") or DEFAULT_BOOT_RESOLUTIONS
     images = []
     for name in ALLOWED_BOOT_IMAGES:
         p = BOOT_IMAGES / name
+        w, h = _png_dimensions(p.read_bytes()[:32]) if p.is_file() else (0, 0)
         images.append({
             "name": name,
             "exists": p.is_file(),
             "size": p.stat().st_size if p.is_file() else 0,
             "mtime": int(p.stat().st_mtime) if p.is_file() else 0,
+            "width": w,
+            "height": h,
+            "spec": BOOT_IMAGE_SPECS[name],
         })
-    return {"config": cfg, "images": images}
+    video = {**_probe_video(BOOT_IMAGES / "boot-loop.mp4"), "spec": BOOT_VIDEO_SPEC}
+    return {"config": cfg, "images": images, "video": video}
 
 
 @app.post("/api/studio/identity")
@@ -151,6 +264,14 @@ def update_identity(data: IdentityUpdate):
     old_name = cfg.get("os_name", "Tribo OS")
     cfg["os_name"] = name
     cfg["os_tagline"] = data.os_tagline.strip()
+    cfg["boot_menu_lang"] = data.boot_menu_lang if data.boot_menu_lang in DEFAULT_BOOT_MENU else "pt-BR"
+    if data.boot_menu:
+        cfg["boot_menu"] = data.boot_menu
+    if data.boot_resolutions is not None:
+        valid_res = [r.strip() for r in data.boot_resolutions if re.fullmatch(r"\d{3,4}x\d{3,4}", r.strip())]
+        if not valid_res:
+            raise HTTPException(400, "Selecione ao menos uma resolução válida (ex: 1920x1080).")
+        cfg["boot_resolutions"] = valid_res
     save_studio_cfg(cfg)
 
     # Atualiza título no instalador web/index.html se existir
@@ -176,14 +297,22 @@ def get_boot_image(name: str):
 async def upload_boot_image(name: str, file: UploadFile = File(...)):
     if name not in ALLOWED_BOOT_IMAGES:
         raise HTTPException(400, "Imagem de boot não permitida.")
+    spec = BOOT_IMAGE_SPECS[name]
     raw = await file.read()
-    if len(raw) < 16 or not raw.startswith(b"\x89PNG\r\n\x1a\n"):
-        raise HTTPException(400, "Envie um arquivo PNG válido.")
-    if len(raw) > 25 * 1024 * 1024:
-        raise HTTPException(413, "Imagem excede 25 MiB.")
+    w, h = _png_dimensions(raw)
+    if w == 0 or h == 0:
+        raise HTTPException(422, f"Arquivo inválido: {name} precisa ser um PNG válido.")
+    if len(raw) > spec["max_mb"] * 1024 * 1024:
+        raise HTTPException(413, f"{name} excede o limite de {spec['max_mb']} MiB.")
+    if not (spec["min_w"] <= w <= spec["max_w"] and spec["min_h"] <= h <= spec["max_h"]):
+        raise HTTPException(
+            422,
+            f"Resolução {w}×{h} fora da faixa permitida para {name} "
+            f"(mín. {spec['min_w']}×{spec['min_h']}, máx. {spec['max_w']}×{spec['max_h']}).",
+        )
     BOOT_IMAGES.mkdir(parents=True, exist_ok=True)
     (BOOT_IMAGES / name).write_bytes(raw)
-    return {"ok": True, "name": name, "size": len(raw)}
+    return {"ok": True, "name": name, "size": len(raw), "width": w, "height": h}
 
 
 @app.get("/api/studio/boot-video")
@@ -196,14 +325,30 @@ def get_boot_video():
 
 @app.post("/api/studio/boot-video")
 async def upload_boot_video(file: UploadFile = File(...)):
+    import tempfile
     raw = await file.read()
     if len(raw) < 64:
         raise HTTPException(400, "Arquivo de vídeo inválido.")
-    if len(raw) > 120 * 1024 * 1024:
-        raise HTTPException(413, "Vídeo excede 120 MiB.")
-    BOOT_IMAGES.mkdir(parents=True, exist_ok=True)
-    (BOOT_IMAGES / "boot-loop.mp4").write_bytes(raw)
-    return {"ok": True, "size": len(raw)}
+    if len(raw) > BOOT_VIDEO_SPEC["max_mb"] * 1024 * 1024:
+        raise HTTPException(413, f"Vídeo excede o limite máximo de {BOOT_VIDEO_SPEC['max_mb']} MiB.")
+    with tempfile.NamedTemporaryFile(suffix=".mp4", delete=False) as tmp:
+        tmp.write(raw)
+        tmp_path = Path(tmp.name)
+    try:
+        info = _probe_video(tmp_path)
+        w, h = info["width"], info["height"]
+        if w > 0 and h > 0:
+            if not (BOOT_VIDEO_SPEC["min_w"] <= w <= BOOT_VIDEO_SPEC["max_w"] and BOOT_VIDEO_SPEC["min_h"] <= h <= BOOT_VIDEO_SPEC["max_h"]):
+                raise HTTPException(
+                    422,
+                    f"Resolução do vídeo ({w}×{h}) fora do permitido "
+                    f"(mín. {BOOT_VIDEO_SPEC['min_w']}×{BOOT_VIDEO_SPEC['min_h']}, máx. {BOOT_VIDEO_SPEC['max_w']}×{BOOT_VIDEO_SPEC['max_h']}).",
+                )
+        BOOT_IMAGES.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(tmp_path), str(BOOT_IMAGES / "boot-loop.mp4"))
+        return {"ok": True, "size": len(raw), "video": info}
+    finally:
+        tmp_path.unlink(missing_ok=True)
 
 
 ELEMENTS_CSS = REPO / "web" / "paje-ui" / "css" / "elements.css"

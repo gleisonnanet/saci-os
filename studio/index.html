@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tribo OS Studio — Criador de Sistema Operacional</title>
+  <link rel="stylesheet" href="/paje-ui/css/components.css">
   <link rel="stylesheet" href="/studio.css">
 </head>
 <body>
@@ -42,28 +43,51 @@
               <label>Subtítulo / Tagline</label>
               <input id="inp-os-tagline" type="text" placeholder="Sistema Operacional Web sobre FreeBSD">
             </div>
-            <button id="btn-save-id" class="st-btn primary" type="button">Salvar Identidade</button>
+            <button id="btn-save-id" class="st-btn primary" type="button">Salvar Identidade &amp; Boot</button>
           </div>
         </div>
+
+        <!-- TEXTOS DO MENU DE BOOT POR IDIOMA -->
         <div class="st-card">
           <div class="st-row" style="justify-content:space-between;margin-bottom:10px;">
             <div>
-              <strong>Design Tokens Unificados (<code>paje-ui/css/tokens.css</code>)</strong>
-              <div class="st-muted">Aplica simultaneamente em Configurações, Loja Tribo, Instalador e Desktop</div>
+              <strong>Textos do Menu de Boot (Multilíngue)</strong>
+              <div class="st-muted">Selecione o idioma para visualizar e editar os textos exibidos no menu de inicialização</div>
             </div>
-            <button id="btn-save-tokens" class="st-btn success" type="button">Salvar Tokens Globais</button>
+            <select id="sel-boot-lang" class="st-select" style="min-width:170px;">
+              <option value="pt-BR">Português (pt-BR)</option>
+              <option value="en">English (en)</option>
+              <option value="es">Español (es)</option>
+            </select>
           </div>
-          <div id="tokens-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;"></div>
+          <div id="boot-menu-fields" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;"></div>
         </div>
+
+        <!-- RESOLUÇÕES SUPORTADAS NO BOOT / SISTEMA -->
+        <div class="st-card">
+          <div class="st-row" style="justify-content:space-between;margin-bottom:8px;">
+            <div>
+              <strong>Resoluções Suportadas no Boot &amp; Sistema</strong>
+              <div class="st-muted">Marque as resoluções que o boot UEFI/KMS deve oferecer e adicione resoluções extras se necessário</div>
+            </div>
+            <div class="st-row" style="gap:6px;">
+              <input id="inp-add-res" type="text" class="st-input" placeholder="Ex: 3440x1440" style="width:130px;">
+              <button id="btn-add-res" class="st-btn" type="button">+ Adicionar</button>
+            </div>
+          </div>
+          <div id="boot-res-list" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+        </div>
+
         <h3 class="st-sec-title">Vídeo de Boot (<code>boot/images/boot-loop.mp4</code>)</h3>
         <div class="st-card st-row" style="align-items:center;">
           <video id="boot-video-preview" src="/api/studio/boot-video" controls loop muted style="width:280px;height:158px;background:#000;border-radius:8px;"></video>
-          <div style="flex:1;min-width:220px;">
-            <p class="st-muted" style="margin:0 0 10px;">Este vídeo MP4 é empacotado junto com as imagens de boot da ISO.</p>
+          <div style="flex:1;min-width:240px;">
+            <div id="boot-video-spec" style="font-size:12px;color:#38bdf8;margin-bottom:6px;font-weight:600;"></div>
+            <div id="boot-video-actual" class="st-muted" style="margin-bottom:10px;">Verificando vídeo atual…</div>
             <label class="st-btn primary" style="display:inline-block;">Substituir Vídeo de Boot (.mp4)<input id="inp-boot-video" type="file" accept="video/mp4" hidden></label>
           </div>
         </div>
-        <h3 class="st-sec-title">Imagens de Boot (PNG — clique em Substituir para trocar antes de gerar a ISO)</h3>
+        <h3 class="st-sec-title">Imagens de Boot (PNG validado por resolução mínima e máxima antes de gerar a ISO)</h3>
         <div id="boot-grid" class="st-boot-grid"></div>
       </section>
 
@@ -131,15 +155,50 @@
                 </label>
               </div>
 
-              <!-- 5. DOCK: GRADIENTE ANGULAR + IMAGEM DE BACKGROUND -->
+              <!-- 5. DOCK: PERSPECTIVA 3D + ESPESSURA + LARGURA + GRADIENTE + ANIMAÇÃO INTERNA -->
               <div class="st-card" style="padding:12px;">
-                <strong style="display:block;margin-bottom:8px;font-size:13px;">5. Dock — Gradiente Angular &amp; Background</strong>
-                <div id="ds-dock-preview" style="height:48px;border-radius:16px;border:1px solid rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:10px;">
-                  <span style="width:26px;height:26px;border-radius:7px;background:rgba(255,255,255,.22);display:inline-block;"></span>
-                  <span style="width:26px;height:26px;border-radius:7px;background:rgba(255,255,255,.22);display:inline-block;"></span>
-                  <span style="width:26px;height:26px;border-radius:7px;background:rgba(255,255,255,.22);display:inline-block;"></span>
-                  <span style="width:26px;height:26px;border-radius:7px;background:rgba(255,255,255,.22);display:inline-block;"></span>
+                <strong style="display:block;margin-bottom:8px;font-size:13px;">5. Dock — Perspectiva 3D, Formato &amp; Animação Interna</strong>
+                <div class="tribo-dock-stage" style="margin-bottom:10px;">
+                  <div id="ds-dock-preview" class="tribo-dock-bar">
+                    <div id="ds-dock-anim-layer" class="dock-anim-layer"></div>
+                    <div class="dock-icons">
+                      <span class="dock-ico">▣</span>
+                      <span class="dock-ico">⚙</span>
+                      <span class="dock-ico">▤</span>
+                      <span class="dock-ico">⚡</span>
+                    </div>
+                    <div id="ds-dock-lip" class="dock-front-lip"></div>
+                  </div>
                 </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+                  <label class="st-field">
+                    <span>Formato do Dock</span>
+                    <select id="ds-dock-shape" class="st-select">
+                      <option value="perspective">Base em Perspectiva 3D</option>
+                      <option value="floating">Flutuante (Glass)</option>
+                      <option value="full">Barra Cheia (100%)</option>
+                      <option value="pill">Cápsula (Pill)</option>
+                    </select>
+                  </label>
+                  <label class="st-field">
+                    <span>Animação Interna</span>
+                    <select id="ds-dock-anim" class="st-select">
+                      <option value="none">Nenhuma (Estática)</option>
+                      <option value="snake">Cobra Neon</option>
+                      <option value="aquarium">Aquário (Peixes + Bolhas)</option>
+                      <option value="aurora">Aurora / Onda</option>
+                      <option value="stars">Estrelas / Partículas</option>
+                    </select>
+                  </label>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+                  <label class="st-field"><span>Inclinação 3D: <strong id="ds-dock-tilt-val">28°</strong></span><input id="ds-dock-tilt" type="range" min="0" max="60" value="28"></label>
+                  <label class="st-field"><span>Espessura Base: <strong id="ds-dock-thick-val">8px</strong></span><input id="ds-dock-thickness" type="range" min="0" max="24" value="8"></label>
+                </div>
+                <label class="st-field" style="margin-bottom:8px;">
+                  <span>Largura da Barra: <strong id="ds-dock-width-val">82%</strong></span>
+                  <input id="ds-dock-width" type="range" min="45" max="100" value="82">
+                </label>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
                   <label class="st-field"><span>Cor Inicial</span><input id="ds-dock-c1" type="color" value="#1e2433" style="width:100%;height:30px;padding:2px;"></label>
                   <label class="st-field"><span>Cor Final</span><input id="ds-dock-c2" type="color" value="#2a3347" style="width:100%;height:30px;padding:2px;"></label>

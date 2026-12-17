@@ -24,6 +24,11 @@ const state = {
   fontMono: 'JetBrains Mono',
   accentOverride: '',
   theme: 'dark',
+  dockShape: 'perspective',
+  dockTilt: 28,
+  dockThickness: 8,
+  dockWidth: 82,
+  dockAnim: 'none',
   dockAngle: 135,
   dockC1: '#1e2433',
   dockC2: '#2a3347',
@@ -172,8 +177,36 @@ function syncAndPreview() {
   updateDockAndCursorPreview();
 }
 
+function renderDockAnimLayer(layer, kind, accentHex) {
+  if (!layer) return;
+  if (kind === 'snake') {
+    layer.innerHTML = `<div style="position:absolute;top:50%;left:0;width:45%;height:6px;margin-top:-3px;border-radius:999px;background:linear-gradient(90deg,transparent,${accentHex},#ffffff);box-shadow:0 0 14px ${accentHex};animation:dock-snake-run 2.4s linear infinite;"></div>`;
+  } else if (kind === 'aquarium') {
+    layer.innerHTML = `
+      <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,182,212,.22),rgba(2,132,199,.38));"></div>
+      <svg style="position:absolute;top:10px;left:0;width:28px;height:16px;animation:dock-fish-swim 6s linear infinite;" viewBox="0 0 36 20"><path d="M4 10 L11 4 L11 16 Z M10 10 C15 2, 27 2, 33 10 C27 18, 15 18, 10 10 Z" fill="#fbbf24"/><circle cx="26" cy="8" r="1.5" fill="#0f172a"/></svg>
+      <svg style="position:absolute;bottom:10px;left:0;width:22px;height:13px;animation:dock-fish-swim 8.5s linear infinite reverse;" viewBox="0 0 36 20"><path d="M4 10 L11 4 L11 16 Z M10 10 C15 2, 27 2, 33 10 C27 18, 15 18, 10 10 Z" fill="#38bdf8"/><circle cx="26" cy="8" r="1.5" fill="#0f172a"/></svg>
+      <span style="position:absolute;left:22%;bottom:0;width:6px;height:6px;border-radius:50%;border:1px solid rgba(255,255,255,.7);animation:dock-bubble-rise 2.8s ease-in infinite;"></span>
+      <span style="position:absolute;left:64%;bottom:0;width:8px;height:8px;border-radius:50%;border:1px solid rgba(255,255,255,.65);animation:dock-bubble-rise 3.6s ease-in .9s infinite;"></span>
+      <span style="position:absolute;left:82%;bottom:0;width:5px;height:5px;border-radius:50%;border:1px solid rgba(255,255,255,.6);animation:dock-bubble-rise 2.4s ease-in 1.4s infinite;"></span>`;
+  } else if (kind === 'aurora') {
+    layer.innerHTML = `<div style="position:absolute;inset:0;background:linear-gradient(120deg,${accentHex}55,#06b6d455,#8b5cf655,${accentHex}55);background-size:260% 260%;animation:dock-aurora-flow 5s ease infinite;"></div>`;
+  } else if (kind === 'stars') {
+    layer.innerHTML = `<div style="position:absolute;inset:0;background-image:radial-gradient(2px 2px at 18% 35%,#fff,transparent),radial-gradient(2px 2px at 42% 70%,#38bdf8,transparent),radial-gradient(1.5px 1.5px at 68% 30%,#fff,transparent),radial-gradient(2px 2px at 86% 65%,${accentHex},transparent);animation:dock-aurora-flow 4s ease infinite;"></div>`;
+  } else {
+    layer.innerHTML = '';
+  }
+}
+
 function updateDockAndCursorPreview() {
   const dockPrev = document.getElementById('ds-dock-preview');
+  const dockLip = document.getElementById('ds-dock-lip');
+  const dockAnimLayer = document.getElementById('ds-dock-anim-layer');
+  const shapeSel = document.getElementById('ds-dock-shape');
+  const animSel = document.getElementById('ds-dock-anim');
+  const tiltInp = document.getElementById('ds-dock-tilt');
+  const thickInp = document.getElementById('ds-dock-thickness');
+  const widthInp = document.getElementById('ds-dock-width');
   const c1 = document.getElementById('ds-dock-c1');
   const c2 = document.getElementById('ds-dock-c2');
   const ang = document.getElementById('ds-dock-angle');
@@ -181,16 +214,25 @@ function updateDockAndCursorPreview() {
   const bl = document.getElementById('ds-dock-blur');
   const rd = document.getElementById('ds-dock-radius');
   if (dockPrev && c1) {
+    if (shapeSel) shapeSel.value = state.dockShape;
+    if (animSel) animSel.value = state.dockAnim;
+    if (tiltInp) tiltInp.value = state.dockTilt;
+    if (thickInp) thickInp.value = state.dockThickness;
+    if (widthInp) widthInp.value = state.dockWidth;
     c1.value = state.dockC1 || '#1e2433';
     c2.value = state.dockC2 || '#2a3347';
     ang.value = state.dockAngle;
     op.value = Math.round((state.dockOpacity ?? 0.78) * 100);
     bl.value = state.dockBlur;
     rd.value = state.dockRadius;
-    document.getElementById('ds-dock-angle-val').textContent = `${state.dockAngle}°`;
-    document.getElementById('ds-dock-op-val').textContent = `${op.value}%`;
-    document.getElementById('ds-dock-blur-val').textContent = `${state.dockBlur}px`;
-    document.getElementById('ds-dock-rad-val').textContent = `${state.dockRadius}px`;
+    const setTxt = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+    setTxt('ds-dock-tilt-val', `${state.dockTilt}°`);
+    setTxt('ds-dock-thick-val', `${state.dockThickness}px`);
+    setTxt('ds-dock-width-val', `${state.dockWidth}%`);
+    setTxt('ds-dock-angle-val', `${state.dockAngle}°`);
+    setTxt('ds-dock-op-val', `${op.value}%`);
+    setTxt('ds-dock-blur-val', `${state.dockBlur}px`);
+    setTxt('ds-dock-rad-val', `${state.dockRadius}px`);
 
     const hexToRgba = (h, a) => {
       const m = h.replace('#', '');
@@ -200,7 +242,15 @@ function updateDockAndCursorPreview() {
     const grad = `linear-gradient(${state.dockAngle}deg, ${hexToRgba(c1.value, state.dockOpacity)}, ${hexToRgba(c2.value, state.dockOpacity)})`;
     dockPrev.style.background = state.dockBgImage ? `${grad}, url('${state.dockBgImage}') center/cover no-repeat` : grad;
     dockPrev.style.backdropFilter = `blur(${state.dockBlur}px)`;
-    dockPrev.style.borderRadius = `${state.dockRadius}px`;
+    dockPrev.style.width = state.dockShape === 'full' ? '100%' : `${state.dockWidth}%`;
+    dockPrev.style.borderRadius = state.dockShape === 'pill' ? '999px' : state.dockShape === 'full' ? '4px' : `${state.dockRadius}px`;
+    dockPrev.style.transform = state.dockShape === 'perspective' ? `rotateX(${state.dockTilt}deg)` : 'none';
+    dockPrev.style.paddingBottom = `${8 + (state.dockShape === 'perspective' ? state.dockThickness : 0)}px`;
+    if (dockLip) {
+      dockLip.style.height = state.dockShape === 'perspective' ? `${state.dockThickness}px` : '0px';
+      dockLip.style.display = state.dockShape === 'perspective' && state.dockThickness > 0 ? 'block' : 'none';
+    }
+    renderDockAnimLayer(dockAnimLayer, state.dockAnim, state.seed);
   }
 
   const curPrev = document.getElementById('ds-cursor-preview');
@@ -379,7 +429,12 @@ async function init() {
 
   dsFrame.addEventListener('load', () => syncAndPreview());
 
-  // Eventos do Dock (Gradiente Angular + Blur + Background)
+  // Eventos do Dock (Perspectiva 3D + Espessura + Largura + Gradiente + Animação + Background)
+  const dockShape = document.getElementById('ds-dock-shape');
+  const dockAnim = document.getElementById('ds-dock-anim');
+  const dockTilt = document.getElementById('ds-dock-tilt');
+  const dockThick = document.getElementById('ds-dock-thickness');
+  const dockWidth = document.getElementById('ds-dock-width');
   const dockC1 = document.getElementById('ds-dock-c1');
   const dockC2 = document.getElementById('ds-dock-c2');
   const dockAng = document.getElementById('ds-dock-angle');
@@ -389,6 +444,11 @@ async function init() {
   const dockBgFile = document.getElementById('ds-dock-bg-file');
   const dockBgClear = document.getElementById('ds-dock-bg-clear');
   if (dockC1) {
+    if (dockShape) dockShape.onchange = () => { state.dockShape = dockShape.value; syncAndPreview(); };
+    if (dockAnim) dockAnim.onchange = () => { state.dockAnim = dockAnim.value; syncAndPreview(); };
+    if (dockTilt) dockTilt.oninput = () => { state.dockTilt = Number(dockTilt.value); syncAndPreview(); };
+    if (dockThick) dockThick.oninput = () => { state.dockThickness = Number(dockThick.value); syncAndPreview(); };
+    if (dockWidth) dockWidth.oninput = () => { state.dockWidth = Number(dockWidth.value); syncAndPreview(); };
     dockC1.oninput = () => { state.dockC1 = dockC1.value; syncAndPreview(); };
     dockC2.oninput = () => { state.dockC2 = dockC2.value; syncAndPreview(); };
     dockAng.oninput = () => { state.dockAngle = Number(dockAng.value); syncAndPreview(); };

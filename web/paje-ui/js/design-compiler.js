@@ -143,6 +143,11 @@ export function generateDesignTokens(cfg) {
   const sansObj = GOOGLE_FONTS_SANS.find(f => f.name === sansName) || GOOGLE_FONTS_SANS[0];
   const monoObj = GOOGLE_FONTS_MONO.find(f => f.name === monoName) || GOOGLE_FONTS_MONO[0];
 
+  const dockShape = cfg.dockShape || 'perspective';
+  const dockTilt = Number(cfg.dockTilt ?? 28);
+  const dockThickness = Number(cfg.dockThickness ?? 8);
+  const dockWidth = Number(cfg.dockWidth ?? 82);
+  const dockAnim = cfg.dockAnim || 'none';
   const dockAngle = Number(cfg.dockAngle ?? 135);
   const dockC1 = cfg.dockC1 || '';
   const dockC2 = cfg.dockC2 || '';
@@ -274,7 +279,12 @@ export function generateDesignTokens(cfg) {
   --paje-radius-md: ${radius}px;
   --paje-radius-lg: ${Math.round(radius * 1.4)}px;
   --paje-radius-xl: ${Math.round(radius * 1.8)}px;
-  /* Dock Customizado (Gradiente Angular + Background + Blur) */
+  /* Dock Customizado (Perspectiva 3D + Espessura + Largura + Gradiente + Animação Interna) */
+  --tribo-dock-shape: '${dockShape}';
+  --tribo-dock-tilt: ${dockTilt}deg;
+  --tribo-dock-thickness: ${dockThickness}px;
+  --tribo-dock-width: ${dockWidth}%;
+  --tribo-dock-anim: '${dockAnim}';
   --tribo-dock-angle: ${dockAngle}deg;
   --tribo-dock-c1: ${finalDockC1};
   --tribo-dock-c2: ${finalDockC2};
@@ -320,6 +330,11 @@ export function generateDesignTokens(cfg) {
       fontSans: sansName,
       fontMono: monoName,
       accentOverride: cfg.accentOverride || '',
+      dockShape,
+      dockTilt,
+      dockThickness,
+      dockWidth,
+      dockAnim,
       dockAngle,
       dockC1: finalDockC1,
       dockC2: finalDockC2,
