@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tribo OS — Instalar App Git / Node / Web</title>
+<link rel="stylesheet" href="/paje-ui/css/paje.css">
+<style>
+  body{margin:0;padding:24px;background:var(--paje-color-bg,#10131a);color:var(--paje-color-text,#eef2f7);font:14px/1.5 system-ui,-apple-system,sans-serif}
+  main{max-width:920px;margin:0 auto;display:grid;gap:18px}
+  .card{background:var(--paje-color-surface,#181c26);border:1px solid var(--paje-color-border,#2a3142);border-radius:12px;padding:18px;display:grid;gap:12px}
+  h1,h2,h3,p{margin:0}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+  label{display:grid;gap:5px;font-size:13px}
+  input,select,textarea{background:#0f1219;color:#eef2f7;border:1px solid #30394e;border-radius:8px;padding:8px 10px;font:inherit}
+  textarea{font-family:monospace;min-height:110px}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  button{background:#2a6df4;color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;font:inherit;font-weight:500}
+  button.sec{background:#283044}
+  button.danger{background:#b4323b}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  pre{margin:0;padding:10px;background:#0b0e14;border:1px solid #262e40;border-radius:8px;max-height:220px;overflow:auto;font-size:12px;white-space:pre-wrap}
+  .app-item{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:12px;border:1px solid #2a3142;border-radius:10px;background:#121620}
+  .pill{font-size:12px;padding:2px 8px;border-radius:999px;background:#23304a;color:#9cc2ff}
+  .pill.on{background:#183a28;color:#7ef0b0}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Instalador de Aplicações Git / Node / Web</h1>
+    <p style="opacity:.78">Clona em <code>/usr/tribo/apps/&lt;slug&gt;/repo</code> (mantendo <code>/home</code> limpa), instala dependências, configura porta e abre no Tribo.</p>
+  </header>
+
+  <section class="card">
+    <h2>1. Clonar repositório Git</h2>
+    <div class="grid">
+      <label>URL do repositório (HTTPS)<input id="url" placeholder="https://github.com/usuario/projeto.git"></label>
+      <label>Pasta do app (slug em /usr/tribo/apps/)<input id="slug" placeholder="meu-app"></label>
+      <label>Branch (opcional)<input id="branch" placeholder="main"></label>
+      <label>Nome de exibição<input id="nome" placeholder="Meu App"></label>
+    </div>
+    <div class="row">
+      <button id="btn-clone">Clonar repositório</button>
+      <span id="clone-status"></span>
+    </div>
+  </section>
+
+  <section class="card" id="step-install" hidden>
+    <h2>2. Dependências e Compilação</h2>
+    <div class="grid">
+      <label>Gerenciador
+        <select id="manager">
+          <option value="npm">npm</option>
+          <option value="yarn">yarn</option>
+          <option value="pnpm">pnpm</option>
+          <option value="none">Nenhum (estático / pronto)</option>
+        </select>
+      </label>
+      <label>Script de build (opcional)<input id="build-script" placeholder="build"></label>
+    </div>
+    <div class="row">
+      <button id="btn-install">Instalar dependências / Compilar</button>
+      <span id="install-status"></span>
+    </div>
+    <pre id="install-log" hidden></pre>
+  </section>
+
+  <section class="card" id="step-config" hidden>
+    <h2>3. Inicializador, Porta e Script</h2>
+    <div class="grid">
+      <label>Script do package.json<select id="script-select"></select></label>
+      <label>Comando customizado (opcional)<input id="custom-cmd" placeholder="ex.: npx vite --host 127.0.0.1 --port $PORT"></label>
+      <label>Porta local (127.0.0.1)<input id="port" type="number" min="1024" max="65535" value="18200"></label>
+    </div>
+    <label>Script <code>start.sh</code> (editável — deixe vazio para gerar automaticamente)
+      <textarea id="start-sh"></textarea>
+    </label>
+    <div class="row">
+      <button id="btn-save">Salvar aplicativo</button>
+      <span id="save-status"></span>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="row" style="justify-content:space-between">
+      <h2>Aplicativos Git / Node instalados em <code>/usr/tribo/apps</code></h2>
+      <button class="sec" id="btn-refresh">Atualizar lista</button>
+    </div>
+    <div id="apps-list" style="display:grid;gap:10px"></div>
+    <pre id="app-log" hidden></pre>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let currentSlug = '';
+
+async function api(path, opts = {}) {
+  const res = await fetch('/api/git-apps' + path, {
+    headers: { 'Content-Type': 'application/json' },
+    ...opts,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw Error(data.detail || `HTTP ${res.status}`);
+  return data;
+}
+
+$('btn-clone').onclick = async () => {
+  $('clone-status').textContent = 'Clonando…';
+  try {
+    const out = await api('/clone', {
+      method: 'POST',
+      body: JSON.stringify({
+        url: $('url').value.trim(),
+        slug: $('slug').value.trim(),
+        branch: $('branch').value.trim(),
+        nome: $('nome').value.trim(),
+      }),
+    });
+    currentSlug = out.slug;
+    $('clone-status').textContent = `Clonado em ${out.path}`;
+    $('manager').value = out.manager || 'npm';
+    $('port').value = out.port || 18200;
+    const sel = $('script-select');
+    sel.replaceChildren();
+    for (const [k, v] of Object.entries(out.scripts || {})) {
+      sel.add(new Option(`${k}  (${v})`, k));
+    }
+    if (!sel.options.length) sel.add(new Option('start', 'start'));
+    if (out.scripts?.build) $('build-script').value = 'build';
+    $('step-install').hidden = false;
+    $('step-config').hidden = false;
+    refreshList();
+  } catch (e) {
+    $('clone-status').textContent = e.message;
+  }
+};
+
+$('btn-install').onclick = async () => {
+  $('install-status').textContent = 'Instalando (pode levar alguns minutos)…';
+  $('install-log').hidden = false;
+  try {
+    const out = await api('/' + encodeURIComponent(currentSlug) + '/install', {
+      method: 'POST',
+      body: JSON.stringify({
+        manager: $('manager').value,
+        build_script: $('build-script').value.trim(),
+      }),
+    });
+    $('install-status').textContent = 'Dependências instaladas!';
+    $('install-log').textContent = out.log || '(sem saída)';
+  } catch (e) {
+    $('install-status').textContent = 'Erro na instalação';
+    $('install-log').textContent = e.message;
+  }
+};
+
+$('btn-save').onclick = async () => {
+  $('save-status').textContent = 'Salvando…';
+  try {
+    const out = await api('/' + encodeURIComponent(currentSlug) + '/configure', {
+      method: 'POST',
+      body: JSON.stringify({
+        nome: $('nome').value.trim(),
+        script: $('script-select').value,
+        custom_command: $('custom-cmd').value.trim(),
+        port: Number($('port').value),
+        start_sh: $('start-sh').value,
+      }),
+    });
+    $('start-sh').value = out.start_sh;
+    $('save-status').textContent = `Salvo! Disponível em ${out.frontend_url}`;
+    refreshList();
+  } catch (e) {
+    $('save-status').textContent = e.message;
+  }
+};
+
+async function refreshList() {
+  const box = $('apps-list');
+  try {
+    const data = await api('');
+    if (!data.apps.length) {
+      box.innerHTML = '<p style="opacity:.7">Nenhum aplicativo Git/Node instalado ainda.</p>';
+      return;
+    }
+    box.replaceChildren(...data.apps.map(app => {
+      const div = document.createElement('div');
+      div.className = 'app-item';
+      div.innerHTML = `<div><strong>${app.nome}</strong> <span class="pill ${app.rodando ? 'on' : ''}">${app.rodando ? 'Rodando' : 'Parado'} · :${app.port || '?'}</span><br><small style="opacity:.75">${app.slug} · ${app.repo_url || ''}</small></div>`;
+      const actions = document.createElement('div');
+      actions.className = 'row';
+      const mk = (txt, cls, fn) => { const b = document.createElement('button'); b.textContent = txt; if (cls) b.className = cls; b.onclick = fn; return b; };
+      actions.append(
+        mk('Iniciar / Abrir', '', async () => {
+          const r = await api('/' + encodeURIComponent(app.slug) + '/start', { method: 'POST' });
+          window.open(r.url, '_blank', 'noopener');
+          refreshList();
+        }),
+        mk('Parar', 'sec', async () => { await api('/' + encodeURIComponent(app.slug) + '/stop', { method: 'POST' }); refreshList(); }),
+        mk('Logs', 'sec', async () => {
+          const r = await api('/' + encodeURIComponent(app.slug) + '/logs');
+          $('app-log').hidden = false;
+          $('app-log').textContent = r.log || '(sem logs)';
+        }),
+        mk('Remover', 'danger', async () => {
+          if (!confirm(`Remover ${app.nome} de /usr/tribo/apps/${app.slug}?`)) return;
+          await api('/' + encodeURIComponent(app.slug), { method: 'DELETE' });
+          refreshList();
+        })
+      );
+      div.append(actions);
+      return div;
+    }));
+  } catch (e) {
+    box.textContent = e.message;
+  }
+}
+
+$('btn-refresh').onclick = refreshList;
+refreshList();
+</script>
+</body>
+</html>

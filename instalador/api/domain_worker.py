@@ -26,20 +26,26 @@ def send(value):
 
 def load():
     logging.basicConfig(level=logging.INFO, format='[TriboApp] '+root.name+' %(asctime)s %(levelname)s %(name)s %(message)s')
-    manifest=json.loads((root/'paje.json').read_text())
-    entry, attribute = manifest['modulo'].split(':')
-    if not entry.startswith('servidor.') or not all(p.isidentifier() for p in entry.split('.')) or not attribute.isidentifier():
-        raise ValueError('Entrada de módulo inválida no paje.json.')
-    from packaging.requirements import Requirement
-    for line in (root/'requirements.txt').read_text().splitlines():
-        line=line.strip()
-        if not line or line.startswith('#'):
-            continue
-        req=Requirement(line)
-        if req.marker and not req.marker.evaluate():
-            continue
-        if req.url or req.extras or version(req.name) not in req.specifier:
-            raise ValueError(f'Dependência incompatível: {req}')
+    if (root/'backend'/'router.py').is_file():
+        entry, attribute = 'backend.router', 'router'
+        req_file = root/'backend'/'requirements.txt'
+    else:
+        manifest=json.loads((root/'paje.json').read_text())
+        entry, attribute = manifest['modulo'].split(':')
+        if not entry.startswith('servidor.') or not all(p.isidentifier() for p in entry.split('.')) or not attribute.isidentifier():
+            raise ValueError('Entrada de módulo inválida no paje.json.')
+        req_file = root/'requirements.txt'
+    if req_file.is_file():
+        from packaging.requirements import Requirement
+        for line in req_file.read_text().splitlines():
+            line=line.strip()
+            if not line or line.startswith('#'):
+                continue
+            req=Requirement(line)
+            if req.marker and not req.marker.evaluate():
+                continue
+            if req.url or req.extras or version(req.name) not in req.specifier:
+                raise ValueError(f'Dependência incompatível: {req}')
     sys.path.insert(0,str(root))
     sys.pycache_prefix=f'/nonexistent/paje-{os.getpid()}'
     router=getattr(importlib.import_module(entry),attribute)

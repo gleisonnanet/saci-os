@@ -22,6 +22,10 @@ export const APPS = [{
   id: 'loja', get name(){return storeName()}, get subtitle(){return ({'pt-BR':'Componentes e aplicativos','en-US':'Components and apps','es-ES':'Componentes y aplicaciones'}[getLocale()])},
   tags: ['pacotes', 'instalação', 'drivers'], url: '/loja/', category: 'sistema',
   icon: 'package', accent: '#34776b', logo: '/app/paje/icons/system/apps/store.svg', width: 950, height: 680
+}, {
+  id: 'git-apps', name: 'Apps Git / Node', subtitle: 'Clonar, compilar e rodar apps em /usr/tribo/apps',
+  tags: ['git', 'node', 'npm', 'yarn', 'web', 'instalar'], url: '/git-apps/', category: 'dev',
+  icon: 'code', accent: '#2a6df4', width: 960, height: 700
 }];
 
 /**

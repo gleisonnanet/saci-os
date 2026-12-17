@@ -30,7 +30,7 @@ def download(row):
 def prepare():
     CACHE.mkdir(parents=True,exist_ok=True);PACKAGES.mkdir(parents=True,exist_ok=True)
     # nss já vem na ISO base (com certutil).
-    roots=('py312-sqlalchemy20','py312-paramiko','tor','hunspell','xpra','py312-websockets','xorg-vfbserver','xf86-video-scfb','numlockx','xset','doas','sudo','code-server','clamav','llama-cpp')
+    roots=('py312-sqlalchemy20','py312-paramiko','tor','hunspell','xpra','py312-websockets','xorg-vfbserver','xf86-video-scfb','numlockx','xset','doas','sudo','code-server','clamav','llama-cpp','git-lite','npm-node22','yarn-node22')
     if LOCK.exists() and set(roots)<=set(json.loads(LOCK.read_text()).get('roots',[])):
         manifest=json.loads(LOCK.read_text());rows=manifest['packages']
     else:

@@ -47,14 +47,19 @@ def registry_entry(ident):
 
 def revision(root):
     manifest = root/'paje.json'
-    if not manifest.is_file():
+    modern_backend = root/'backend'/'router.py'
+    if not manifest.is_file() and not modern_backend.is_file():
         return None
     import webapps
-    if root.parent == webapps.INSTALLED and root.name.startswith('.versao-'):
+    if manifest.is_file() and root.parent == webapps.INSTALLED and root.name.startswith('.versao-'):
         # Installed copies are immutable. Updating publishes a new directory.
         return str(root)
     digest = hashlib.sha256(os.fsencode(root))
-    files = [manifest, root/'requirements.txt', *sorted((root/'servidor').rglob('*.py'))]
+    files = []
+    if manifest.is_file():
+        files.extend([manifest, root/'requirements.txt', *sorted((root/'servidor').rglob('*.py'))])
+    if modern_backend.is_file():
+        files.extend([root/'app.json', root/'backend'/'requirements.txt', *sorted((root/'backend').rglob('*.py'))])
     for path in files:
         if path.is_relative_to(root) and path.resolve().is_relative_to(root.resolve()) and path.is_file():
             digest.update(os.fsencode(path.relative_to(root)))

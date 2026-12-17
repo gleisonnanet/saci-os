@@ -104,7 +104,20 @@ if [ "$mode" = erase ]; then
     gpart add -a 4k -s 512k -i 1 -t freebsd-boot "$disk"
     gpart add -a 1m -s 260m -i 4 -t efi -l triboefi "$disk"
     esp=yes
-    gpart add -a 1m -s 12g -i 2 -t freebsd-ufs -l saciroot "$disk"
+    disk_gb=$(diskinfo "/dev/$disk" | awk '{print int($3/1073741824)}')
+    if [ "$disk_gb" -ge 120 ]; then
+        root_gb=$((disk_gb * 25 / 100))
+        [ "$root_gb" -ge 48 ] || root_gb=48
+        [ "$root_gb" -le 120 ] || root_gb=120
+    elif [ "$disk_gb" -ge 40 ]; then
+        root_gb=$((disk_gb * 35 / 100))
+        [ "$root_gb" -ge 20 ] || root_gb=20
+    else
+        root_gb=$((disk_gb / 2))
+        [ "$root_gb" -ge 12 ] || root_gb=12
+    fi
+    echo "Partição raiz (/ e /usr/tribo): ${root_gb} GiB de ${disk_gb} GiB"
+    gpart add -a 1m -s "${root_gb}g" -i 2 -t freebsd-ufs -l saciroot "$disk"
     gpart add -a 1m -i 3 -t freebsd-zfs -l sacihome "$disk"
 fi
 gpart bootcode -b /boot/pmbr -p /boot/gptboot -i 1 "$disk"
@@ -220,10 +233,25 @@ PYTHON
 )
 /bin/sh /usr/local/share/saci-installer/tribo-services.sh "$target"
 cp -p /etc/rc.d/saci_kiosk "$target/etc/rc.d/"
-install -d -m 755 "$target/var/db/saci-webapps"
+
+# Estrutura unificada /usr/tribo com symlinks de compatibilidade para caminhos legados.
+DISTRO_ROOT=/usr/tribo
+install -d -m 755 "$target$DISTRO_ROOT/core/routes" "$target$DISTRO_ROOT/frontend" "$target$DISTRO_ROOT/apps" "$target$DISTRO_ROOT/services" "$target/var/log/tribo-apps"
+if [ -d "$target/usr/local/share/saci-installer" ] && [ ! -L "$target/usr/local/share/saci-installer" ]; then
+    cp -a "$target/usr/local/share/saci-installer/." "$target$DISTRO_ROOT/core/"
+    if [ -d "$target$DISTRO_ROOT/core/ui" ] && [ ! -L "$target$DISTRO_ROOT/core/ui" ]; then
+        cp -a "$target$DISTRO_ROOT/core/ui/." "$target$DISTRO_ROOT/frontend/"
+        rm -rf "$target$DISTRO_ROOT/core/ui"
+        ln -s "$DISTRO_ROOT/frontend" "$target$DISTRO_ROOT/core/ui"
+    fi
+    rm -rf "$target/usr/local/share/saci-installer"
+    ln -s "$DISTRO_ROOT/core" "$target/usr/local/share/saci-installer"
+fi
+rm -rf "$target/var/db/saci-webapps"
+ln -s "$DISTRO_ROOT/apps" "$target/var/db/saci-webapps"
 if [ -f "$dist/webapps.tar" ]; then
-    echo "Instalando aplicativos oficiais do Tribo"
-    tar -xpf "$dist/webapps.tar" -C "$target/var/db/saci-webapps"
+    echo "Instalando aplicativos oficiais em $DISTRO_ROOT/apps"
+    tar -xpf "$dist/webapps.tar" -C "$target$DISTRO_ROOT/apps"
 fi
 /usr/local/bin/python3.12 "$profile" apply "$target" "$meta"
 if [ "$homefs" = zfs ]; then
@@ -321,8 +349,10 @@ if [ ! -s "$target/usr/local/etc/tribo-ai.key" ]; then
     chroot "$target" chown root:triboai /usr/local/etc/tribo-ai.key
     chmod 640 "$target/usr/local/etc/tribo-ai.key"
 fi
-libs="$target/usr/local/share/tribo/libs"
-install -d -m 755 "$libs"
+libs="$target/usr/tribo/frontend/libs"
+install -d -m 755 "$libs" "$target/usr/local/share/tribo"
+rm -rf "$target/usr/local/share/tribo/libs"
+ln -s /usr/tribo/frontend/libs "$target/usr/local/share/tribo/libs"
 for lib in three.js litegraph.js; do
     tar --no-same-owner -xJf "$dist/$lib.txz" -C "$libs" || exit 1
 done

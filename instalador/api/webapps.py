@@ -22,8 +22,11 @@ import tribo_registry as registry
 import json
 from anyio import from_thread
 
+from tribo_config import APPS_DIR
+from tribo_loader import attach_dynamic_frontend
+
 SHARE = Path('/mnt/saci-apps')
-INSTALLED = Path('/var/db/saci-webapps')
+INSTALLED = APPS_DIR
 UI = Path(__file__).resolve().parent/'ui'
 VALID = re.compile(r'[a-z][a-z0-9-]{0,47}')
 RESERVED = {'paje','loja','curupira'}
@@ -455,6 +458,7 @@ static = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 for url, directory in [('/app', INSTALLED),('/live/app', SHARE/'app'),
                        ('/shell',UI/'app/paje/css')]:
     static.mount(url, WebFiles(directory=str(directory),check_dir=False))
+attach_dynamic_frontend(static)
 for name in ['paje-ui','paje-branding']:
     static.mount('/live/'+name,StaticFiles(directory=str(UI/name),check_dir=False))
     static.mount('/'+name,StaticFiles(directory=str(UI/name),check_dir=False))

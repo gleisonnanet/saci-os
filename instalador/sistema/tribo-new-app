@@ -1,0 +1,77 @@
+#!/bin/sh
+# Cria a estrutura padrão de um novo aplicativo em /usr/tribo/apps/<slug>
+set -eu
+
+slug=${1:-}
+if [ -z "$slug" ]; then
+    echo "Uso: tribo-new-app <slug-do-app>" >&2
+    exit 2
+fi
+
+case "$slug" in
+    *[!a-z0-9-]*|[0-9-]*)
+        echo "Slug inválido: use apenas letras minúsculas, números e hífen." >&2
+        exit 2
+        ;;
+esac
+
+root="${TRIBO_ROOT:-/usr/tribo}/apps/$slug"
+if [ -e "$root" ]; then
+    echo "Já existe um app em $root" >&2
+    exit 1
+fi
+
+mkdir -p "$root/frontend/css" "$root/frontend/js" "$root/backend" "$root/installer"
+
+cat > "$root/app.json" <<EOF
+{
+  "schema": 2,
+  "slug": "$slug",
+  "nome": "$slug",
+  "versao": "0.1.0",
+  "categoria": "Aplicativos",
+  "descricao": "Aplicativo criado com tribo-new-app.",
+  "runtime": "web"
+}
+EOF
+
+cat > "$root/frontend/index.html" <<EOF
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>$slug</title>
+<link rel="stylesheet" href="/paje-ui/css/tokens.css">
+</head>
+<body style="font:14px system-ui;padding:24px">
+  <h1>$slug</h1>
+  <p id="out">Consultando backend…</p>
+  <script>
+    fetch('http://127.0.0.1:8000/api/apps/$slug/ping')
+      .then(r => r.json())
+      .then(d => { document.getElementById('out').textContent = JSON.stringify(d); })
+      .catch(e => { document.getElementById('out').textContent = e.message; });
+  </script>
+</body>
+</html>
+EOF
+
+cat > "$root/backend/router.py" <<EOF
+from fastapi import APIRouter
+
+router = APIRouter()
+
+
+@router.get("/ping")
+def ping():
+    return {"ok": True, "app": "$slug"}
+EOF
+
+cat > "$root/backend/requirements.txt" <<'EOF'
+fastapi
+EOF
+
+echo "Aplicativo criado em $root"
+echo "  Frontend: http://127.0.0.1:8001/apps/$slug/"
+echo "  Backend:  http://127.0.0.1:8000/api/apps/$slug/ping"

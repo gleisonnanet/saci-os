@@ -445,6 +445,11 @@ app.include_router(ports_router)
 app.include_router(screen_router)
 from tribo_av import router as av_router
 app.include_router(av_router)
+from tribo_loader import router as app_loader_router, autoload_core_routes
+app.include_router(app_loader_router)
+from tribo_runner import router as git_apps_router
+app.include_router(git_apps_router)
+autoload_core_routes(app)
 import domain_modules
 domain_modules.attach(app,'http://127.0.0.1:8001')
 from boot_ready import router as boot_ready_router
