@@ -306,7 +306,8 @@ def build(mode, job):
 
                 efi = official_efi_image(cache / ISO, verify / "tribo-efi.img")
                 args.extend(["-map", efi, "/boot/tribo-efi.img"])
-                cmd(*args, "-boot_image", "any", "bin_path=/boot/cdboot",
+                cmd(*args, "-boot_image", "any", "discard",
+                    "-boot_image", "any", "bin_path=/boot/cdboot",
                     "-boot_image", "any", "emul_type=no_emulation",
                     "-boot_image", "any", "next", "-boot_image", "any",
                     "efi_path=/boot/tribo-efi.img", "-commit", log=log)
