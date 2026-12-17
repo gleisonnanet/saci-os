@@ -758,3 +758,64 @@ paje-launcher.is-open {
 [data-dock-style="custom"][data-dock-custom-3d="true"]:is([data-dock-position="left"], [data-dock-position="right"]) .paje-panel::after {
   display: none !important;
 }
+
+/* ==================== Animações de Hover do Dock (macOS + estilos) ==================== */
+.dock-art, .paje-dock-shortcut img {
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), filter 0.18s ease !important;
+  transform-origin: center bottom;
+}
+[data-dock-position="top"] .dock-art, [data-dock-position="top"] .paje-dock-shortcut img {
+  transform-origin: center top;
+}
+[data-dock-position="left"] .dock-art, [data-dock-position="left"] .paje-dock-shortcut img {
+  transform-origin: left center;
+}
+[data-dock-position="right"] .dock-art, [data-dock-position="right"] .paje-dock-shortcut img {
+  transform-origin: right center;
+}
+
+/* Desligado */
+[data-dock-anim="none"] .dock-item:hover .dock-art,
+[data-dock-anim="none"] .paje-dock-shortcut:hover img {
+  transform: none !important;
+}
+
+/* 1. Onda macOS (item central cresce + levanta, vizinhos acompanham em onda) */
+[data-dock-anim="wave"] .dock-item:hover .dock-art,
+[data-dock-anim="wave"] .paje-dock-shortcut:hover img {
+  transform: translateY(-7px) scale(var(--dock-anim-scale, 1.32)) !important;
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.45));
+}
+[data-dock-anim="wave"] .dock-item:hover + .dock-item .dock-art,
+[data-dock-anim="wave"] .dock-item:has(+ .dock-item:hover) .dock-art,
+[data-dock-anim="wave"] .paje-dock-shortcut:hover + .paje-dock-shortcut img,
+[data-dock-anim="wave"] .paje-dock-shortcut:has(+ .paje-dock-shortcut:hover) img {
+  transform: translateY(-3px) scale(var(--dock-anim-neighbor, 1.15)) !important;
+}
+
+/* 2. Salto elástico (Bounce) */
+@keyframes tribo-dock-bounce {
+  0%   { transform: translateY(0) scale(1); }
+  45%  { transform: translateY(-12px) scale(var(--dock-anim-scale, 1.32)); }
+  75%  { transform: translateY(-3px) scale(calc(var(--dock-anim-scale, 1.32) * 0.94)); }
+  100% { transform: translateY(-7px) scale(var(--dock-anim-scale, 1.32)); }
+}
+[data-dock-anim="bounce"] .dock-item:hover .dock-art,
+[data-dock-anim="bounce"] .paje-dock-shortcut:hover img {
+  animation: tribo-dock-bounce 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+  filter: drop-shadow(0 10px 10px rgba(0, 0, 0, 0.45));
+}
+
+/* 3. Zoom limpo */
+[data-dock-anim="zoom"] .dock-item:hover .dock-art,
+[data-dock-anim="zoom"] .paje-dock-shortcut:hover img {
+  transform: scale(var(--dock-anim-scale, 1.32)) !important;
+  filter: brightness(1.1) drop-shadow(0 5px 8px rgba(0, 0, 0, 0.35));
+}
+
+/* 4. Levitação 3D (Tilt) */
+[data-dock-anim="tilt"] .dock-item:hover .dock-art,
+[data-dock-anim="tilt"] .paje-dock-shortcut:hover img {
+  transform: perspective(260px) translateY(-8px) rotateX(12deg) rotateZ(-4deg) scale(var(--dock-anim-scale, 1.32)) !important;
+  filter: drop-shadow(0 12px 12px rgba(0, 0, 0, 0.55));
+}

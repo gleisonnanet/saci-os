@@ -124,6 +124,11 @@ export class PajePanel extends PajeElement {
   applyDock(){
     const root=document.documentElement;
     for(const [name,prop] of [['dockPosition','dockPosition'],['dockAlign','dockAlign'],['dockStyle','dockStyle'],['dockCompact','dockCompact'],['dockAutohide','dockAutohide'],['dockMagnify','dockMagnify']])root.dataset[name]=String(desktopState.get(prop));
+    const anim = desktopState.get('dockMagnify') ? (desktopState.get('dockAnim') || 'wave') : 'none';
+    const animScale = Math.min(1.65, Math.max(1.05, Number(desktopState.get('dockAnimScale')) || 1.32));
+    root.setAttribute('data-dock-anim', anim);
+    root.style.setProperty('--dock-anim-scale', String(animScale));
+    root.style.setProperty('--dock-anim-neighbor', String((1 + (animScale - 1) * 0.48).toFixed(3)));
     root.style.setProperty('--dock-size',desktopState.get('dockScale')+'px');
     const dc = desktopState.get('dockCustom');
     if (desktopState.get('dockStyle') === 'custom' && dc) {
@@ -179,7 +184,7 @@ export class PajePanel extends PajeElement {
     globalEventBus.on('paje:nativos', () => this.syncTasks());
     window.addEventListener('paje:locale-change',()=>this.syncTasks());
     desktopState.subscribe('dockPinned',()=>this.syncTasks());
-    for(const key of ['dockPosition','dockAlign','dockStyle','dockCustom','dockScale','dockCompact','dockAutohide','dockMagnify'])desktopState.subscribe(key,()=>this.applyDock());
+    for(const key of ['dockPosition','dockAlign','dockStyle','dockCustom','dockScale','dockCompact','dockAutohide','dockMagnify','dockAnim','dockAnimScale'])desktopState.subscribe(key,()=>this.applyDock());
     this.applyDock();
     for(const button of this.querySelectorAll('[data-library]'))this.listen(button,'click',()=>{
       window.dispatchEvent(new Event('paje:search-close'));

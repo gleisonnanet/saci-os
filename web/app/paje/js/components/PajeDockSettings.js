@@ -105,16 +105,45 @@ class PajeDockSettings extends HTMLElement {
         </fieldset>
         <fieldset><legend>Posição</legend><div class="dock-settings-segment">${POSITIONS.map(([id, label]) => `<button type="button" data-position="${id}">${label}</button>`).join('')}</div></fieldset>
         <fieldset data-align-group><legend>Alinhamento</legend><div class="dock-settings-segment">${ALIGNS.map(([id, label]) => `<button type="button" data-align="${id}">${label}</button>`).join('')}</div></fieldset>
-        <fieldset><legend>Tamanho e comportamento</legend><label class="dock-settings-slider"><span>Escala dos ícones <output data-scale-value></output></span><input type="range" min="32" max="72" step="4" data-scale></label>
-        <label class="dock-settings-toggle">Ocultar automaticamente<input type="checkbox" role="switch" data-toggle="dockAutohide"></label><label class="dock-settings-toggle">Ampliar ao passar o mouse<input type="checkbox" role="switch" data-toggle="dockMagnify"></label></fieldset>
+        <fieldset><legend>Tamanho e animações</legend>
+          <label class="dock-settings-slider"><span>Escala dos ícones <output data-scale-value></output></span><input type="range" min="32" max="72" step="4" data-scale></label>
+          <div style="display:grid;gap:6px;margin:8px 0;">
+            <span style="font-size:12px;font-weight:600;">Animação ao passar o mouse</span>
+            <div data-anim-grid style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;">
+              <button type="button" data-dock-anim-btn="wave" style="display:grid;gap:4px;padding:7px 4px;border-radius:9px;border:1px solid var(--paje-color-border,rgba(255,255,255,.16));background:var(--paje-color-surface-alt,#181d29);color:inherit;cursor:pointer;place-items:center;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="13" width="4" height="6" rx="1"/><rect x="10" y="6" width="4" height="13" rx="1"/><rect x="17" y="13" width="4" height="6" rx="1"/></svg>
+                <small style="font-size:10.5px;">Onda</small>
+              </button>
+              <button type="button" data-dock-anim-btn="bounce" style="display:grid;gap:4px;padding:7px 4px;border-radius:9px;border:1px solid var(--paje-color-border,rgba(255,255,255,.16));background:var(--paje-color-surface-alt,#181d29);color:inherit;cursor:pointer;place-items:center;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 19V5m0 0-4 4m4-4 4 4"/><path d="M5 20h14"/></svg>
+                <small style="font-size:10.5px;">Salto</small>
+              </button>
+              <button type="button" data-dock-anim-btn="zoom" style="display:grid;gap:4px;padding:7px 4px;border-radius:9px;border:1px solid var(--paje-color-border,rgba(255,255,255,.16));background:var(--paje-color-surface-alt,#181d29);color:inherit;cursor:pointer;place-items:center;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M11 8v6M8 11h6M21 21l-4.3-4.3"/></svg>
+                <small style="font-size:10.5px;">Zoom</small>
+              </button>
+              <button type="button" data-dock-anim-btn="tilt" style="display:grid;gap:4px;padding:7px 4px;border-radius:9px;border:1px solid var(--paje-color-border,rgba(255,255,255,.16));background:var(--paje-color-surface-alt,#181d29);color:inherit;cursor:pointer;place-items:center;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 17 8 7h12l-4 10H4Z"/></svg>
+                <small style="font-size:10.5px;">3D</small>
+              </button>
+              <button type="button" data-dock-anim-btn="none" style="display:grid;gap:4px;padding:7px 4px;border-radius:9px;border:1px solid var(--paje-color-border,rgba(255,255,255,.16));background:var(--paje-color-surface-alt,#181d29);color:inherit;cursor:pointer;place-items:center;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M6 18 18 6"/></svg>
+                <small style="font-size:10.5px;">Off</small>
+              </button>
+            </div>
+          </div>
+          <label class="dock-settings-slider" data-anim-scale-row><span>Intensidade da animação <output data-anim-scale-value></output></span><input type="range" min="105" max="165" step="5" data-anim-scale></label>
+          <label class="dock-settings-toggle">Ocultar automaticamente<input type="checkbox" role="switch" data-toggle="dockAutohide"></label>
+          <label class="dock-settings-toggle">Ampliar ao passar o mouse<input type="checkbox" role="switch" data-toggle="dockMagnify"></label>
+        </fieldset>
         <fieldset>
           <legend>Aplicativos fixados no Dock</legend>
           <div data-pins></div>
           <div style="display:flex;gap:8px;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid var(--paje-color-border,rgba(255,255,255,.1));">
-            <select class="paje-input" data-add-pin-select style="flex:1;min-height:34px;font-size:12.5px;"></select>
+            <select class="paje-input" data-add-pin-select data-tribo-picker="1" data-picker-title="Escolher aplicativo para fixar no Dock" style="flex:1;min-height:34px;font-size:12.5px;"></select>
             <button type="button" class="paje-btn paje-btn-primary" data-add-pin-btn style="min-height:34px;font-size:12px;">+ Fixar no Dock</button>
           </div>
-          <small class="dock-settings-note">Altere a ordem, adicione qualquer aplicativo instalado ou remova atalhos.</small>
+          <small class="dock-settings-note">Clique na lista para buscar qualquer aplicativo com ícones e fixar no Dock.</small>
         </fieldset>
       </div><footer><button type="button" data-reset>Restaurar padrão</button></footer></section>`;
 
@@ -130,6 +159,17 @@ class PajeDockSettings extends HTMLElement {
     const scale = this.querySelector('[data-scale]');
     scale.oninput = () => desktopState.set('dockScale', Number(scale.value));
     desktopState.subscribe('dockScale', () => this.sync());
+    for (const btn of this.querySelectorAll('[data-dock-anim-btn]')) {
+      btn.onclick = () => {
+        const mode = btn.dataset.dockAnimBtn;
+        desktopState.set('dockAnim', mode);
+        desktopState.set('dockMagnify', mode !== 'none');
+      };
+    }
+    const animScale = this.querySelector('[data-anim-scale]');
+    if (animScale) animScale.oninput = () => desktopState.set('dockAnimScale', Number(animScale.value) / 100);
+    desktopState.subscribe('dockAnim', () => this.sync());
+    desktopState.subscribe('dockAnimScale', () => this.sync());
     for (const el of this.querySelectorAll('[data-toggle]')) {
       el.onchange = () => desktopState.set(el.dataset.toggle, el.checked);
       desktopState.subscribe(el.dataset.toggle, () => this.sync());
@@ -406,6 +446,23 @@ class PajeDockSettings extends HTMLElement {
     }
     const saveBtn = this.querySelector('[data-dc-save-preset]');
     if (saveBtn) saveBtn.textContent = this.activePresetIdx >= 0 ? 'Salvar alterações' : '+ Salvar estilo';
+
+    // Galeria de animações de hover do Dock + escala
+    const curAnim = desktopState.get('dockMagnify') ? (desktopState.get('dockAnim') || 'wave') : 'none';
+    for (const btn of this.querySelectorAll('[data-dock-anim-btn]')) {
+      const active = btn.dataset.dockAnimBtn === curAnim;
+      btn.setAttribute('aria-pressed', String(active));
+      btn.style.borderColor = active ? 'var(--paje-color-primary, #3b82f6)' : 'var(--paje-color-border, rgba(255,255,255,.16))';
+      btn.style.boxShadow = active ? '0 0 0 1px var(--paje-color-primary, #3b82f6)' : 'none';
+    }
+    const animScaleVal = Math.min(1.65, Math.max(1.05, Number(desktopState.get('dockAnimScale')) || 1.32));
+    const animScaleInput = this.querySelector('[data-anim-scale]');
+    const animScaleOut = this.querySelector('[data-anim-scale-value]');
+    const animScaleRow = this.querySelector('[data-anim-scale-row]');
+    if (animScaleInput) { animScaleInput.value = String(Math.round(animScaleVal * 100)); animScaleInput.disabled = curAnim === 'none'; }
+    if (animScaleOut) animScaleOut.textContent = `${animScaleVal.toFixed(2)}×`;
+    if (animScaleRow) animScaleRow.style.opacity = curAnim === 'none' ? '0.45' : '1';
+
     this.renderStyleGrid();
   }
 
@@ -435,10 +492,18 @@ class PajeDockSettings extends HTMLElement {
 
     if (sel) {
       const candidates = new Map();
-      for (const id of DEFAULT_PINS) candidates.set(id, NAMES[id] || id);
+      const put = (id, name, icon = '', sub = '') => {
+        const prev = candidates.get(id);
+        candidates.set(id, {
+          name: name || prev?.name || id,
+          icon: icon || prev?.icon || (ICONS[id] ? '/app/paje/icons/system/apps/' + ICONS[id] : ''),
+          sub: sub || prev?.sub || ''
+        });
+      };
+      for (const id of DEFAULT_PINS) put(id, NAMES[id] || id, ICONS[id] ? '/app/paje/icons/system/apps/' + ICONS[id] : '', 'Sistema');
       try {
         for (const a of [...(APPS || []), ...(NATIVE || [])]) {
-          if (a?.id) candidates.set(a.id, a.name || a.id);
+          if (a?.id) put(a.id, a.name || a.id, a.logo || '', a.category || '');
         }
       } catch {}
       try {
@@ -446,15 +511,21 @@ class PajeDockSettings extends HTMLElement {
         if (r.ok) {
           const d = await r.json();
           for (const a of (d.apps || [])) {
-            if (a.copia_instalada && a.id) candidates.set(a.id, a.nome || a.id);
+            if (a.copia_instalada && a.id) {
+              const ico = a.icone ? (a.icone.startsWith('/') || a.icone.startsWith('http') ? a.icone : `/api/loja/apps/${encodeURIComponent(a.id)}/icone`) : '';
+              put(a.id, a.nome || a.id, ico, a.categoria || 'Instalado');
+            }
           }
         }
       } catch {}
       sel.innerHTML = '';
       let added = 0;
-      for (const [id, name] of [...candidates.entries()].sort((a, b) => a[1].localeCompare(b[1]))) {
+      for (const [id, info] of [...candidates.entries()].sort((a, b) => a[1].name.localeCompare(b[1].name))) {
         if (pins.includes(id)) continue;
-        sel.add(new Option(name, id));
+        const opt = new Option(info.name, id);
+        if (info.icon) opt.dataset.icon = info.icon;
+        if (info.sub) opt.dataset.sub = info.sub;
+        sel.add(opt);
         added += 1;
       }
       if (!added) sel.add(new Option('Todos os apps já estão fixados', ''));

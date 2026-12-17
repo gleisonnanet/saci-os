@@ -22,6 +22,7 @@
 
 import '../components/TriboFilePicker.js';
 import '../components/TriboColorPicker.js';
+import '../components/TriboSelect.js';
 
 /** Vazio é a própria origem — o caso normal, servido pelo backend. */
 const CANDIDATES = ['', 'http://localhost:8000', 'http://localhost:8777'];
