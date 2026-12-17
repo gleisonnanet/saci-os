@@ -248,6 +248,32 @@ def change_tags(change: TagChange):
         os.chmod(temp,0o600);os.replace(temp,TAG_FILE)
     return {'tags':tags_for(path,info,name)}
 
+def project_info(parent_fd, name):
+    """Lê só o descritor pequeno da pasta, sem seguir links de um clone."""
+    default = {'name':name, 'icon':'◆'}
+    try:
+        folder = os.open(name, DIRECTORY, dir_fd=parent_fd)
+        try:
+            fd=os.open('projeto.tribo.json', os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK, dir_fd=folder)
+        finally:
+            os.close(folder)
+        with os.fdopen(fd,'rb') as source:
+            info=os.fstat(source.fileno())
+            if not stat.S_ISREG(info.st_mode) or info.st_size>2048:
+                return default
+            data=json.loads(source.read(2049))
+        if not isinstance(data,dict):
+            return default
+        label=data.get('name')
+        if isinstance(label,str) and 0<len(label.strip())<=64 and label.isprintable():
+            default['name']=label.strip()
+        if data.get('icon') in list('◆◉▣⬡✦▲🧩🚀🎵🌐📚🎮🤖🔧'):
+            default['icon']=data['icon']
+    except (OSError, ValueError,RecursionError):
+        pass
+    return default
+
+
 def entry(name, path, info, parent_fd):
     count, markers = folder_summary(parent_fd, name if path else None) if stat.S_ISDIR(info.st_mode) else (0, [])
     thumbnail = ''
@@ -259,7 +285,8 @@ def entry(name, path, info, parent_fd):
                 thumbnail = inline_media(small, 'image/jpeg')
         except FileNotFoundError:
             pass
-    return dict(name=name, path=path, parent=path.rpartition('/')[0],
+    project = project_info(parent_fd,name) if path.rpartition('/')[0]=='Projects' and stat.S_ISDIR(info.st_mode) else None
+    return dict(name=name, path=path, parent=path.rpartition('/')[0], project=project,
                 type='dir' if stat.S_ISDIR(info.st_mode) else 'file',
                 size=info.st_size, childCount=count, markers=markers, hidden=name.startswith('.'),
                 mtime=datetime.fromtimestamp(info.st_mtime,timezone.utc).isoformat(),
@@ -800,3 +827,12 @@ def demo_media_status():
     state=Path(ACCOUNT.pw_dir)/'.local/state/paje/saci-demo.json'
     try:return json.loads(state.read_text())
     except (OSError,ValueError):return {'imported':0,'conflicts':0}
+
+
+@router.get('/git-history', tags=['Workspace · Git'], summary='Ler o ramo e os últimos 50 commits da pasta')
+def git_history(path: str):
+    from servidor.git_history import history
+    names = normal_path(path)
+    if any(n.startswith(('.', '@')) for n in names):
+        raise HTTPException(403, 'Selecione uma pasta de projeto.')
+    return history(directory, names)
