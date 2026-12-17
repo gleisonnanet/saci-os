@@ -263,5 +263,38 @@
     pollJob(job_id, logEl, loadUsbDevices);
   };
 
+  // ---- 1B. Design Tokens Unificados (tokens.css) ----
+  async function loadTokens() {
+    const res = await fetch('/api/studio/tokens');
+    const data = await res.json();
+    const grid = document.getElementById('tokens-grid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    for (const tk of data.tokens || []) {
+      const box = document.createElement('div');
+      box.style.cssText = 'display:flex;align-items:center;gap:8px;background:#0b0e15;border:1px solid #29334a;border-radius:8px;padding:7px 9px;';
+      box.innerHTML = `<input type="color" data-var="${tk.var}" value="${tk.value}" style="width:30px;height:30px;border:0;background:transparent;cursor:pointer;">`
+        + `<div style="min-width:0;"><div style="font-size:12px;font-weight:600;color:#e2e8f0;">${tk.label}</div><div style="font-size:10.5px;color:#64748b;overflow:hidden;text-overflow:ellipsis;">${tk.var}</div></div>`;
+      grid.appendChild(box);
+    }
+  }
+
+  document.getElementById('btn-save-tokens').onclick = async () => {
+    const payload = {};
+    document.querySelectorAll('#tokens-grid input[type="color"]').forEach(inp => {
+      payload[inp.dataset.var] = inp.value;
+    });
+    const r = await fetch('/api/studio/tokens', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tokens: payload })
+    });
+    if (r.ok) {
+      toast('Tokens globais salvos! Configurações, Loja e Instalador atualizados.');
+      if (liveFrame.src) liveFrame.src = `/preview/${selTarget.value}/index.html?t=${Date.now()}`;
+    }
+  };
+
   loadIdentity();
+  loadTokens();
 })();

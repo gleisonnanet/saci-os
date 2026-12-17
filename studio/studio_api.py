@@ -148,6 +148,60 @@ async def upload_boot_image(name: str, file: UploadFile = File(...)):
     return {"ok": True, "name": name, "size": len(raw)}
 
 
+TOKENS_FILE = REPO / "web" / "paje-ui" / "css" / "tokens.css"
+EDITABLE_TOKENS = [
+    ("--paje-color-primary", "Cor Primária"),
+    ("--paje-color-primary-dark", "Primária Escura"),
+    ("--paje-color-accent", "Cor de Destaque"),
+    ("--paje-color-bg", "Fundo Principal"),
+    ("--paje-color-surface", "Superfície / Painéis"),
+    ("--paje-color-surface-elevated", "Superfície Elevada"),
+    ("--paje-color-text", "Texto Principal"),
+    ("--paje-color-text-muted", "Texto Secundário"),
+    ("--paje-color-border", "Bordas"),
+]
+
+
+@app.get("/api/studio/tokens")
+def get_tokens():
+    txt = TOKENS_FILE.read_text(encoding="utf-8") if TOKENS_FILE.is_file() else ""
+    root_block = txt.split("[data-theme=", 1)[0]
+    items = []
+    for var, label in EDITABLE_TOKENS:
+        m = re.search(rf"{re.escape(var)}\s*:\s*([^;]+);", root_block)
+        items.append({"var": var, "label": label, "value": m.group(1).strip() if m else "#000000"})
+    return {"file": str(TOKENS_FILE), "tokens": items}
+
+
+class TokensUpdate(BaseModel):
+    tokens: dict[str, str]
+
+
+@app.post("/api/studio/tokens")
+def update_tokens(req: TokensUpdate):
+    if not TOKENS_FILE.is_file():
+        raise HTTPException(404, "tokens.css não encontrado.")
+    txt = TOKENS_FILE.read_text(encoding="utf-8")
+    parts = txt.split("[data-theme=", 1)
+    root_block = parts[0]
+    rest = ("[data-theme=" + parts[1]) if len(parts) > 1 else ""
+    allowed = {v for v, _ in EDITABLE_TOKENS}
+    for var, val in req.tokens.items():
+        if var not in allowed:
+            continue
+        clean = val.strip()
+        if not re.fullmatch(r"#[0-9a-fA-F]{3,8}", clean):
+            continue
+        root_block = re.sub(
+            rf"({re.escape(var)}\s*:\s*)([^;]+)(;)",
+            rf"\g<1>{clean}\3",
+            root_block,
+            count=1,
+        )
+    TOKENS_FILE.write_text(root_block + rest, encoding="utf-8")
+    return {"ok": True}
+
+
 # ---------------- 2. Live Preview & Editor de Código ----------------
 @app.get("/api/studio/preview-files/{target}")
 def list_preview_files(target: str):
@@ -209,6 +263,34 @@ def serve_preview(target: str, asset: str = "index.html"):
             return FileResponse(alt, headers={"Cache-Control": "no-store"})
         raise HTTPException(404)
     return FileResponse(full, headers={"Cache-Control": "no-store"})
+
+
+def _serve_web_shared(rel: str):
+    web_root = (REPO / "web").resolve()
+    full = (web_root / rel.lstrip("/")).resolve()
+    if not full.is_relative_to(web_root) or not full.is_file():
+        raise HTTPException(404)
+    return FileResponse(full, headers={"Cache-Control": "no-store"})
+
+
+@app.get("/tribo-mark.svg")
+def serve_tribo_mark():
+    return _serve_web_shared("tribo-mark.svg")
+
+
+@app.get("/paje-ui/{asset:path}")
+def serve_paje_ui(asset: str):
+    return _serve_web_shared(f"paje-ui/{asset}")
+
+
+@app.get("/app/paje/{asset:path}")
+def serve_app_paje(asset: str):
+    return _serve_web_shared(f"app/paje/{asset}")
+
+
+@app.get("/paje-branding/{asset:path}")
+def serve_paje_branding(asset: str):
+    return _serve_web_shared(f"paje-branding/{asset}")
 
 
 # Mocks das APIs do Tribo OS para o Preview ao Vivo funcionar 100% interativo

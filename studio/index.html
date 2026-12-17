@@ -44,6 +44,16 @@
             <button id="btn-save-id" class="st-btn primary" type="button">Salvar Identidade</button>
           </div>
         </div>
+        <div class="st-card">
+          <div class="st-row" style="justify-content:space-between;margin-bottom:10px;">
+            <div>
+              <strong>Design Tokens Unificados (<code>paje-ui/css/tokens.css</code>)</strong>
+              <div class="st-muted">Aplica simultaneamente em Configurações, Loja Tribo, Instalador e Desktop</div>
+            </div>
+            <button id="btn-save-tokens" class="st-btn success" type="button">Salvar Tokens Globais</button>
+          </div>
+          <div id="tokens-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;"></div>
+        </div>
         <h3 class="st-sec-title">Imagens de Boot (PNG — clique em Substituir para trocar antes de gerar a ISO)</h3>
         <div id="boot-grid" class="st-boot-grid"></div>
       </section>
