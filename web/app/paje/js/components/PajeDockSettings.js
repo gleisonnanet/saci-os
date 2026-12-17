@@ -226,7 +226,7 @@ class PajeDockSettings extends HTMLElement {
         <span data-swatch-dot="${key}" style="width:18px;height:18px;border-radius:5px;border:1px solid rgba(255,255,255,.25);flex-shrink:0;"></span>
         <span data-swatch-hex="${key}" style="font-family:monospace;font-size:11px;opacity:.85;"></span>
       </button>
-      <div data-swatch-pop="${key}" hidden style="position:absolute;top:calc(100% + 4px);left:0;z-index:80;width:210px;padding:8px;border-radius:10px;background:var(--paje-color-surface,#141923);border:1px solid var(--paje-color-border,rgba(255,255,255,.2));box-shadow:0 14px 36px rgba(0,0,0,.6);display:grid;gap:6px;">
+      <div data-swatch-pop="${key}" hidden style="display:none;position:absolute;top:calc(100% + 4px);left:0;z-index:80;width:210px;padding:8px;border-radius:10px;background:var(--paje-color-surface,#141923);border:1px solid var(--paje-color-border,rgba(255,255,255,.2));box-shadow:0 14px 36px rgba(0,0,0,.6);gap:6px;">
         <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:4px;" data-palette></div>
         <input type="text" data-hex-in placeholder="#1e2433" maxlength="7" style="width:100%;padding:4px 7px;border-radius:6px;border:1px solid var(--paje-color-border,rgba(255,255,255,.16));background:var(--paje-color-bg,#0d1117);color:inherit;font-family:monospace;font-size:12px;">
       </div>
@@ -237,6 +237,11 @@ class PajeDockSettings extends HTMLElement {
     const hexIn = host.querySelector('[data-hex-in]');
     const optCb = host.querySelector(`[data-opt="${key}"]`);
 
+    const setOpen = (open) => {
+      pop.hidden = !open;
+      pop.style.display = open ? 'grid' : 'none';
+    };
+
     for (const hex of COLOR_SWATCHES) {
       const b = document.createElement('button');
       b.type = 'button';
@@ -244,7 +249,7 @@ class PajeDockSettings extends HTMLElement {
       b.onclick = () => {
         if (optCb) optCb.checked = true;
         this.updateCustom({ [key]: hex });
-        pop.hidden = true;
+        setOpen(false);
       };
       pal.appendChild(b);
     }
@@ -253,6 +258,7 @@ class PajeDockSettings extends HTMLElement {
       if (/^#[0-9a-fA-F]{6}$/.test(v)) {
         if (optCb) optCb.checked = true;
         this.updateCustom({ [key]: v });
+        setOpen(false);
       }
     };
     if (optCb) {
@@ -260,12 +266,12 @@ class PajeDockSettings extends HTMLElement {
     }
     btn.onclick = (e) => {
       e.stopPropagation();
-      const wasHidden = pop.hidden;
-      this.querySelectorAll('[data-swatch-pop]').forEach(p => { p.hidden = true; });
-      pop.hidden = !wasHidden;
-      if (!pop.hidden) hexIn.value = this.getCustom()[key] || '#3b82f6';
+      const willOpen = pop.hidden;
+      this.querySelectorAll('[data-swatch-pop]').forEach(p => { p.hidden = true; p.style.display = 'none'; });
+      setOpen(willOpen);
+      if (willOpen) hexIn.value = this.getCustom()[key] || '#3b82f6';
     };
-    document.addEventListener('pointerdown', (e) => { if (!host.contains(e.target)) pop.hidden = true; });
+    document.addEventListener('pointerdown', (e) => { if (!host.contains(e.target)) setOpen(false); });
   }
 
   renderStyleGrid() {

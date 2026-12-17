@@ -1,6 +1,7 @@
 """Galeria de papéis de parede do usuário (/api/paje/wallpapers) com busca, paginação e upload."""
 from __future__ import annotations
 
+import json
 import math
 import pwd
 import re
@@ -102,6 +103,21 @@ async def upload_wallpaper(file: UploadFile = File(...)):
             "custom": True,
         },
     }
+
+
+@router.get("/animated/{app_id}")
+def animated_wallpaper_meta(app_id: str):
+    clean = Path(app_id).name
+    if clean != app_id or ".." in app_id:
+        raise HTTPException(400, "Aplicativo inválido.")
+    for base in (Path("/usr/tribo/apps"), Path("/usr/local/share/tribo/apps")):
+        meta_file = base / clean / "wallpaper.json"
+        if meta_file.is_file():
+            try:
+                return json.loads(meta_file.read_text(encoding="utf-8"))
+            except Exception:
+                return {}
+    return {}
 
 
 @router.get("/file/{fname}")

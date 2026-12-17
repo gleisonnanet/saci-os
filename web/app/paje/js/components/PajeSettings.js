@@ -250,7 +250,7 @@ async function mountWallpaper(host, lang) {
       for (const app of animated) {
         animSelect.add(new Option(app.nome || app.id, app.id));
         try {
-          const mRes = await fetch(`${origin}/app/${encodeURIComponent(app.id)}/wallpaper.json`, { cache: 'no-store' });
+          const mRes = await fetch(`/api/paje/wallpapers/animated/${encodeURIComponent(app.id)}`, { cache: 'no-store' });
           if (mRes.ok) metaById.set(app.id, await mRes.json());
         } catch { /* metadados opcionais */ }
       }

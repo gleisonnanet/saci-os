@@ -117,7 +117,7 @@ export class PajeDesktop {
     let query = '?mode=wallpaper';
     let hash = '';
     try {
-      const res = await fetch(`${origin}/app/${encodeURIComponent(animId)}/wallpaper.json`, { cache: 'no-store' });
+      const res = await fetch(`/api/paje/wallpapers/animated/${encodeURIComponent(animId)}`, { cache: 'no-store' });
       if (res.ok) {
         const meta = await res.json();
         if (typeof meta.entrada === 'string' && !meta.entrada.includes('..')) entry = meta.entrada;
