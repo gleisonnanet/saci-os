@@ -311,7 +311,9 @@ def read():
                 primary.update(display())
                 if primary.get("driver") == "scfb" and Path("/etc/saci-desktop").exists():
                     primary["firmware"] = firmware_settings()
+            vm_guest = subprocess.run(["/sbin/sysctl", "-n", "kern.vm_guest"], capture_output=True, text=True).stdout.strip()
             return {**primary, "telas": screens,
+                    "vm_guest": vm_guest if vm_guest and vm_guest != "none" else "",
                     "teste": pending[0] if pending else None}
         except (OSError, RuntimeError, subprocess.SubprocessError) as err:
             raise HTTPException(503, str(err))
@@ -393,6 +395,22 @@ def confirm(request: Request, teste: str):
         pending[2].cancel()
         pending = None
         return {"ok": True}
+
+
+@router.post("/reverter")
+def revert_now(request: Request, teste: str = ""):
+    global pending
+    local(request)
+    with lock:
+        if not pending:
+            return {"ok": True, "reverted": False}
+        if teste and pending[0] != teste:
+            raise HTTPException(409, "O teste já terminou")
+        token, previous, timer = pending
+        timer.cancel()
+        pending = None
+    apply_layout(previous)
+    return {"ok": True, "reverted": True}
 
 
 def outputs(report):

@@ -314,7 +314,7 @@ RELEASE
 # Other virtual terminals remain available for native recovery.
 sed -i '' '/^ttyv0[[:space:]]/s/[[:space:]]onifexists[[:space:]]/ off /' "$target/etc/ttys"
 sed -i '' 's|http://127.0.0.1:8000/");|http://127.0.0.1:8000/desktop/");|' "$target/usr/local/share/saci-installer/saci-xsession.sh"
-printf 'webcamd_enable="YES"\nwebcamd_group="video"\nsaci_kiosk_enable="YES"\nifconfig_DEFAULT="DHCP"\ndbus_enable="YES"\n' >> "$target/etc/rc.conf"
+printf 'background_fsck="NO"\nfsck_y_enable="YES"\nwebcamd_enable="YES"\nwebcamd_group="video"\nsaci_kiosk_enable="YES"\nifconfig_DEFAULT="DHCP"\ndbus_enable="YES"\n' >> "$target/etc/rc.conf"
 # O base.txz traz root sem senha. Sem uma senha escolhida pelo usuário,
 # o login de root fica desativado; o modo single-user continua disponível.
 chroot "$target" pw usermod -n root -w no

@@ -256,6 +256,29 @@ class TriboMonitor extends HTMLElement {
           gap: .45rem;
           grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
         }
+        tribo-monitor .tm-confirm-backdrop {
+          position: fixed; inset: 0; z-index: 9999;
+          background: rgba(5, 8, 15, .74); backdrop-filter: blur(6px);
+          display: flex; align-items: center; justify-content: center; padding: 1rem;
+        }
+        tribo-monitor .tm-confirm-modal {
+          width: min(460px, 100%);
+          background: var(--paje-color-surface, #141923);
+          border: 1px solid var(--paje-color-border, rgba(255,255,255,.16));
+          border-radius: var(--paje-radius-lg, 14px);
+          padding: 1.35rem;
+          box-shadow: 0 24px 64px rgba(0, 0, 0, .6);
+          display: grid; gap: .85rem;
+        }
+        tribo-monitor .tm-confirm-modal h3 { margin: 0; font-size: 1.05rem; }
+        tribo-monitor .tm-confirm-modal p { margin: 0; font-size: .88rem; color: var(--paje-color-text-muted, #94a3b8); line-height: 1.45; }
+        tribo-monitor .tm-confirm-countdown {
+          font-variant-numeric: tabular-nums; font-weight: 700;
+          color: var(--paje-color-primary, #3b82f6); font-size: .92rem;
+        }
+        tribo-monitor .tm-confirm-actions {
+          display: flex; justify-content: flex-end; gap: .6rem; flex-wrap: wrap; margin-top: .25rem;
+        }
         @media (max-width: 640px) {
           tribo-monitor .tm-grid { grid-template-columns: 1fr; }
           tribo-monitor .tm-slider-row { grid-template-columns: 1fr 52px; }
@@ -352,6 +375,18 @@ class TriboMonitor extends HTMLElement {
           <output class="tm-status" role="status"></output>
         </div>
       </div>
+
+      <div class="tm-confirm-backdrop" data-confirm-modal hidden role="dialog" aria-modal="true" aria-labelledby="tm-confirm-title">
+        <div class="tm-confirm-modal">
+          <h3 id="tm-confirm-title">Manter esta configuração de tela?</h3>
+          <p>Clique no botão <strong>Manter alteração</strong> com o mouse ou toque para confirmar. A tecla <strong>Enter</strong> não confirma esta ação por segurança.</p>
+          <div class="tm-confirm-countdown" data-confirm-countdown>Revertendo automaticamente em 20s…</div>
+          <div class="tm-confirm-actions">
+            <button type="button" class="paje-btn" data-revert-now>Reverter agora</button>
+            <button type="button" class="paje-btn paje-btn-primary" data-confirm-click tabindex="-1">${this.t.keep}</button>
+          </div>
+        </div>
+      </div>
     `;
 
     this.svg = this.querySelector('svg.tm-svg');
@@ -373,6 +408,12 @@ class TriboMonitor extends HTMLElement {
     this.test = this.querySelector('[data-test]');
     this.keep = this.querySelector('[data-keep]');
     this.note = this.querySelector('output');
+    this.confirmModal = this.querySelector('[data-confirm-modal]');
+    this.confirmCountdownEl = this.querySelector('[data-confirm-countdown]');
+    this.revertNowBtn = this.querySelector('[data-revert-now]');
+    this.confirmClickBtn = this.querySelector('[data-confirm-click]');
+    this.confirmDeadline = 0;
+    this.countdownTimer = null;
 
     for (const [k, label] of Object.entries(this.t.layouts)) {
       this.layout.add(new Option(label, k));
@@ -426,15 +467,70 @@ class TriboMonitor extends HTMLElement {
       }
       this.change('testar', payload);
     };
-    this.keep.onclick = () => this.change('confirmar', { teste: this.state.teste });
+    const blockKeyboardConfirm = (evt) => {
+      if (evt.key === 'Enter' || evt.key === ' ') {
+        evt.preventDefault();
+        evt.stopPropagation();
+      }
+    };
+    this.keep.setAttribute('tabindex', '-1');
+    this.keep.addEventListener('keydown', blockKeyboardConfirm);
+    this.confirmClickBtn.addEventListener('keydown', blockKeyboardConfirm);
+
+    const handlePointerConfirm = (evt) => {
+      // Só confirma por clique real (mouse/toque), nunca por Enter/teclado acidental
+      if (evt.detail === 0) {
+        evt.preventDefault();
+        return;
+      }
+      if (!this.token) return;
+      this.closeConfirmModal();
+      this.change('confirmar', { teste: this.token });
+    };
+    this.keep.onclick = handlePointerConfirm;
+    this.confirmClickBtn.onclick = handlePointerConfirm;
+    this.revertNowBtn.onclick = () => {
+      const tok = this.token || '';
+      this.closeConfirmModal();
+      this.change('reverter', tok ? { teste: tok } : {});
+    };
 
     this.bindFirmwareButtons();
     this.bindSvgPointerEvents();
     this.test.disabled = true;
   }
 
+  openConfirmModal() {
+    if (!this.confirmModal) return;
+    if (this.confirmModal.hidden) {
+      this.confirmDeadline = Date.now() + 20000;
+      this.confirmModal.hidden = false;
+      // Foca em "Reverter agora" por segurança: se o usuário apertar Enter no escuro, reverte!
+      setTimeout(() => this.revertNowBtn?.focus(), 20);
+    }
+    clearInterval(this.countdownTimer);
+    const tick = () => {
+      const left = Math.max(0, Math.ceil((this.confirmDeadline - Date.now()) / 1000));
+      if (this.confirmCountdownEl) {
+        this.confirmCountdownEl.textContent = left > 0
+          ? `Revertendo automaticamente em ${left}s…`
+          : 'Restaurando configuração anterior…';
+      }
+      if (left <= 0) clearInterval(this.countdownTimer);
+    };
+    tick();
+    this.countdownTimer = setInterval(tick, 500);
+  }
+
+  closeConfirmModal() {
+    clearInterval(this.countdownTimer);
+    this.countdownTimer = null;
+    if (this.confirmModal) this.confirmModal.hidden = true;
+  }
+
   disconnectedCallback() {
     clearTimeout(this.timer);
+    clearInterval(this.countdownTimer);
   }
 
   bindFirmwareButtons() {
@@ -794,8 +890,16 @@ class TriboMonitor extends HTMLElement {
       }
 
       this.token = data.teste;
+      this.vmGuest = data.vm_guest || '';
+      const kmsBtn = this.querySelector('[data-activate-kms]');
+      if (kmsBtn) kmsBtn.hidden = !!this.vmGuest;
       this.showScreen();
-      if (data.teste && this.isConnected) this.timer = setTimeout(() => this.refresh(), 1000);
+      if (data.teste) {
+        this.openConfirmModal();
+        if (this.isConnected) this.timer = setTimeout(() => this.refresh(), 1000);
+      } else {
+        this.closeConfirmModal();
+      }
     } catch (err) {
       this.note.textContent = err.message;
       this.test.disabled = true;
