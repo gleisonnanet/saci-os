@@ -478,3 +478,242 @@
   .tribo-step { border-right: 0; border-bottom: 1px solid var(--paje-color-border); }
   .tribo-step:last-child { border-bottom: 0; }
 }
+
+/* --- 14. TOASTER (EMPILHÁVEL COM BARRA DE TEMPO) --- */
+.tribo-toaster {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 90;
+  display: grid;
+  gap: 10px;
+  width: min(360px, calc(100vw - 24px));
+  pointer-events: none;
+}
+.tribo-toast {
+  pointer-events: auto;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--paje-radius-md, 10px);
+  background: var(--paje-color-surface);
+  border: 1px solid var(--paje-color-border);
+  border-left: 4px solid var(--paje-color-primary);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, .38);
+  font-size: 0.86rem;
+  animation: tribo-toast-in .2s ease;
+}
+.tribo-toast.info    { border-left-color: var(--paje-color-info, #3b82f6); }
+.tribo-toast.success { border-left-color: var(--paje-color-success, #22c55e); }
+.tribo-toast.warning { border-left-color: var(--paje-color-warning, #f59e0b); }
+.tribo-toast.danger  { border-left-color: var(--paje-color-danger, #ef4444); }
+.tribo-toast-body { flex: 1; min-width: 0; }
+.tribo-toast-body strong { display: block; font-size: 0.88rem; margin-bottom: 2px; }
+.tribo-toast-body small { color: var(--paje-color-text-muted); display: block; }
+.tribo-toast-close {
+  background: transparent; border: 0; padding: 2px 6px; min-height: 0;
+  color: var(--paje-color-text-muted); cursor: pointer; font-size: 1rem;
+}
+.tribo-toast-bar {
+  position: absolute; left: 0; bottom: 0; height: 3px; width: 100%;
+  background: currentColor; opacity: .35;
+  transform-origin: left;
+  animation: tribo-toast-bar 4s linear forwards;
+}
+@keyframes tribo-toast-in { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes tribo-toast-bar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+/* --- 15. TABS HORIZONTAIS & TABS VERTICAIS --- */
+.tribo-tabs-vertical {
+  display: grid;
+  grid-template-columns: 190px 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+.tribo-tabs-vertical-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-right: 1px solid var(--paje-color-border);
+  padding-right: 10px;
+}
+.tribo-tabs-vertical-bar .tribo-tab-btn {
+  justify-content: flex-start;
+  text-align: left;
+  border-bottom: 0;
+  border-left: 3px solid transparent;
+  border-radius: var(--paje-radius-sm, 6px);
+  margin-bottom: 0;
+}
+.tribo-tabs-vertical-bar .tribo-tab-btn.active {
+  border-left-color: var(--paje-color-primary);
+  background: color-mix(in srgb, var(--paje-color-primary) 12%, transparent);
+}
+@media (max-width: 640px) {
+  .tribo-tabs-vertical { grid-template-columns: 1fr; }
+  .tribo-tabs-vertical-bar {
+    flex-direction: row; overflow-x: auto;
+    border-right: 0; border-bottom: 1px solid var(--paje-color-border);
+    padding-right: 0; padding-bottom: 8px;
+  }
+  .tribo-tabs-vertical-bar .tribo-tab-btn { border-left: 0; border-bottom: 2px solid transparent; }
+  .tribo-tabs-vertical-bar .tribo-tab-btn.active { border-bottom-color: var(--paje-color-primary); }
+}
+
+/* --- 16. TIMELINE VERTICAL & HORIZONTAL --- */
+.tribo-timeline {
+  position: relative;
+  display: grid;
+  gap: 14px;
+  padding-left: 26px;
+}
+.tribo-timeline::before {
+  content: "";
+  position: absolute;
+  top: 6px; bottom: 6px; left: 9px;
+  width: 2px;
+  background: var(--paje-color-border);
+}
+.tribo-tl-item {
+  position: relative;
+  padding: 10px 14px;
+  background: var(--paje-color-surface-alt);
+  border: 1px solid var(--paje-color-border);
+  border-radius: var(--paje-radius-md, 10px);
+}
+.tribo-tl-dot {
+  position: absolute;
+  left: -24px; top: 14px;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: var(--paje-color-surface);
+  border: 3px solid var(--paje-color-border);
+}
+.tribo-tl-item.done .tribo-tl-dot   { background: var(--paje-color-success, #22c55e); border-color: var(--paje-color-success, #22c55e); }
+.tribo-tl-item.active .tribo-tl-dot { background: var(--paje-color-primary); border-color: var(--paje-color-primary); box-shadow: 0 0 0 4px color-mix(in srgb, var(--paje-color-primary) 28%, transparent); }
+.tribo-tl-item.error .tribo-tl-dot  { background: var(--paje-color-danger, #ef4444); border-color: var(--paje-color-danger, #ef4444); }
+.tribo-tl-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+.tribo-tl-time { font-size: 0.74rem; color: var(--paje-color-text-muted); font-family: var(--paje-font-mono); }
+
+.tribo-timeline-h {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(150px, 1fr);
+  gap: 0;
+  overflow-x: auto;
+  padding: 8px 0 4px;
+}
+.tribo-tlh-step {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 6px;
+  padding: 0 10px;
+}
+.tribo-tlh-step::before {
+  content: "";
+  position: absolute;
+  top: 13px; left: 0; right: 0;
+  height: 2px;
+  background: var(--paje-color-border);
+  z-index: 0;
+}
+.tribo-tlh-step:first-child::before { left: 50%; }
+.tribo-tlh-step:last-child::before  { right: 50%; }
+.tribo-tlh-step.done::before { background: var(--paje-color-success, #22c55e); }
+.tribo-tlh-node {
+  position: relative; z-index: 1;
+  width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 0.78rem; font-weight: 700;
+  background: var(--paje-color-surface);
+  border: 2px solid var(--paje-color-border);
+  color: var(--paje-color-text-muted);
+}
+.tribo-tlh-step.done .tribo-tlh-node   { background: var(--paje-color-success, #22c55e); border-color: transparent; color: #fff; }
+.tribo-tlh-step.active .tribo-tlh-node { background: var(--paje-color-primary); border-color: transparent; color: var(--paje-color-on-primary, #fff); box-shadow: 0 0 0 4px color-mix(in srgb, var(--paje-color-primary) 26%, transparent); }
+
+/* --- 17. BLUEPRINT NODE GRAPH (ESTILO UNREAL ENGINE) --- */
+.tribo-blueprint {
+  position: relative;
+  width: 100%;
+  height: 360px;
+  overflow: hidden;
+  border-radius: var(--paje-radius-lg, 14px);
+  border: 1px solid var(--paje-color-border);
+  background-color: var(--paje-color-bg);
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--paje-color-border) 35%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--paje-color-border) 35%, transparent) 1px, transparent 1px),
+    linear-gradient(to right, color-mix(in srgb, var(--paje-color-border) 18%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--paje-color-border) 18%, transparent) 1px, transparent 1px);
+  background-size: 80px 80px, 80px 80px, 20px 20px, 20px 20px;
+  user-select: none;
+  touch-action: none;
+}
+.tribo-bp-wires {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.tribo-bp-node {
+  position: absolute;
+  width: 195px;
+  border-radius: var(--paje-radius-md, 10px);
+  background: color-mix(in srgb, var(--paje-color-surface) 94%, transparent);
+  border: 1px solid var(--paje-color-border);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .35);
+  overflow: hidden;
+  cursor: grab;
+}
+.tribo-bp-node:active { cursor: grabbing; box-shadow: 0 14px 34px rgba(0, 0, 0, .5); }
+.tribo-bp-head {
+  padding: 6px 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.tribo-bp-node.red .tribo-bp-head   { background: linear-gradient(90deg, #dc2626, #991b1b); }
+.tribo-bp-node.green .tribo-bp-head { background: linear-gradient(90deg, #16a34a, #166534); }
+.tribo-bp-node.blue .tribo-bp-head  { background: linear-gradient(90deg, #2563eb, #1e40af); }
+.tribo-bp-node.amber .tribo-bp-head { background: linear-gradient(90deg, #d97706, #92400e); }
+.tribo-bp-body {
+  padding: 8px 10px;
+  display: grid;
+  gap: 7px;
+  font-size: 0.76rem;
+}
+.tribo-bp-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tribo-bp-pin-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--paje-color-text);
+}
+.tribo-bp-pin {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  background: var(--paje-color-bg);
+  flex-shrink: 0;
+}
+.tribo-bp-pin.connected { background: currentColor; }
+.tribo-bp-pin.red   { color: #ef4444; }
+.tribo-bp-pin.green { color: #22c55e; }
+.tribo-bp-pin.blue  { color: #3b82f6; }
+
