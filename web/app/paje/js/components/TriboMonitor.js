@@ -331,19 +331,9 @@ class TriboMonitor extends HTMLElement {
         </div>
 
         <section class="tm-firmware" data-firmware hidden>
-          <div style="display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap">
-            <span>${this.t.fwCurrent}</span><strong data-fw-current></strong>
-          </div>
-          <div style="display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap" data-fw-boot hidden>
-            <span>${this.t.fwBoot}</span><strong></strong>
-          </div>
-          <strong>${this.t.fwMax}</strong>
-          <div class="tm-efi-options" role="group" aria-label="${this.t.fwMax}"></div>
-          <small data-fw-note role="status" hidden></small>
-          <p style="margin:0;font-size:.84rem;color:var(--paje-color-text-muted)">${this.t.fwDesc}</p>
+          <p style="margin:0;font-size:.86rem;color:var(--paje-color-text-muted)" data-fw-desc>Driver de vídeo acelerado (KMS) não está ativo. Ative para liberar todas as resoluções e múltiplos monitores em tempo real.</p>
           <div class="tm-btn-group">
-            <button type="button" class="paje-btn paje-btn-primary" data-save-fw>${this.t.fwSave}</button>
-            <button type="button" class="paje-btn paje-btn-secondary" data-activate-kms>${this.t.fwKms}</button>
+            <button type="button" class="paje-btn paje-btn-primary" data-activate-kms>${this.t.fwKms}</button>
           </div>
         </section>
 
@@ -534,36 +524,21 @@ class TriboMonitor extends HTMLElement {
   }
 
   bindFirmwareButtons() {
-    const save = this.querySelector('[data-save-fw]');
     const kmsBtn = this.querySelector('[data-activate-kms]');
-    save.onclick = async () => {
-      save.disabled = true;
-      this.optionsBox.inert = true;
-      try {
-        const res = await fetch('/api/paje/tela/firmware?' + new URLSearchParams({ limite: this.limit }), { method: 'POST' });
-        if (!res.ok) throw Error((await res.json()).detail);
-        const saved = await res.json();
-        this.renderLimits(saved);
-        this.showBoot(saved);
-        this.note.textContent = this.t.fwSaved;
-      } catch (err) {
-        this.note.textContent = err.message;
-      } finally {
-        save.disabled = false;
-        this.optionsBox.inert = false;
-      }
-    };
+    if (!kmsBtn) return;
     kmsBtn.onclick = async () => {
-      kmsBtn.disabled = save.disabled = true;
+      kmsBtn.disabled = true;
       try {
         const res = await fetch('/api/paje/tela/ativar-driver', { method: 'POST' });
         if (!res.ok) throw Error((await res.json()).detail);
         const out = await res.json();
-        this.note.textContent = out.recarregando ? 'Recarregando sessão gráfica com driver KMS…' : this.t.fwSaved;
+        this.note.textContent = out.recarregando
+          ? 'Testando driver de vídeo (KMS)… Se não confirmar, voltará automaticamente.'
+          : 'Driver de vídeo atualizado.';
       } catch (err) {
         this.note.textContent = err.message;
       } finally {
-        kmsBtn.disabled = save.disabled = false;
+        kmsBtn.disabled = false;
       }
     };
   }
@@ -913,15 +888,11 @@ class TriboMonitor extends HTMLElement {
     const data = { ...found, teste: this.token };
     this.state = data;
     this.margins.hidden = !data.limites;
-    this.firmware.hidden = !data.firmware;
-    this.modeGrid.hidden = !!data.firmware;
-    this.test.hidden = !!data.firmware;
-
-    if (data.firmware) {
-      this.querySelector('[data-fw-current]').textContent = (data.geometria || '').replace('x', ' × ');
-      this.renderLimits(data.firmware);
-      this.showBoot(data.firmware);
-    }
+    // Nunca esconder os controles de resolução nem mostrar "Salvar para o próximo boot".
+    // Em hardware real sem KMS (scfb), exibe apenas o botão para ativar o driver KMS agora.
+    this.firmware.hidden = !data.firmware || !!this.vmGuest;
+    this.modeGrid.hidden = false;
+    this.test.hidden = false;
 
     if (data.limites) {
       for (const [axis, input] of [['h', this.horizontal], ['v', this.vertical]]) {
@@ -950,10 +921,10 @@ class TriboMonitor extends HTMLElement {
     this.test.disabled = !!data.teste || (!data.limites && this.screens.length === 1 && this.mode.disabled && this.orientation.disabled && this.rate.disabled);
     this.keep.hidden = !data.teste;
 
-    this.note.textContent = data.firmware
-      ? 'UEFI · SCFB'
-      : data.teste
-        ? this.t.confirmNote
+    this.note.textContent = data.teste
+      ? this.t.confirmNote
+      : this.vmGuest && data.driver === 'scfb'
+        ? `Vídeo virtual (${this.vmGuest}) · ${(data.geometria || '').replace('x', ' × ')} · Resolução definida pelo framebuffer da VM`
         : `${data.driver || data.saida} · ${(data.geometria || '').replace('x', ' × ')}${orientacoes.length <= 1 ? ' · ' + this.t.rotDriverNote : ''}`;
 
     this.renderSvg();
