@@ -40,7 +40,7 @@ function buildSeed() {
   });
 
   const videos = [
-    video('vd-desktop', 'Demonstração do Desktop Pajé', {
+    video('vd-desktop', 'Demonstração do Desktop Tribo', {
       collection: 'Institucional',
       duration: 84,
       poster: `${ART}/paje_default.png`,

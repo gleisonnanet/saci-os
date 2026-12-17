@@ -1,0 +1,25 @@
+{
+  "loja": {
+    "nome": "Loja",
+    "categoria": "Sistema",
+    "descricao": "descoberta, instalação e atualização de aplicativos do Tribo OS.",
+    "versao": "0.1.10",
+    "licenca": "BSD-2-Clause",
+    "sha256": "2248fe89b0cfd4c28f7cf8b5f54b7146dc2fc2d40cd7ff837f978b24867d36a2",
+    "publicador": "tribo-os",
+    "repositorio": "tribo-os/loja",
+    "commit": "8fe4c4fad172b385f791050d37b0b02a2a46453c",
+    "id": "tribo-os--1d896a7847da4ce6a3f21f912ba36992",
+    "uuid": "1d896a78-47da-4ce6-a3f21f912ba36992",
+    "tipo": "sistema",
+    "servicos": [
+      "app.store"
+    ],
+    "dependencias": [],
+    "permissoes": [
+      "packages.manage"
+    ],
+    "entrada": "index.html",
+    "modulo": null
+  }
+}

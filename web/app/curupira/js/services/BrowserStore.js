@@ -30,14 +30,14 @@ function buildSeed() {
       { id: 'bk-uirapuru', title: 'Uirapuru', url: '../UirapuruPlayer/index.html', folder: 'Saci OS' },
       { id: 'bk-boitata', title: 'Boitatá', url: '../BoitatáPlayer/index.html', folder: 'Saci OS' },
       { id: 'bk-tupa', title: 'Tupã', url: '../TupãMail/index.html', folder: 'Saci OS' },
-      { id: 'bk-ui', title: 'Pajé UI', url: '../../paje-ui/index.html', folder: 'Saci OS' },
+      { id: 'bk-ui', title: 'Tribo UI', url: '../../paje-ui/index.html', folder: 'Saci OS' },
       { id: 'bk-exemplo', title: 'Exemplo', url: 'https://example.com', folder: 'Web' }
     ],
     history: [
       { id: 'h-1', title: 'Saci', url: '../saci/index.html', date: hoursAgo(1) },
       { id: 'h-2', title: 'Uirapuru', url: '../UirapuruPlayer/index.html', date: hoursAgo(3) },
       { id: 'h-3', title: 'Tupã', url: '../TupãMail/index.html', date: hoursAgo(6) },
-      { id: 'h-4', title: 'Pajé UI', url: '../../paje-ui/index.html', date: daysAgo(1) },
+      { id: 'h-4', title: 'Tribo UI', url: '../../paje-ui/index.html', date: daysAgo(1) },
       { id: 'h-5', title: 'Boitatá', url: '../BoitatáPlayer/index.html', date: daysAgo(2) }
     ],
     settings: {

@@ -3,9 +3,11 @@
 
 <head>
   <meta charset="UTF-8">
+  <meta name="tribo-services" content="console">
+  <script src="/app/paje/console.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Saci OS — Área de Trabalho</title>
-  <meta name="description" content="A concha do Saci OS: modo desktop com janelas e modo futurista com menu circular e HUD de telemetria real.">
+  <title>Tribo OS — Área de Trabalho</title>
+  <meta name="description" content="A concha do Tribo OS: modo desktop com janelas e modo futurista com menu circular e HUD de telemetria real.">
   <link rel="icon" href="/marca/logo.png" type="image/png">
 
   <!-- Design system do Pajé -->
@@ -35,9 +37,10 @@
     <!-- Modo desktop: menu de aplicações e painel -->
     <paje-launcher></paje-launcher>
     <paje-panel></paje-panel>
+    <paje-topbar></paje-topbar>
+    <paje-search></paje-search>
 
     <!-- Administração do sistema: vale nos dois modos -->
-    <paje-settings></paje-settings>
   </div>
 
   <!--
@@ -56,7 +59,12 @@
   }
   </script>
 
+  <script type="module" src="/app/paje/js/screen-cover.js"></script>
+  <script type="module" src="/app/paje/js/components/BeethovenRecorder.js"></script>
+  <script type="module" src="/app/paje/js/services/VoiceBridge.js"></script>
   <script type="module" src="/app/paje/js/desktop.js"></script>
+<script src="/app/paje/dev-reload.js"></script>
+<script type="module" src="/app/paje/js/tribo-cursor.js"></script>
 </body>
 
 </html>

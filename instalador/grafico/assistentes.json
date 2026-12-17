@@ -1,0 +1,6 @@
+{
+  "muse": {"nome":"Muse · Meta","url":"https://muse.ai/"},
+  "claude": {"nome":"Claude","url":"https://claude.ai/"},
+  "chatgpt": {"nome":"ChatGPT","url":"https://chatgpt.com/"},
+  "gemini": {"nome":"Gemini","url":"https://gemini.google.com/"}
+}

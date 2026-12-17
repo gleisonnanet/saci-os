@@ -238,3 +238,10 @@ paje-settings.is-open .paje-settings {
 
   .paje-field output { text-align: left; }
 }
+.paje-wallpaper-picker{position:relative;min-width:0}
+.paje-wallpaper-picker button{display:block;text-align:left;width:100%;min-height:30px;padding:var(--paje-space-1) var(--paje-space-2);border-radius:var(--paje-radius-sm);color:var(--paje-color-text);cursor:pointer}
+.paje-wallpaper-picker>[data-wallpaper-toggle]{border:1px solid var(--desk-line);background:var(--desk-sunken)}
+.paje-wallpaper-picker>[data-wallpaper-toggle]::after{content:'⌄';float:right}
+.paje-wallpaper-options{position:absolute;z-index:20;inset:100% 0 auto;padding:4px;background:var(--paje-color-surface-elevated);border:1px solid var(--desk-line);border-radius:var(--paje-radius-md);box-shadow:0 8px 20px #0005}
+.paje-wallpaper-options[hidden]{display:none}
+.paje-wallpaper-options button:hover,.paje-wallpaper-options button[aria-pressed="true"]{background:var(--desk-hover-strong)}

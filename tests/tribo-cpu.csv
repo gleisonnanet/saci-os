@@ -1,0 +1,19 @@
+modelo,pergunta,esperado,cidade_esperada,escolhido,cidade,JSON_valido,acao_correta,exato,TTFT_s,total_s,tokens_s,RSS_final_KiB
+Qwen3-0.6B-Q8_0,How much disk space is free?,storage,local,storage,local,True,True,True,3.588,5.273,11.23808061075222,1322488
+Qwen3-0.6B-Q8_0,¿Qué hora es en Madrid?,clock,Madrid,clock,Madrid,True,True,True,1.507,3.221,11.51548167931155,1322488
+Qwen3-0.6B-Q8_0,Há quanto tempo está ligado?,uptime,local,uptime,local,True,True,True,1.719,3.299,10.905848501187428,1322488
+Qwen3-0.6B-Q8_0,Qual o horário em Tóquio?,clock,Tokyo,clock,Tokyo,True,True,True,1.822,3.258,11.280946809865751,1322488
+Qwen3-0.6B-Q8_0,Espacio disponible en el disco,storage,local,storage,local,True,True,True,1.457,3.074,11.597521470491499,1322488
+Qwen3-0.6B-Q8_0,Tell me a joke,chat,local,chat,Lisboa,True,True,False,0.826,2.267,11.104294308216344,1322488
+Qwen3-1.7B-Q4_K_M,How much disk space is free?,storage,local,storage,local,True,True,True,9.702,13.052,5.027995158758947,1759740
+Qwen3-1.7B-Q4_K_M,¿Qué hora es en Madrid?,clock,Madrid,clock,Madrid,True,True,True,3.395,7.074,5.136444292158383,1759740
+Qwen3-1.7B-Q4_K_M,Há quanto tempo está ligado?,uptime,local,clock,São Paulo,True,False,False,3.34,7.14,4.999075171093348,1759740
+Qwen3-1.7B-Q4_K_M,Qual o horário em Tóquio?,clock,Tokyo,clock,Tokyo,True,True,True,3.656,7.392,5.053616675704585,1759740
+Qwen3-1.7B-Q4_K_M,Espacio disponible en el disco,storage,local,storage,local,True,True,True,2.851,6.224,5.077500427779411,1759740
+Qwen3-1.7B-Q4_K_M,Tell me a joke,chat,local,chat,London,True,True,False,2.745,6.145,4.996372871218013,1759740
+Qwen3-1.7B-Q8_0,How much disk space is free?,storage,local,storage,local,True,True,True,10.793,14.802,4.511288855892034,2469092
+Qwen3-1.7B-Q8_0,¿Qué hora es en Madrid?,clock,Madrid,clock,Madrid,True,True,True,3.826,8.249,4.509733357505504,2469092
+Qwen3-1.7B-Q8_0,Há quanto tempo está ligado?,uptime,local,clock,São Paulo,True,False,False,4.275,8.689,4.492664170588532,2469092
+Qwen3-1.7B-Q8_0,Qual o horário em Tóquio?,clock,Tokyo,clock,Tokyo,True,True,True,4.135,8.587,4.492774215070225,2469092
+Qwen3-1.7B-Q8_0,Espacio disponible en el disco,storage,local,storage,local,True,True,True,3.223,7.175,4.57765567789522,2469092
+Qwen3-1.7B-Q8_0,Tell me a joke,chat,local,storage,London,True,False,False,2.253,5.876,4.415693374252092,2469092

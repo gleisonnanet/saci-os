@@ -1,3 +1,4 @@
+import {prefs,area,tileRect} from './WindowLayout.js';
 /**
  * Pajé Desktop — WindowManager
  *
@@ -15,8 +16,13 @@ export class WindowManager {
   constructor() {
     /** @type {Array<object>} */
     this.windows = [];
+    this.space=0;
+    this.spaceCount=2;
+    this.overview=false;
     this.activeId = null;
     this.topZ = 10;
+    this.graphicFailures=new Map();
+    this.graphicTimers=new Map();
   }
 
   get active() {
@@ -28,16 +34,30 @@ export class WindowManager {
   }
 
   /** Abre a aplicação; se já houver uma janela dela, apenas traz para frente. */
-  open(appId) {
+  open(appId, {newWindow=false} = {}) {
     const app = appById(appId);
+    if(location.protocol==='https:' && !this.replaying){
+      const previous=this.windows.find(win=>win.appId===appId);
+      if(previous && !(newWindow && app?.multiWindow)){
+        this.focus(previous.id);
+        return previous;
+      }
+      app?.openOnDevice?.();
+      return null;
+    }
     if (!app) {
       // Não é aplicação do Pajé: pode ser um programa da máquina.
       const programa = nativeById(appId);
       return programa ? this.openNative(programa) : null;
     }
 
-    const existing = this.windows.find(item => item.appId === appId);
-    if (existing) {
+    if(app.openOnDevice && !this.replaying){
+      app.openOnDevice();
+      return null;
+    }
+    const existing = this.windows.find(item => item.appId === appId && !this.replaying);
+    if (existing && !(newWindow && app.multiWindow)) {
+      if(existing.openingGraphic)return existing;
       if (existing.minimized) existing.minimized = false;
       this.focus(existing.id);
       return existing;
@@ -48,12 +68,14 @@ export class WindowManager {
     const offset = (this.windows.length % 6) * 28;
 
     const win = {
+      space:this.space,
       id: `w${sequence}`,
       appId,
       title: app.name,
       url: app.url,
       accent: app.accent,
       icon: app.icon,
+      openingGraphic:appId.startsWith('externo-'),
       x: 90 + offset,
       y: 70 + offset,
       width: Math.min(app.width, window.innerWidth - 160),
@@ -63,10 +85,30 @@ export class WindowManager {
       z: ++this.topZ
     };
 
+    if(prefs.opening==="center"){
+      const a=area();
+      win.x=a.x+Math.max(0,(a.width-win.width)/2);
+      win.y=a.y+Math.max(0,(a.height-win.height)/2);
+    }
+    if(!existing)globalEventBus.emit('tribo:window-opening',win);
     this.windows.push(win);
-    this.activeId = win.id;
+    this.graphicFailures.delete(appId);
+    if(win.openingGraphic){
+      this.graphicTimers.set(win.id,setTimeout(()=>this.graphicFailed(win.id,'A sessão gráfica demorou para responder. Tente novamente.'),75000));
+    }else this.activeId = win.id;
     this.emit();
     return win;
+  }
+
+  graphicReady(id){
+    const win=this.find(id);if(!win||!win.openingGraphic)return;
+    clearTimeout(this.graphicTimers.get(id));this.graphicTimers.delete(id);
+    win.openingGraphic=false;this.graphicFailures.delete(win.appId);this.focus(id);
+  }
+  graphicFailed(id,message){
+    const win=this.find(id);if(!win)return;
+    this.graphicFailures.set(win.appId,String(message||'Não foi possível iniciar o aplicativo.'));
+    this.close(id);
   }
 
   /* ---------------------------- janelas nativas ---------------------------- */
@@ -90,6 +132,7 @@ export class WindowManager {
     const offset = (this.windows.length % 6) * 28;
 
     const win = {
+      space:this.space,
       id: `w${sequence}`,
       appId: programa.id,
       kind: 'native',
@@ -221,20 +264,27 @@ export class WindowManager {
   }
 
   close(id) {
+    this.removeWindow(id);
+  }
+
+  removeWindow(id) {
     const win = this.find(id);
+    if(win)globalEventBus.emit('tribo:window-closing',win);
+    clearTimeout(this.graphicTimers.get(id));this.graphicTimers.delete(id);
     if (win?.kind === 'native' && win.conId) native.action(win.conId, 'close').catch(() => {});
 
     this.windows = this.windows.filter(item => item.id !== id);
     if (this.activeId === id) {
-      this.activeId = this.windows.at(-1)?.id || null;
+      this.activeId = [...this.windows].reverse().find(w=>w.space===this.space&&!w.minimized&&!w.openingGraphic)?.id || null;
     }
     this.emit();
   }
 
   focus(id) {
     const win = this.find(id);
-    if (!win) return;
+    if (!win || win.openingGraphic) return;
 
+    this.space=win.space;
     win.z = ++this.topZ;
     win.minimized = false;
     this.activeId = id;
@@ -268,7 +318,7 @@ export class WindowManager {
 
     win.minimized = true;
     if (this.activeId === id) {
-      this.activeId = this.windows.find(item => !item.minimized)?.id || null;
+      this.activeId = this.windows.find(item => item.space===this.space&&!item.minimized)?.id || null;
     }
     this.emit();
   }
@@ -281,9 +331,46 @@ export class WindowManager {
     this.focus(id);
   }
 
+  arrow(id,direction,shift){
+    const win=this.find(id);
+    if(!win||win.minimized)return;
+    if(!shift&&direction==='up'){
+      if(!win.maximized)this.toggleMaximize(id);
+      return;
+    }
+    if(!shift&&direction==='down'){
+      if(win.maximized)this.toggleMaximize(id);
+      else this.toggleMinimize(id);
+      return;
+    }
+    if(!prefs.snap)return;
+    const old=win.tile;
+    let target={up:'top',down:'bottom',left:'left',right:'right'}[direction];
+    if(shift&&old?.includes('-')){
+      const [row,col]=old.split('-');
+      target=['up','down'].includes(direction)?target+'-'+col:row+'-'+target;
+    }
+    win.maximized=false;
+    if(shift&&old&&old!==target){
+      const other=this.windows.filter(w=>w!==win&&w.space===this.space&&!w.minimized&&!w.maximized&&w.tile===target)
+        .sort((a,b)=>b.z-a.z)[0];
+      if(other)Object.assign(other,tileRect(old),{tile:old});
+    }
+    Object.assign(win,tileRect(target),{tile:target});
+    this.focus(id);
+  }
+
+  snap(id,tile){
+    const win=this.find(id);
+    if(!win||win.maximized)return;
+    Object.assign(win,tileRect(tile),{tile});
+    this.emit();
+  }
+
   move(id, x, y) {
     const win = this.find(id);
     if (!win || win.maximized) return;
+    win.tile=null;
     win.x = x;
     win.y = y;
   }
@@ -291,8 +378,9 @@ export class WindowManager {
   resize(id, width, height) {
     const win = this.find(id);
     if (!win || win.maximized) return;
-    win.width = Math.max(360, width);
-    win.height = Math.max(240, height);
+    win.tile=null;
+    win.width = Math.max(win.appId === "terminal" ? Math.min(780, innerWidth) : 360, width);
+    win.height = Math.max(win.appId === "terminal" ? Math.min(540, innerHeight-40) : 240, height);
   }
 
   setTitle(id, title) {
@@ -314,7 +402,50 @@ export class WindowManager {
     this.emit();
   }
 
+  changeSpace({action,target=0,key}){
+    if(!Number.isInteger(target)||target<0||target>=this.spaceCount)return;
+    const w=this.find(key);
+    switch(action){
+      case 'show':this.overview=true;break;
+      case 'hide':this.overview=false;break;
+      case 'select':this.space=target;this.overview=false;break;
+      case 'activate':
+        if(!w)return;
+        this.overview=false;
+        this.focus(key);
+        return;
+      case 'add':
+        if(this.spaceCount>=8)return;
+        this.spaceCount++;
+        break;
+      case 'move':
+        if(!w)return;
+        w.space=target;
+        break;
+      case 'remove':
+        if(this.spaceCount<=1)return;
+        for(const item of this.windows){
+          if(item.space>=target)item.space=Math.max(0,item.space-1);
+        }
+        if(this.space>=target)this.space=Math.max(0,this.space-1);
+        this.spaceCount--;
+        break;
+      default:return;
+    }
+    if(this.active?.space!==this.space)
+      this.activeId=this.windows.filter(item=>item.space===this.space&&!item.minimized&&!item.openingGraphic)
+        .sort((a,b)=>b.z-a.z)[0]?.id||null;
+    this.emit();
+  }
+
   emit() {
+    for(const w of this.windows){
+      if(!w.conId||w.minimized)continue;
+      const hidden=this.overview||w.space!==this.space;
+      if(hidden===!!w.spaceHidden)continue;
+      w.spaceHidden=hidden;
+      native.action(w.conId,hidden?'minimize':'restore').catch(()=>{});
+    }
     globalEventBus.emit('paje:windows', { manager: this });
   }
 }

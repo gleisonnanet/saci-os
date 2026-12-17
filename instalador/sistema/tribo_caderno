@@ -1,0 +1,14 @@
+#!/bin/sh
+# PROVIDE: tribo_caderno
+# REQUIRE: LOGIN
+# KEYWORD: shutdown
+. /etc/rc.subr
+name=tribo_caderno
+rcvar=tribo_caderno_enable
+load_rc_config "$name"
+: ${tribo_caderno_enable:=NO}
+pidfile=/var/run/tribo_caderno.pid
+command=/usr/sbin/daemon
+procname=/usr/local/libexec/tribo-silverbullet
+command_args="-u $tribo_caderno_owner -p $pidfile -o /var/log/tribo_caderno.log $procname -L 127.0.0.1 -p 3097 $tribo_caderno_data"
+run_rc_command "$1"

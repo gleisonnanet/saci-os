@@ -61,7 +61,7 @@ export class SaciFilePane extends PajeElement {
       <div class="saci-pane">
         <header class="saci-pane-header" id="pane-header" hidden>
           <paje-symbol name="folder" size="14"></paje-symbol>
-          <span class="saci-pane-path" id="pane-header-path">pajeWorkspace</span>
+          <span class="saci-pane-path" id="pane-header-path">Início</span>
           <button type="button" class="saci-pane-close" id="pane-close" title="Fechar painel">✕</button>
         </header>
 
@@ -88,7 +88,15 @@ export class SaciFilePane extends PajeElement {
     if (!body) return;
 
     body.classList.add('is-loading');
-    [this.entries, this.ancestors] = await Promise.all([this.fetchEntries(), this.fetchAncestors()]);
+    try {
+      [this.entries, this.ancestors] = await Promise.all([this.fetchEntries(), this.fetchAncestors()]);
+    } catch (error) {
+      this.entries = [];
+      this.ancestors = [];
+      body.textContent = error.message;
+      body.classList.remove('is-loading');
+      return;
+    }
     body.classList.remove('is-loading');
 
     this.renderEntries();
@@ -150,7 +158,7 @@ export class SaciFilePane extends PajeElement {
       header.hidden = !saciState.get('splitView');
       label.textContent = this.isVirtual
         ? VIRTUAL[this.currentPath].title
-        : workspaceFS.absolute(this.currentPath).replace('/home/gleison/kingLinux/', '');
+        : workspaceFS.absolute(this.currentPath);
     }
 
     const banner = this.querySelector('#pane-banner');
@@ -350,7 +358,7 @@ export class SaciFilePane extends PajeElement {
   /** Nesses casos, saber de onde o item veio vale mais que o tamanho. */
   metaFor(entry) {
     if (this.showsOrigin()) return entry.parent ? `~/${entry.parent}` : '~';
-    return entry.type === 'dir' ? pluralize(entry.childCount, 'item', 'itens') : formatBytes(entry.size);
+    return entry.type === 'dir' ? (entry.childCount == null ? 'Pasta' : pluralize(entry.childCount, 'item', 'itens')) : formatBytes(entry.size);
   }
 
   tileMarkup(entry, index) {
@@ -373,7 +381,7 @@ export class SaciFilePane extends PajeElement {
   }
 
   rowMarkup(entry, index, detailed) {
-    const size = entry.type === 'dir' ? pluralize(entry.childCount, 'item', 'itens') : formatBytes(entry.size);
+    const size = entry.type === 'dir' ? (entry.childCount == null ? 'Pasta' : pluralize(entry.childCount, 'item', 'itens')) : formatBytes(entry.size);
     const origin = this.showsOrigin() ? `<span class="saci-row-origin">${escapeHtml(entry.parent ? `~/${entry.parent}` : '~')}</span>` : '';
 
     return `
@@ -439,7 +447,7 @@ export class SaciFilePane extends PajeElement {
       total: this.entries.length,
       entries: this.selectedEntries(),
       // Todas as imagens da listagem alimentam o carrossel de capas.
-      gallery: this.entries.filter(entry => entry.type === 'file' && isImageLike(entry))
+      gallery: this.entries.filter(entry => entry.type === 'file' && (isImageLike(entry) || (entry.src && /\.pdf$/i.test(entry.name))))
     });
   }
 
@@ -498,6 +506,11 @@ export class SaciFilePane extends PajeElement {
 
   open(entry) {
     if (!entry) return;
+    if (this.isTrash) {
+      const bounds = this.getBoundingClientRect();
+      SaciContextMenu.open(bounds.left + bounds.width / 2, bounds.top + bounds.height / 2, this.contextItemsFor(entry));
+      return;
+    }
     if (entry.type === 'dir') {
       globalEventBus.emit('saci:pane-navigate', { paneId: this.paneId, path: entry.path });
     } else {
@@ -586,6 +599,16 @@ export class SaciFilePane extends PajeElement {
     this.listen(this.querySelector('#pane-close'), 'click', () => saciState.set('splitView', false));
 
     this.listen(body, 'pointerdown', () => this.focusPane());
+    this.listen(body, 'wheel', event => {
+      const column = event.target.closest('.saci-column');
+      if (!column || event.ctrlKey || event.shiftKey || event.deltaX || !event.deltaY) return;
+      if (column.scrollHeight > column.clientHeight) return;
+      const strip = column.parentElement;
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? strip.clientWidth : 1;
+      const before = strip.scrollLeft;
+      strip.scrollLeft += event.deltaY * unit;
+      if (strip.scrollLeft !== before) event.preventDefault();
+    }, { passive: false });
 
     this.listen(body, 'click', (event) => {
       const sortHead = event.target.closest('[data-sort]');

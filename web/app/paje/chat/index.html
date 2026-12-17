@@ -1,0 +1,18 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chat Tribo</title>
+<link rel="stylesheet" href="/paje-ui/css/paje.css"><link rel="stylesheet" href="chat.css?v=6">
+<header><strong>Chat Tribo</strong><select id="mode" aria-label="Modo de resposta"><option value="chat">Conversa</option><option value="guide">Guia offline</option></select><button id="clear">Nova conversa</button></header>
+<main aria-live="polite"></main>
+<footer>
+<div class="voice-settings"><label>Reconhecimento <select id="asr" aria-label="Reconhecimento de fala"><option value="vox">Vox</option><option value="whisper">Whisper</option></select></label>
+<label>Modelo <select id="model" aria-label="Modelo de conversa"><option value="qwen">Qwen</option><option value="lfm2">LFM2</option></select></label>
+<label>Voz <select aria-label="Motor de voz" id="engine"><option value="piper">Piper</option><option value="kokoro">Kokoro</option><option value="libra">Libra-TTS</option></select></label>
+<select aria-label="Idioma da voz" id="spoken"><option value="pt">PT-BR</option><option value="en">EN</option><option value="es">ES</option></select>
+<label><input type="checkbox" id="talk" checked> Conversa contínua</label></div>
+<small id="asr-info" hidden>Whisper transcreve ao fim da fala. Vox detecta interrupções em tempo real.</small><div id="examples"></div>
+<section class="conversation" data-phase="idle">
+<button type="button" id="mic" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/></svg><span>Iniciar microfone</span></button>
+<div role="status"><strong id="phase">Microfone desligado</strong><small id="voice">Fale quando quiser. Para interromper, diga “pare”.</small></div>
+</section><form><button type="button" id="wav">WAV</button><input type="file" hidden accept=".wav,audio/wav" id="upload"><input required maxlength="600" placeholder="Escreva uma mensagem" aria-label="Mensagem" autocomplete="off"><button id="send">Enviar ↑</button></form>
+<details><summary>Ensinar uma frase</summary><p>Vincule uma frase a uma consulta na sua conta. O resultado é calculado a cada uso.</p>
+<input id="phrase" maxlength="160" placeholder="Frase a memorizar"><select aria-label="Consulta"><option value="storage">Espaço livre</option><option value="clock">Hora local</option><option value="uptime">Tempo ligado</option><option value="forget">Esquecer frase</option></select><button id="save">Aplicar</button><output></output></details>
+</footer><script type="module" src="chat.js?v=voice33"></script></html>

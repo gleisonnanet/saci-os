@@ -48,7 +48,7 @@ export class PajeVoice extends PajeElement {
         <span class="paje-scope-label" data-label>sem sinal</span>
 
         <div class="paje-voice-log" data-log>
-          <p class="paje-voice-turn is-system">pergunte ao Pajé sobre a máquina.</p>
+          <p class="paje-voice-turn is-system">pergunte ao Tribo sobre a máquina.</p>
         </div>
 
         <form class="paje-voice-bar" data-form>
@@ -205,7 +205,7 @@ export class PajeVoice extends PajeElement {
     const modelos = await agent.models();
 
     if (!modelos.length) {
-      select.innerHTML = `<option>${escapeHtml(agent.model)}</option>`;
+      select.innerHTML = `<option>Ollama indisponível ou não configurado</option>`;
       select.disabled = true;
       return;
     }

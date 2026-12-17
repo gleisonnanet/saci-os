@@ -54,6 +54,42 @@ const EXTENSION_MAP = {
   odp: ['mime-presentation', 'Apresentação ODF', 'sheet'],
 
   // Imagens
+  'tif': ['mime-image', 'TIFF', 'image'],
+  'jp2': ['mime-image', 'JPEG 2000', 'image'],
+  'pgm': ['mime-image', 'PGM', 'image'],
+  'ppm': ['mime-image', 'PPM', 'image'],
+  'mjpg': ['mime-video', 'MJPEG', 'media'],
+  'wmv': ['mime-video', 'WMV', 'media'],
+  'mpg': ['mime-video', 'MPEG', 'media'],
+  '3gp': ['mime-video', '3GP', 'media'],
+  'au': ['mime-audio', 'AU', 'media'],
+  'aif': ['mime-audio', 'AIFF', 'media'],
+  'aac': ['mime-audio', 'AAC', 'media'],
+  dds: ['mime-image', 'DDS', 'image'],
+  avif: ['mime-image', 'AVIF', 'image'],
+  dng: ['mime-image', 'DNG', 'image'],
+  heic: ['mime-image', 'HEIC', 'image'],
+  cr2: ['mime-image', 'CR2', 'image'],
+  nef: ['mime-image', 'NEF', 'image'],
+  tga: ['mime-image', 'TGA', 'image'],
+  ora: ['mime-image', 'ORA', 'image'],
+  mpc: ['mime-audio', 'MPC', 'media'],
+  wv: ['mime-audio', 'WV', 'media'],
+  ape: ['mime-audio', 'APE', 'media'],
+  aifc: ['mime-audio', 'AIFC', 'media'],
+  mka: ['mime-audio', 'MKA', 'media'],
+  wma: ['mime-audio', 'WMA', 'media'],
+  opus: ['mime-audio', 'OPUS', 'media'],
+  caf: ['mime-audio', 'CAF', 'media'],
+  amr: ['mime-audio', 'AMR', 'media'],
+  ac3: ['mime-audio', 'AC3', 'media'],
+  spx: ['mime-audio', 'SPX', 'media'],
+  ogv: ['mime-video', 'OGV', 'media'],
+  m4v: ['mime-video', 'M4V', 'media'],
+  dv: ['mime-video', 'DV', 'media'],
+  mxf: ['mime-video', 'MXF', 'media'],
+  flv: ['mime-video', 'FLV', 'media'],
+  vob: ['mime-video', 'VOB', 'media'],
   png: ['mime-image', 'Imagem PNG', 'image'],
   jpg: ['mime-image', 'Imagem JPEG', 'image'],
   jpeg: ['mime-image', 'Imagem JPEG', 'image'],
@@ -170,6 +206,12 @@ export function extensionOf(name = '') {
   return clean.slice(idx + 1).toLowerCase();
 }
 
+function mediaMapping(entry) {
+  const extension = extensionOf(entry.name);
+  if (extension === 'ts' && entry.src) return ['mime-video', 'MPEG Transport Stream', 'video'];
+  return EXTENSION_MAP[extension];
+}
+
 /**
  * Nome do ícone Pajé para uma entrada.
  * @param {{name: string, type: string, path?: string, icon?: string}} entry
@@ -183,7 +225,7 @@ export function iconForEntry(entry) {
     return FOLDER_ICONS[key] || 'files';
   }
 
-  const mapped = EXTENSION_MAP[extensionOf(entry.name)];
+  const mapped = mediaMapping(entry);
   return mapped ? mapped[0] : 'mime-unknown';
 }
 
@@ -195,7 +237,7 @@ export function kindOf(entry) {
   if (!entry) return 'Desconhecido';
   if (entry.type === 'dir') return 'Pasta';
 
-  const mapped = EXTENSION_MAP[extensionOf(entry.name)];
+  const mapped = mediaMapping(entry);
   if (mapped) return mapped[1];
 
   const ext = extensionOf(entry.name);
@@ -209,7 +251,7 @@ export function kindOf(entry) {
 export function familyOf(entry) {
   if (!entry) return 'unknown';
   if (entry.type === 'dir') return 'folder';
-  const mapped = EXTENSION_MAP[extensionOf(entry.name)];
+  const mapped = mediaMapping(entry);
   return mapped ? mapped[2] : 'unknown';
 }
 

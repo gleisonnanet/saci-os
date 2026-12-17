@@ -45,13 +45,14 @@ export class SaciViewer extends PajeElement {
   }
 
   bodyMarkup(entry) {
+    if (entry.mediaType === 'audio' || entry.mediaType === 'video') {
+      return `<div style="display:grid;gap:12px;width:100%"><${entry.mediaType} style="width:100%;max-height:65vh" controls preload="metadata" src="${escapeHtml(entry.src)}"></${entry.mediaType}>
+        <button type="button" class="saci-action" data-player>Abrir no ${entry.mediaType === 'audio' ? 'Uirapuru' : 'Boitatá'}</button><span role="status"></span></div>`;
+    }
     if (entry.src) {
       return `<img class="saci-viewer-image" src="${escapeHtml(entry.src)}" alt="${escapeHtml(entry.name)}" />`;
     }
-    if (isImageLike(entry) && entry.content.trim().startsWith('<svg')) {
-      return `<div class="saci-viewer-svg">${entry.content}</div>`;
-    }
-    if (isTextLike(entry) && entry.content) {
+    if (typeof entry.content === 'string') {
       return `<pre class="saci-viewer-code">${escapeHtml(entry.content)}</pre>`;
     }
 
@@ -65,6 +66,29 @@ export class SaciViewer extends PajeElement {
   }
 
   setupEvents() {
+    const launch = this.querySelector('[data-player]');
+    if (launch) this.listen(launch, 'click', async () => {
+      const status = this.querySelector('[role=status]');
+      launch.disabled = true;
+      try {
+        const blob = await (await fetch(this.entry.src,{credentials:new URL(this.entry.src,location.href).origin==='http://127.0.0.1:8000'?'include':'same-origin'})).blob();
+        if (this.entry.playerPath) {
+          const url = new URL(this.entry.playerPath, location.origin);
+          url.searchParams.set('arquivo','1');
+          const frame = document.createElement('iframe');
+          frame.title = this.entry.mediaType === 'audio' ? 'Uirapuru' : 'Boitatá'; frame.style.cssText = 'width:100%;height:65vh;border:0';
+          frame.addEventListener('load', () => frame.contentWindow.postMessage({
+            type:'paje:arquivo', file:new File([blob], this.entry.name, {type:blob.type})
+          }, location.origin), {once:true});
+          this.querySelector('audio,video').pause();
+          frame.src = url.href;
+          this.querySelector('.saci-viewer-body').replaceChildren(frame);
+          return;
+        }
+        status.textContent = 'Aplicativo indisponível. Confira a Loja Saci.';
+      } catch { status.textContent = 'Falha ao abrir o aplicativo.'; }
+      finally { launch.disabled = false; }
+    });
     this.listen(this.querySelector('[data-close]'), 'click', () => this.remove());
     this.listen(this, 'pointerdown', (event) => {
       if (event.target === this) this.remove();

@@ -1,0 +1,59 @@
+<!doctype html><html lang="pt-BR" data-theme="dark"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Terminal</title>
+<!-- O tema anterior vale desde o primeiro quadro, antes do xterm e da negociação com o desktop. -->
+<script>try{var t=localStorage.getItem('terminal.theme');if(t==='light'||t==='high-contrast')document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="/paje-ui/css/paje.css"><link rel="preload" href="fonts/JetBrainsMono-Regular.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="fonts/font.css"><link rel="stylesheet" href="vendor/xterm.css"><link rel="stylesheet" href="terminal.css">
+<header class="paje-topbar">
+  <div class="terminal-sessions paje-tab-group"><nav id="tabs" aria-label="Sessões" data-i18n-aria-label="Sessões"></nav><button class="paje-tab-tool" id="add" title="Criar sessão" data-i18n-title="Criar sessão" aria-label="Criar sessão" data-i18n-aria-label="Criar sessão">+</button></div>
+  <form id="new" hidden><input class="paje-input" id="name" aria-label="Nome da sessão" data-i18n-aria-label="Nome da sessão" placeholder="Nome da sessão" data-i18n-placeholder="Nome da sessão" maxlength="32" required pattern="[a-zA-Z0-9_-]+"></form>
+  <div class="terminal-tools paje-tab-group">
+    <button id="assistant-toggle" type="button" class="paje-tab-tool" aria-expanded="false" aria-label="Assistente" data-i18n-aria-label="Assistente" title="Assistente" data-i18n-title="Assistente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5Z"/><path d="M19 3v4m-2-2h4"/></svg></button>
+    <button class="paje-tab-tool" id="prefs-open" type="button" aria-haspopup="dialog" aria-controls="prefs" aria-label="Preferências do shell" data-i18n-aria-label="Preferências do shell" title="Preferências do shell" data-i18n-title="Preferências do shell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="11" cy="18" r="2"/></svg></button>
+  </div>
+</header>
+<div id="terminal-workspace"><main id="screen" aria-label="Console interativo" data-i18n-aria-label="Console interativo"><div id="editor" hidden></div></main><aside id="assistant-panel" hidden></aside></div>
+<footer class="paje-statusbar" aria-label="Status do terminal" data-i18n-aria-label="Status do terminal">
+  <div class="paje-statusbar-cell terminal-location"><span id="branch" hidden></span></div>
+  <div class="paje-statusbar-cell terminal-clock"><time id="clock" aria-label="Data e hora" data-i18n-aria-label="Data e hora"></time></div>
+  <div class="paje-statusbar-cell terminal-connection"><button id="state" type="button" class="paje-statusbar-action" title="Reconectar à sessão" data-i18n-title="Reconectar à sessão" aria-label="Reconectar à sessão" data-i18n-aria-label="Reconectar à sessão"></button></div>
+</footer>
+<dialog id="prefs" class="paje-surface-elevated" aria-labelledby="prefs-title" aria-describedby="prefs-desc">
+  <form id="prefs-form" novalidate>
+    <div class="paje-card-header"><h2 id="prefs-title" data-i18n="Preferências do terminal">Preferências do terminal</h2></div>
+    <div class="paje-card-body">
+      <label class="terminal-language"><span data-i18n="Idioma da interface">Idioma da interface</span><select class="paje-input" id="terminal-language"><option value="" data-i18n="Usar idioma do Tribo">Usar idioma do Tribo</option><option value="pt-BR">Português (Brasil)</option><option value="en-US">English</option><option value="es-ES">Español</option></select></label>
+      <p id="prefs-desc" class="paje-text-muted" data-i18n="As alterações valem para novas sessões do terminal. Sessões já abertas mantêm o ambiente atual.">As alterações valem para novas sessões do terminal. Sessões já abertas mantêm o ambiente atual.</p>
+      <div role="tablist" aria-label="Seções das preferências" data-i18n-aria-label="Seções das preferências" id="prefs-tabs" class="paje-tab-group">
+        <button type="button" class="paje-tab-tool" role="tab" id="tab-exports" aria-controls="panel-exports" aria-selected="true" data-i18n="Variáveis">Variáveis</button>
+        <button type="button" class="paje-tab-tool" role="tab" id="tab-aliases" aria-controls="panel-aliases" aria-selected="false" tabindex="-1" data-i18n="Aliases">Aliases</button>
+        <button type="button" class="paje-tab-tool" role="tab" id="tab-paths" aria-controls="panel-paths" aria-selected="false" tabindex="-1">PATH</button>
+        <button type="button" class="paje-tab-tool" role="tab" id="tab-advanced" aria-controls="panel-advanced" aria-selected="false" tabindex="-1" data-i18n="Avançado">Avançado</button>
+      </div>
+      <fieldset id="prefs-fields" disabled>
+        <section role="tabpanel" id="panel-exports" aria-labelledby="tab-exports" tabindex="0">
+          <p class="paje-text-muted" id="exports-help" data-i18n-html>Nome com letras, números e sublinhado. O valor pode citar variáveis definidas acima, como <code class="paje-code">$HOME</code>.</p>
+          <ul class="prefs-rows" id="exports-list" aria-describedby="exports-help"></ul>
+          <button type="button" class="paje-btn paje-btn-secondary paje-btn-sm" data-add="exports" data-i18n="Adicionar variável">Adicionar variável</button>
+        </section>
+        <section role="tabpanel" id="panel-aliases" aria-labelledby="tab-aliases" tabindex="0" hidden>
+          <p class="paje-text-muted" id="aliases-help" data-i18n="O nome começa com letra ou sublinhado; o comando é conferido pelo sh do FreeBSD ao salvar.">O nome começa com letra ou sublinhado; o comando é conferido pelo sh do FreeBSD ao salvar.</p>
+          <ul class="prefs-rows" id="aliases-list" aria-describedby="aliases-help"></ul>
+          <button type="button" class="paje-btn paje-btn-secondary paje-btn-sm" data-add="aliases" data-i18n="Adicionar alias">Adicionar alias</button>
+        </section>
+        <section role="tabpanel" id="panel-paths" aria-labelledby="tab-paths" tabindex="0" hidden>
+          <p class="paje-text-muted" id="paths-help" data-i18n-html>Diretórios procurados nesta ordem, antes do PATH do sistema. Aceita referências como <code class="paje-code">$CUDA_HOME/bin</code>.</p>
+          <ol class="prefs-rows" id="paths-list" aria-describedby="paths-help"></ol>
+          <button type="button" class="paje-btn paje-btn-secondary paje-btn-sm" data-add="paths" data-i18n="Adicionar diretório">Adicionar diretório</button>
+        </section>
+        <section role="tabpanel" id="panel-advanced" aria-labelledby="tab-advanced" tabindex="-1" hidden>
+          <p class="paje-text-muted" id="advanced-help" data-i18n-html>Uma linha <code class="paje-code">export NOME="valor"</code> por variável e o <code class="paje-code">PATH</code> por último, terminado em <code class="paje-code">$PATH</code>. Os aliases continuam na aba Aliases.</p>
+          <div id="advanced-editor" aria-describedby="advanced-help"></div>
+        </section>
+      </fieldset>
+      <p id="prefs-error" class="prefs-error" role="alert" hidden></p>
+    </div>
+    <div class="paje-card-footer"><span id="prefs-status" class="paje-text-muted" role="status" aria-live="polite"></span><button type="button" class="paje-btn paje-btn-secondary" data-close data-i18n="Cancelar">Cancelar</button><button type="submit" class="paje-btn paje-btn-primary" id="prefs-save" disabled data-i18n="Salvar">Salvar</button></div>
+  </form>
+</dialog>
+<div class="paje-toast-container" id="toasts" role="status" aria-live="polite"></div>
+<script src="vendor/xterm.js"></script><script src="vendor/addon-fit.js"></script><script src="vendor/vs/loader.js"></script><script src="translations.js"></script><script src="i18n.js"></script><script src="preferences.js"></script><script src="assistant.js"></script><script src="terminal.js"></script><script src="dev-reload.js"></script></html>

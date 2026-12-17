@@ -1,3 +1,4 @@
+import {policy} from './PanelPolicy.js';
 /**
  * Pajé Desktop — AppRegistry
  *
@@ -5,7 +6,11 @@
  * categorias do modo desktop e o anel do modo futurista.
  */
 
+import { getLocale } from './PajeLocale.js';
+export const storeName=()=>({'pt-BR':'Loja','en-US':'App Store','es-ES':'Tienda'}[getLocale()]||'Loja');
+
 export const CATEGORIES = [
+  { id:'dev', label:'Desenvolvimento', icon:'code', accent:'#448fc1' },
   { id: 'sistema', label: 'Sistema', icon: 'config', accent: '#E67E22' },
   { id: 'midia', label: 'Mídia', icon: 'album', accent: '#D4A017' },
   { id: 'rede', label: 'Rede', icon: 'album', accent: '#3498DB' },
@@ -13,56 +18,11 @@ export const CATEGORIES = [
   { id: 'ferramentas', label: 'Ferramentas', icon: 'code', accent: '#2ECC71' }
 ];
 
-export const APPS = [
-  {
-    id: 'saci', tags: ['arquivos', 'pastas', 'documentos'], name: 'Saci Arquivos', subtitle: 'Gerenciador de arquivos',
-    url: '/app/saci/index.html', logo: '/app/saci/image/logo/logo.png',
-    icon: 'folder', accent: '#E67E22', category: 'sistema',
-    width: 1180, height: 760
-  },
-  {
-    id: 'uirapuru', tags: ['áudio', 'música', 'playlist'], name: 'Uirapuru', subtitle: 'Player de música',
-    url: '/app/uirapuru/index.html', logo: '/app/uirapuru/image/logo/logo.png',
-    icon: 'music', accent: '#D4A017', category: 'midia',
-    width: 1140, height: 740
-  },
-  {
-    id: 'boitata', tags: ['vídeo', 'filme', 'legenda'], name: 'Boitatá', subtitle: 'Player de vídeo',
-    url: '/app/boitata/index.html', logo: '/app/boitata/image/logo/logo.png',
-    icon: 'video', accent: '#E74C3C', category: 'midia',
-    width: 1180, height: 780
-  },
-  {
-    id: 'tupa', tags: ['email', 'correio', 'mensagem'], name: 'Tupã', subtitle: 'Correio',
-    url: '/app/tupa/index.html', logo: '/app/tupa/image/logo/logo.png',
-    icon: 'document', accent: '#3498DB', category: 'rede',
-    width: 1220, height: 780
-  },
-  {
-    id: 'curupira', tags: ['internet', 'web', 'favoritos'], name: 'Curupira', subtitle: 'Navegador',
-    url: '/app/curupira/index.html', logo: '/app/curupira/image/logo/logo.png',
-    icon: 'album', accent: '#2ECC71', category: 'rede',
-    width: 1200, height: 780
-  },
-  {
-    id: 'iara', tags: ['imagem', 'arte', 'ComfyUI'], name: 'Iara', subtitle: 'Estúdio de imagem',
-    url: '/app/iara/index.html', logo: '/app/iara/image/logo/logo.png',
-    icon: 'image', accent: '#9B59B6', category: 'criacao',
-    width: 1220, height: 800
-  },
-  {
-    id: 'jurupari', tags: ['hardware', 'rede', 'configuração'], name: 'Jurupari', subtitle: 'Painel de controle',
-    url: '/app/jurupari/index.html', logo: null,
-    icon: 'config', accent: '#D4A017', category: 'sistema',
-    width: 1240, height: 820
-  },
-  {
-    id: 'pajeui', tags: ['design', 'componentes'], name: 'Pajé UI', subtitle: 'Design system',
-    url: '/app/../paje-ui/index.html', logo: null,
-    icon: 'view-grid', accent: '#95A5A6', category: 'ferramentas',
-    width: 1080, height: 720
-  }
-];
+export const APPS = [{
+  id: 'loja', get name(){return storeName()}, get subtitle(){return ({'pt-BR':'Componentes e aplicativos','en-US':'Components and apps','es-ES':'Componentes y aplicaciones'}[getLocale()])},
+  tags: ['pacotes', 'instalação', 'drivers'], url: '/loja/', category: 'sistema',
+  icon: 'package', accent: '#34776b', logo: '/app/paje/icons/system/apps/store.svg', width: 950, height: 680
+}];
 
 /**
  * Os programas da máquina, carregados do backend quando ele responde.
@@ -117,6 +77,7 @@ export function nativeById(id) {
 const RECENTES = 'paje_native_recent';
 
 export function rememberNative(id) {
+  if (!policy.usage) return;
   try {
     const anterior = JSON.parse(localStorage.getItem(RECENTES) || '[]');
     const lista = [id, ...anterior.filter(item => item !== id)].slice(0, 8);
@@ -127,6 +88,7 @@ export function rememberNative(id) {
 }
 
 export function recentNative(limit = 6) {
+  if (!policy.usage) return [];
   try {
     const lista = JSON.parse(localStorage.getItem(RECENTES) || '[]');
     return lista.map(nativeById).filter(Boolean).slice(0, limit);
@@ -141,6 +103,7 @@ export function activeCategories() {
 }
 
 export function appsOf(categoryId) {
+  if (categoryId === 'all') return [...APPS,...NATIVE];
   if (categoryId === NATIVE_CATEGORY.id) return NATIVE;
   return APPS.filter(app => app.category === categoryId);
 }

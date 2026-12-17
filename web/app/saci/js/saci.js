@@ -121,7 +121,7 @@ export class SaciApp {
   /** Título legível de um caminho, usado em abas e mensagens. */
   titleFor(path) {
     if (VIRTUAL_TITLES[path]) return VIRTUAL_TITLES[path];
-    return normalizePath(path) === '' ? 'pajeWorkspace' : basenameOf(path);
+    return normalizePath(path) === '' ? workspaceFS.rootLabel : basenameOf(path);
   }
 
   iconFor(path) {
@@ -194,7 +194,15 @@ export class SaciApp {
       pane.reload();
     });
 
-    globalEventBus.on('saci:open-file', (entry) => SaciViewer.open(entry));
+    const openFile = async entry => {
+      try {
+        const preview = await workspaceFS.preview(entry.path);
+        SaciViewer.open({...entry, ...preview});
+      } catch(error) {
+        PajeToast.show({type:'error', title:'Abrir arquivo', message:error.message});
+      }
+    };
+    globalEventBus.on('saci:open-file', openFile);
 
     // O carrossel de capas pede a seleção; quem manda no estado é o painel.
     globalEventBus.on('saci:select-path', ({ paneId, path }) => {
@@ -204,7 +212,7 @@ export class SaciApp {
       if (entry.type === 'dir') {
         this.navigate(entry.path);
       } else {
-        SaciViewer.open(entry);
+        openFile(entry);
       }
     });
 
@@ -649,10 +657,6 @@ export class SaciApp {
         event.preventDefault();
         return saciState.set('viewMode', { 1: 'grid', 2: 'list', 3: 'details', 4: 'columns' }[event.key]);
       }
-      if (ctrl && event.key.toLowerCase() === 'h') {
-        event.preventDefault();
-        return saciState.toggle('showHidden');
-      }
       if (ctrl && event.shiftKey && event.key.toLowerCase() === 'n') {
         event.preventDefault();
         return globalEventBus.emit('saci:create-folder');
@@ -681,7 +685,7 @@ export class SaciApp {
         const paths = this.selectionPaths();
         if (!paths.length) return;
         event.preventDefault();
-        return globalEventBus.emit(event.shiftKey ? 'saci:delete-items' : 'saci:trash-items', { paths });
+        return globalEventBus.emit((event.shiftKey || this.activePane?.isTrash) ? 'saci:delete-items' : 'saci:trash-items', { paths });
       }
     });
   }

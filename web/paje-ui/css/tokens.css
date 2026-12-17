@@ -1,4 +1,5 @@
 /* Pajé UI — Design Tokens */
+@import url('fonts.css');
 
 :root {
   /* Paleta Oficial da Marca */
@@ -24,6 +25,36 @@
   --paje-color-warning: #F1C40F;
   --paje-color-danger: #E74C3C;
   --paje-color-info: #3498DB;
+
+  /* Famílias de sistemas de arquivos */
+  --paje-volume-removable: var(--paje-color-success);
+  --paje-volume-windows: var(--paje-color-info);
+  --paje-volume-apple: #9b8ee8;
+  --paje-volume-linux: var(--paje-color-accent);
+  --paje-volume-unix: var(--paje-color-primary);
+  --paje-volume-haiku: #2ab7ad;
+
+  /* Identidade visual de cada sistema de arquivos (Pajé storage). */
+  --paje-fs-msdosfs: #43ba76;
+  --paje-fs-exfat: #29b7b6;
+  --paje-fs-ntfs: #438edb;
+  --paje-fs-ext2fs: #dbb34d;
+  --paje-fs-ext2: #cbad3b;
+  --paje-fs-ext3: #ec9c39;
+  --paje-fs-ext4: #da7540;
+  --paje-fs-ufs: #ad7953;
+  --paje-fs-zfs: #5f8dc4;
+  --paje-fs-apfs: #a28ae7;
+  --paje-fs-hfs: #d78bbd;
+  --paje-fs-xfs: #e06d76;
+  --paje-fs-btrfs: #9dbd47;
+  --paje-fs-befs: #36aa91;
+  --paje-fs-cd9660: #80b4c9;
+  --paje-fs-udf: #7b9eb1;
+  --paje-fs-boot: var(--paje-color-text-muted);
+  --paje-fs-swap: var(--paje-color-danger);
+  --paje-fs-free: var(--paje-color-border);
+  --paje-fs-unknown: var(--paje-color-text-muted);
 
   /* Tipografia */
   --paje-font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -64,6 +95,29 @@
   --paje-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
   --paje-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.5);
   --paje-shadow-glow: 0 0 15px rgba(230, 126, 34, 0.35);
+
+  /* Barra de abas e controles compartilhados */
+  --paje-tab-height: 2rem;
+  --paje-tab-radius: var(--paje-radius-lg);
+  --paje-tab-group-radius: var(--paje-radius-xl);
+  --paje-tab-gap: var(--paje-space-1);
+  --paje-tab-padding: var(--paje-space-2);
+  --paje-tab-bar-bg: color-mix(in srgb, var(--paje-color-surface) 88%, transparent);
+  --paje-tab-group-bg: color-mix(in srgb, var(--paje-color-bg) 65%, var(--paje-color-surface));
+  --paje-tab-active-bg: color-mix(in srgb, var(--paje-color-surface-elevated) 90%, var(--paje-color-text) 10%);
+  --paje-tab-active-text: var(--paje-color-text);
+  --paje-tab-inactive-text: var(--paje-color-text-muted);
+  --paje-tab-hover-bg: var(--paje-color-surface-hover);
+  --paje-tab-border: color-mix(in srgb, var(--paje-color-border) 75%, transparent);
+  --paje-tab-lift: -1px;
+  --paje-tab-blur: 14px;
+
+  /* Barra de estado */
+  --paje-statusbar-height: 1.75rem;
+  --paje-statusbar-bg: var(--paje-color-surface);
+  --paje-statusbar-border: var(--paje-color-border-subtle);
+  --paje-statusbar-text: var(--paje-color-text-muted);
+  --paje-statusbar-font-size: var(--paje-font-size-xs);
 
   /* Transição */
   --paje-transition-fast: 0.15s ease;

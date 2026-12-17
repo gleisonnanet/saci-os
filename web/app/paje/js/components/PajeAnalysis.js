@@ -101,7 +101,7 @@ const TRACKS = [
       return { value: total, text: String(total), detail: total ? 'faixas na biblioteca' : 'biblioteca vazia' };
     }
   }
-];
+].filter(track => !track.app || appById(track.app));
 
 export class PajeAnalysis extends PajeElement {
   constructor() {
@@ -194,7 +194,7 @@ export class PajeAnalysis extends PajeElement {
     const ruler = this.querySelector('[data-ruler]');
     if (!ruler) return;
 
-    const pontos = this.series.get('disco').length;
+    const pontos = (this.series.get('disco')||[]).length;
     const segundos = Math.round((pontos * SAMPLE_MS) / 1000);
     ruler.textContent = pontos < 2
       ? 'reunindo leituras…'

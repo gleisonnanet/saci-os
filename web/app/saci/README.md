@@ -1,19 +1,10 @@
-# Saci — Gerenciador de Arquivos do Pajé OS
+# Saci Arquivos
 
-Aplicação web nativa (Web Components, sem framework) construída sobre o design
-system **Pajé UI**. Esta etapa é **visual**: toda a interface está pronta e
-funcional sobre um sandbox em `localStorage`, aguardando o backend real.
+A loja registra a interface e o domínio FastAPI ao instalar ou vincular a pasta. O módulo trabalha no diretório pajeWorkspace da conta local (~/pajeWorkspace). A API expõe `home`, `pastas`, `item`, `conteudo` e `operacoes` sob `/api/apps/saci/`.
 
 ## Como executar
 
-O app usa módulos ES, então precisa de um servidor HTTP (abrir por `file://`
-não funciona). A partir da **raiz do repositório** (`kingLinux/`), porque o Saci
-referencia `paje-ui/`, `paje-branding/` e `marca/`:
-
-```bash
-python3 -m http.server 8777
-# depois abra http://localhost:8777/saci/index.html
-```
+Na Loja Saci, escolha **Vincular pasta** e **Abrir da pasta**. Para usar uma cópia instalada, escolha **Instalar** ou **Atualizar** e abra essa cópia. Os comandos de criação, renomeação, cópia, movimentação, lixeira e restauração atuam sobre arquivos reais. A prévia abre texto UTF-8 e imagens PNG, JPEG e GIF de até 3 MiB.
 
 ## Estrutura
 
@@ -102,48 +93,3 @@ de capa move a seleção no painel de arquivos, então metadados, rodapé e dest
 permanecem sincronizados. Arquivos sem arte própria recebem uma capa gerada,
 tingida pela cor da família do tipo.
 
-## Conectar ao backend
-
-`WorkspaceFS` é uma fachada assíncrona sobre um *driver*. Hoje o driver é
-`LocalStorageDriver`; o contrato para o backend está em `HttpDriver`
-(`js/services/WorkspaceFS.js`). Nenhum componente da interface fala com o
-`localStorage` — todos passam pela fachada, cujos métodos já retornam
-`Promise`:
-
-| Método | Uso |
-| --- | --- |
-| `list(path, options)` | conteúdo de uma pasta, já ordenado e filtrado |
-| `stat(path)` / `read(path)` | metadados e conteúdo de um item |
-| `mkdir` / `createFile` / `writeFile` | criação e escrita |
-| `rename` / `move` / `copy` | reorganização |
-| `trash` / `restore` / `remove` / `emptyTrash` | lixeira |
-| `search` / `starred` / `recent` | consultas |
-| `usage` / `trashCount` | estatísticas do rodapé e da barra lateral |
-
-Além dos campos por entrada, a listagem de pastas precisa trazer `markers` — os
-nomes de `PROJECT_MARKERS` presentes entre os filhos. Calcular isso no servidor
-evita uma requisição por pasta só para descobrir o tipo de projeto.
-
-> O sandbox é versionado (`FS_VERSION`). Ao subir a versão, o conteúdo de
-> exemplo é recriado e as alterações locais do navegador são descartadas.
-
-Para migrar, implemente esses endpoints em `backend/main.py` (FastAPI) e troque
-a última linha do arquivo:
-
-```js
-export const workspaceFS = new WorkspaceFS(new HttpDriver('http://localhost:8000/api/fs'));
-```
-
-O formato de entrada esperado pela interface é:
-
-```js
-{
-  name, path, parent, type: 'dir' | 'file',
-  size,          // bytes
-  childCount,    // pastas
-  mtime,         // ISO 8601
-  hidden, starred, content, src, dimensions, duration,
-  markers,       // pastas: nomes de PROJECT_MARKERS entre os filhos
-  permissions, owner
-}
-```

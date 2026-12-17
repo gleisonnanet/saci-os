@@ -5,6 +5,8 @@
 *.img
 *.txz
 *.ppm
+*.pkg
+instalador/ports.sqlite
 
 # Saídas do builder
 builder/cache/
@@ -23,6 +25,7 @@ chave.pub
 
 # Resíduos
 __pycache__/
+.pytest_cache/
 *.pyc
 *.log
 .DS_Store

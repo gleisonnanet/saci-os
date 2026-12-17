@@ -1,0 +1,114 @@
+/* Terminal contínuo: saída, prompt e digitação ocupam a mesma superfície.
+   Só tokens --paje-* do tema ativo; nenhuma cor própria. */
+body {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100vh;
+  background: var(--paje-color-bg);
+}
+header, nav {
+  display: flex;
+  align-items: center;
+  gap: var(--paje-space-1);
+  min-width: 0;
+}
+header {
+  padding: var(--paje-space-1) var(--paje-space-2);
+  font-size: var(--paje-font-size-sm);
+}
+nav { overflow-x: auto; scrollbar-width: thin; }
+#name { width: 16ch; padding-block: var(--paje-space-1); }
+#branch {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#branch[hidden] {display:none;}
+#state {white-space:nowrap;}
+#state::before {
+  content: '●';
+  margin-right: var(--paje-space-1);
+  color: var(--paje-color-warning);
+}
+#state.online::before { color: var(--paje-color-success); }
+
+/* Área do console: a mesma cor de fundo do xterm, sem moldura interna. */
+main {
+  position: relative;
+  overflow: hidden;
+  padding: var(--paje-space-3) var(--paje-space-4);
+  font-family: var(--paje-font-mono);
+  font-size: var(--paje-font-size-base);
+  background: var(--paje-color-bg);
+}
+#screen .xterm { height: 100%; }
+#screen .xterm-viewport { background: var(--paje-color-bg) !important; }
+
+/* Editor Monaco sobreposto à célula do cursor, logo após o prompt do shell.
+   Fundo idêntico ao do terminal para que pareça a própria linha. */
+#editor {
+  position: absolute;
+  z-index: var(--paje-z-surface);
+  background: var(--paje-color-bg);
+}
+#editor[hidden] { display: none; }
+#editor .monaco-editor,
+#editor .monaco-editor .margin,
+#editor .monaco-editor-background { background: var(--paje-color-bg); }
+body { color: var(--paje-color-text); }
+header time { white-space: nowrap; color:var(--paje-color-text-muted); font:inherit; font-variant-numeric:tabular-nums; }
+#prefs { margin:auto; width:min(44rem,94vw); max-height:90vh; padding:0; overflow:auto; color:var(--paje-color-text); background:var(--paje-color-surface); border:1px solid var(--paje-color-border); border-radius:var(--paje-radius-lg); }
+#prefs::backdrop { background:color-mix(in srgb,var(--paje-color-bg) 70%,transparent); }
+#prefs .paje-card-header, #prefs .paje-card-footer, #prefs-tabs, .prefs-rows li { display:flex; align-items:center; gap:var(--paje-space-2); }
+#prefs .paje-card-header, #prefs .paje-card-footer { justify-content:space-between; padding:var(--paje-space-3) var(--paje-space-4); }
+#prefs h2 { font-size:var(--paje-font-size-lg); }
+#prefs .paje-card-body { padding:0 var(--paje-space-4); }
+#prefs p { margin-block:var(--paje-space-2); }
+#prefs-tabs { flex-wrap:wrap; border-bottom:1px solid var(--paje-color-border); }
+#prefs-fields { border:0; padding:var(--paje-space-2) 0; min-width:0; }
+.prefs-rows { padding:0; list-style:none; } .prefs-rows li {margin-block:var(--paje-space-2);}
+.prefs-rows input {min-width:0;flex:1;} .prefs-rows input+input {flex:2;}
+#advanced-editor {height:clamp(6rem,32vh,20rem);}
+.prefs-error {color:var(--paje-color-danger);} #prefs-status {margin-right:auto;}
+/* O conteúdo interno rola; as ações do modal ficam sempre disponíveis. */
+#prefs { overflow:hidden; max-height:calc(100vh - var(--paje-space-4)); }
+#prefs-form { display:flex; flex-direction:column; height:min(28rem,calc(100vh - var(--paje-space-4) - 2px)); }
+#prefs .paje-card-header,#prefs .paje-card-footer { flex:none; }
+#prefs .paje-card-body { flex:1; min-height:0; display:flex;flex-direction:column;overflow:hidden; }
+#prefs-fields { flex:1; min-height:0; overflow:hidden; }
+#prefs-fields section:not([hidden]) { display:flex;flex-direction:column; height:100%; min-height:0; }
+#prefs-fields section > p, #prefs-fields section > button { flex:none; }
+.prefs-rows { min-height:0;overflow:auto; }
+#advanced-editor {flex:1;height:auto;min-height:4rem;overflow:hidden;}
+#prefs-error {flex:none;overflow-wrap:anywhere;max-height:3rem;overflow:auto;}
+#terminal-workspace {display:flex;min-height:0;min-width:0;overflow:hidden;}
+#screen {flex:1;min-width:0;min-height:0;}
+#assistant-panel {flex:0 0 clamp(16rem,32%,22rem);display:flex;flex-direction:column;min-height:0;background:var(--paje-color-surface);border-left:1px solid var(--paje-color-border);font-size:var(--paje-font-size-sm);}
+#assistant-panel[hidden] {display:none;}
+.assistant-heading,.assistant-compose,.assistant-config {padding:var(--paje-space-3);display:flex;flex-direction:column;gap:var(--paje-space-2);}
+.assistant-heading {border-bottom:1px solid var(--paje-color-border-subtle);}
+.assistant-heading nav {display:flex;gap:var(--paje-space-2);}
+.assistant-chat {flex:1;min-height:0;display:flex;flex-direction:column;}
+.assistant-transcript {flex:1;min-height:0;overflow:auto;padding:var(--paje-space-3);display:flex;flex-direction:column;gap:var(--paje-space-3);}
+.assistant-message {padding:var(--paje-space-3);border-radius:var(--paje-radius-lg);background:var(--paje-color-surface-elevated);overflow-wrap:anywhere;}
+.assistant-message[data-role=user] {align-self:flex-end;background:var(--paje-color-surface-hover);}
+.assistant-message button {margin-top:var(--paje-space-2);}
+.assistant-compose {border-top:1px solid var(--paje-color-border-subtle);}
+.assistant-compose textarea {resize:none;min-height:4rem;width:100%;}
+.assistant-config[hidden],.assistant-chat[hidden] {display:none;}
+.assistant-config label {display:grid;gap:var(--paje-space-1);}
+.assistant-config input {width:100%;}
+
+/* Dimensões específicas do terminal. A aparência vem de paje-ui/css/tabs.css. */
+header.paje-topbar { gap:var(--paje-space-2); padding:var(--paje-space-1) var(--paje-space-2); }
+.terminal-sessions {flex:1 1 auto;min-width:0;overflow:visible;}
+#tabs {display:flex;gap:var(--paje-tab-gap);align-items:center;min-width:0;overflow-x:auto;scrollbar-width:none;}
+.terminal-tab {width:max-content;min-width:5.5rem;max-width:13rem;}
+.terminal-tab[data-pending="true"] .terminal-tab-label::after {content:' …';}
+.terminal-tools {flex:0 0 auto;}
+#clock {flex:0 0 auto;}
+#prefs-tabs {overflow:visible;}
+#assistant-toggle,#prefs-open {width:var(--paje-tab-height);padding:0;}
+.terminal-location {font-family:var(--paje-font-mono);}
+#clock {white-space:nowrap;}
+@media(max-width:500px) { .terminal-clock {padding-inline:var(--paje-space-1);} .terminal-connection {padding-inline:var(--paje-space-1);} }
+
+
+.terminal-language {display:flex;align-items:center;gap:var(--paje-space-3);flex:0 0 auto;padding-top:var(--paje-space-2);font-size:var(--paje-font-size-sm);}
+.terminal-language select {flex:1;min-width:0;}

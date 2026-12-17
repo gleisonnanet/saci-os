@@ -32,9 +32,10 @@ paje-panel {
   flex: 0 0 auto;
   display: flex;
   align-items: center;
-  gap: var(--paje-space-2);
+  justify-content: center;
+  width: 38px;
   height: 34px;
-  padding: 0 var(--paje-space-3);
+  padding: 0;
   border-radius: var(--paje-radius-md);
   cursor: pointer;
   font-size: var(--desk-ui);
@@ -459,4 +460,207 @@ paje-launcher.is-open {
   .paje-cat {
     flex: 0 0 auto;
   }
+}
+
+/* Tribo Dock: identidade própria, um único conjunto de controles e tokens. */
+:root{--dock-size:48px;--dock-depth:calc(var(--dock-size) + 20px);--dock-top:0px;--dock-right:0px;--dock-bottom:var(--dock-depth);--dock-left:0px;--desk-panel-height:var(--dock-depth)}
+.paje-panel{height:var(--dock-depth);gap:6px;padding:6px 12px;box-sizing:border-box;isolation:isolate;border:1px solid var(--desk-line);background:var(--desk-chrome)}
+.paje-start,.paje-dock-shortcut,.dock-item{height:var(--dock-size);width:var(--dock-size);min-width:var(--dock-size);padding:5px;border:0;border-radius:var(--paje-radius-lg);background:transparent;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;color:var(--paje-color-text)}
+.paje-start-mark{width:calc(var(--dock-size)*.55);height:calc(var(--dock-size)*.55)}
+.paje-tasks{flex:1 1 auto;gap:4px;overflow:visible;min-width:0;padding:0;border:0}
+.dock-art{width:100%;height:100%;display:grid;place-items:center;transition:transform .16s ease;overflow:visible!important}
+.dock-art img,.paje-dock-shortcut img{width:100%;height:100%;object-fit:contain}
+.dock-item:hover,.paje-dock-shortcut:hover{background:var(--desk-hover)}
+[data-dock-magnify="true"] .dock-item:hover .dock-art,[data-dock-magnify="true"] .paje-dock-shortcut:hover img{transform:scale(1.18)}
+.dock-item.is-active{background:var(--desk-tint);box-shadow:inset 0 0 0 1px var(--desk-line)}
+.dock-indicator{display:none;position:absolute;bottom:0;left:calc(50% - 3px);width:6px;height:3px;border-radius:3px;background:var(--paje-color-primary)}
+.dock-item.is-running .dock-indicator{display:block}
+.dock-count{position:absolute;top:0;right:0;background:var(--paje-color-primary);color:var(--paje-color-text-inverse);border-radius:8px;padding:1px 3px}
+.paje-dock-divider{height:55%;width:1px;background:var(--desk-line);flex:none}
+[data-dock-compact="true"] .paje-panel{left:50%;right:auto;bottom:8px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 16px);border-radius:18px;box-shadow:0 8px 24px #0004}
+[data-dock-compact="true"] .paje-tasks{flex:0 1 auto}
+[data-dock-compact="true"][data-dock-align="start"] .paje-panel{left:8px;transform:none}
+[data-dock-compact="true"][data-dock-align="end"] .paje-panel{left:auto;right:8px;transform:none}
+[data-dock-position="top"]{--dock-top:var(--dock-depth);--dock-bottom:0px}
+[data-dock-position="top"] .paje-panel{top:0;bottom:auto}
+[data-dock-position="top"][data-dock-compact="true"] .paje-panel{top:8px}
+[data-dock-position="top"] paje-launcher{top:calc(var(--dock-depth) + 12px);bottom:auto;transform-origin:0 0}
+[data-dock-position="left"],[data-dock-position="right"]{--dock-bottom:0px;--desk-panel-height:0px}
+[data-dock-position="left"]{--dock-left:var(--dock-depth)}
+[data-dock-position="right"]{--dock-right:var(--dock-depth)}
+[data-dock-position="left"] .paje-panel,[data-dock-position="right"] .paje-panel{width:var(--dock-depth);height:100%;flex-direction:column;top:0;bottom:0;transform:none;padding:10px 6px;max-width:none}
+[data-dock-position="left"] .paje-panel{left:0;right:auto}
+[data-dock-position="right"] .paje-panel{right:0;left:auto}
+[data-dock-position="left"][data-dock-compact="true"] .paje-panel,[data-dock-position="right"][data-dock-compact="true"] .paje-panel{height:max-content;max-height:calc(100vh - 16px);top:50%;bottom:auto;transform:translateY(-50%)}
+[data-dock-position="left"][data-dock-compact="true"] .paje-panel{left:8px}
+[data-dock-position="right"][data-dock-compact="true"] .paje-panel{right:8px}
+[data-dock-position="left"][data-dock-align="start"] .paje-panel,[data-dock-position="right"][data-dock-align="start"] .paje-panel{top:8px;transform:none}
+[data-dock-position="left"][data-dock-align="end"] .paje-panel,[data-dock-position="right"][data-dock-align="end"] .paje-panel{top:auto;bottom:8px;transform:none}
+[data-dock-position="left"] .paje-tasks,[data-dock-position="right"] .paje-tasks,[data-dock-position="left"] .paje-tray,[data-dock-position="right"] .paje-tray{flex-direction:column;padding:0;border:0;gap:3px}
+[data-dock-position="left"] .paje-tray [role="group"],[data-dock-position="right"] .paje-tray [role="group"]{flex-direction:column}
+[data-dock-position="left"] .paje-tray-btn span,[data-dock-position="right"] .paje-tray-btn span,[data-dock-position="left"] .paje-clock span,[data-dock-position="right"] .paje-clock span,[data-dock-position="left"] .paje-tray-meters,[data-dock-position="right"] .paje-tray-meters{display:none}
+[data-dock-position="left"] .paje-dock-divider,[data-dock-position="right"] .paje-dock-divider{height:1px;width:75%}
+[data-dock-position="left"] paje-launcher{left:calc(var(--dock-depth) + 12px);bottom:8px}
+[data-dock-position="right"] paje-launcher{right:calc(var(--dock-depth) + 12px);left:auto;bottom:8px}
+[data-dock-autohide="true"][data-dock-position="bottom"] .paje-panel:not(:hover):not(:focus-within){translate:0 calc(var(--dock-depth) - 5px)}
+[data-dock-autohide="true"][data-dock-position="top"] .paje-panel:not(:hover):not(:focus-within){translate:0 calc(-1 * (var(--dock-depth) - 5px))}
+[data-dock-autohide="true"][data-dock-position="left"] .paje-panel:not(:hover):not(:focus-within){translate:calc(-1 * (var(--dock-depth) - 5px)) 0}
+[data-dock-autohide="true"][data-dock-position="right"] .paje-panel:not(:hover):not(:focus-within){translate:calc(var(--dock-depth) - 5px) 0}
+.paje-panel{transition:translate .2s ease,opacity var(--desk-mode-ease),transform var(--desk-mode-ease)}
+/* A janela maximizada também reserva o afastamento do dock flutuante. */
+[data-dock-compact="true"]{--dock-reserva:calc(var(--dock-depth) + 8px)}
+[data-dock-position="bottom"][data-dock-compact="true"]{--dock-bottom:var(--dock-reserva)}
+[data-dock-position="top"][data-dock-compact="true"]{--dock-top:var(--dock-reserva)}
+[data-dock-position="left"][data-dock-compact="true"]{--dock-left:var(--dock-reserva)}
+[data-dock-position="right"][data-dock-compact="true"]{--dock-right:var(--dock-reserva)}
+:root[data-dock-autohide="true"]{--dock-top:0px;--dock-right:0px;--dock-bottom:0px;--dock-left:0px}
+/* Tribo: formato compacto com base elevada e painel expandido de ponta a ponta. */
+[data-dock-compact="true"] .paje-panel{background:linear-gradient(180deg,var(--desk-chrome),var(--desk-chrome-solid));border-radius:var(--paje-radius-lg);box-shadow:0 5px 20px #0005}
+[data-dock-compact="false"] .paje-panel{border-radius:0}
+[data-dock-compact="false"] .paje-tasks{flex:1 1 auto;justify-content:flex-start}
+[data-dock-compact="false"][data-dock-align="center"] .paje-tasks{justify-content:center}
+[data-dock-compact="false"][data-dock-align="end"] .paje-tasks{justify-content:flex-end}
+.paje-panel.has-popup{translate:none!important}
+.paje-dock-popup{position:absolute;z-index:900;display:flex;flex-direction:column;gap:3px;width:260px;max-width:calc(100vw - 16px);max-height:calc(100vh - 80px);overflow:auto;padding:8px;background:var(--paje-color-surface-elevated);color:var(--paje-color-text);border:1px solid var(--paje-color-border);border-radius:var(--paje-radius-lg);box-shadow:0 15px 35px #0006}
+.paje-dock-popup strong,.paje-dock-popup-note{padding:7px 9px;color:var(--paje-color-text-muted)}
+.paje-dock-popup-action{display:flex;align-items:center;gap:8px;padding:8px 10px;text-align:left;border-radius:var(--paje-radius-md);background:transparent;color:inherit;cursor:pointer}
+.paje-dock-popup-action span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.paje-dock-popup-action:hover,.paje-dock-popup-action:focus-visible{background:var(--desk-hover-strong)}
+/* Barra expandida: tarefas adjacentes ao Oca, nunca flutuando no centro. */
+[data-dock-compact="false"]{--dock-depth:clamp(40px,calc(var(--dock-size) * .75 + 8px),54px);--desk-panel-height:var(--dock-depth)}
+[data-dock-compact="false"] .paje-panel{padding:3px 8px;gap:4px}
+[data-dock-compact="false"] .paje-panel :is(.paje-start,.paje-dock-shortcut,.dock-item){height:calc(var(--dock-depth) - 8px);width:calc(var(--dock-depth) - 8px);min-width:calc(var(--dock-depth) - 8px);padding:4px}
+[data-dock-compact="false"][data-dock-align] .paje-tasks{justify-content:flex-start;flex:1 1 auto;gap:3px}
+[data-dock-compact="false"][data-dock-position="left"] .paje-panel,[data-dock-compact="false"][data-dock-position="right"] .paje-panel{padding:8px 3px}
+
+/* Estilos próprios do Tribo: a geometria funcional é compartilhada, somente
+   materiais, profundidade e sombras mudam. Sem trocar os ícones do sistema. */
+[data-dock-compact="true"][data-dock-style="glass"] .paje-panel{
+  background:color-mix(in srgb,var(--desk-chrome) 75%,transparent);
+  border:1px solid color-mix(in srgb,var(--paje-color-border) 65%,transparent);
+  border-radius:calc(var(--dock-size)*.45);
+  backdrop-filter:blur(24px) saturate(1.4);
+  box-shadow:0 8px 24px #0004,inset 0 1px 0 #ffffff22;
+}
+[data-dock-compact="true"][data-dock-style="glass"] .dock-item.is-active{background:var(--desk-hover);box-shadow:none}
+/* A base é um plano real em perspectiva, não uma caixa por trás dos ícones.
+   O comprimento da prateleira segue o conteúdo e a borda tem espessura. */
+[data-dock-compact="true"][data-dock-style="shelf"]{
+  --dock-depth:calc(var(--dock-size) + 26px);
+  --shelf-depth:calc(var(--dock-size) * .54);
+  --shelf-bevel:calc(var(--dock-size) * .30);
+}
+[data-dock-compact="true"][data-dock-style="shelf"] .paje-panel{
+  background:transparent;border:0;box-shadow:none;backdrop-filter:none;overflow:visible;
+  padding:0 18px 18px;gap:7px;align-items:flex-end;isolation:isolate;
+}
+[data-dock-compact="true"][data-dock-style="shelf"] .paje-panel::before{
+  content:"";position:absolute;z-index:-1;left:0;right:0;bottom:3px;
+  height:var(--shelf-depth);
+  clip-path:polygon(var(--shelf-bevel) 0,calc(100% - var(--shelf-bevel)) 0,100% 100%,0 100%);
+  background:linear-gradient(180deg,#708997bb 0%,#b9cbd5df 45%,#728a9cd9 84%,#c5d4dcf0 100%);
+  border:0;
+}
+[data-dock-compact="true"][data-dock-style="shelf"] .paje-panel::after{
+  content:"";position:absolute;z-index:-1;left:0;right:0;bottom:0;height:5px;
+  background:linear-gradient(#dce6eb,#617886 65%,#293e4c);border-radius:0 0 3px 3px;
+  box-shadow:0 5px 8px #0009,0 1px 0 #0008;
+}
+.dock-reflection{display:none!important}
+[data-dock-compact="true"][data-dock-style="shelf"] .dock-art{position:relative}
+[data-dock-compact="true"][data-dock-style="shelf"] .dock-art img:not(.dock-reflection),
+[data-dock-compact="true"][data-dock-style="shelf"] .paje-dock-shortcut img:not(.dock-reflection){filter:drop-shadow(1px 3px 2px #0008)}
+[data-dock-compact="true"][data-dock-style="shelf"] .dock-reflection{
+  display:block!important;position:absolute;pointer-events:none;left:0;top:100%;
+  width:100%;height:35%;object-fit:fill;transform:scaleY(-1);
+  opacity:.26;mask-image:linear-gradient(to top,#000 0%,transparent 96%);filter:blur(.5px);
+}
+[data-dock-compact="true"][data-dock-style="shelf"] .paje-dock-shortcut .dock-reflection{left:5px;top:calc(100% - 5px);width:calc(100% - 10px);height:30%}
+[data-dock-compact="true"][data-dock-style="shelf"] :is(.dock-item,.paje-dock-shortcut,.paje-start){background:transparent;box-shadow:none;padding-bottom:3px}
+[data-dock-compact="true"][data-dock-style="shelf"] .dock-indicator{bottom:-12px;background:#152f42;box-shadow:0 0 3px #ecffff}
+[data-dock-compact="true"][data-dock-style="shelf"] .paje-tray{align-self:flex-end;margin-bottom:1px}
+[data-dock-compact="true"][data-dock-style="shelf"] .paje-dock-divider{align-self:flex-end;margin-bottom:0;height:30%;background:#263d4b80}
+[data-dock-compact="true"][data-dock-style="flat"] .paje-panel{
+  background:var(--desk-chrome-solid);border:1px solid var(--desk-line);border-radius:var(--paje-radius-sm);box-shadow:0 4px 16px #0005;backdrop-filter:none;
+}
+[data-dock-compact="true"][data-dock-style="metal"] .paje-panel{
+  background:repeating-linear-gradient(112deg,#fff0 0 2px,#ffffff08 2px 3px),linear-gradient(150deg,#677d8dce,#344650ee 48%,#8e9da7d9);
+  border:1px solid #aebfc881;border-radius:var(--paje-radius-md);
+  box-shadow:inset 0 1px 0 #ffffff80,inset 0 -2px 0 #172b37a0,0 7px 22px #0005;
+}
+[data-dock-compact="true"][data-dock-style="metal"] .dock-item.is-active{background:#182a3a55;box-shadow:inset 0 0 0 1px #ddeaf844}
+[data-dock-compact="true"][data-dock-style="metal"] :is(.paje-tray-btn,.paje-start,.paje-clock),
+[data-dock-compact="true"][data-dock-style="shelf"] :is(.paje-tray-btn,.paje-start,.paje-clock){color:#f2f7fb}
+[data-dock-compact="true"][data-dock-style="shelf"][data-dock-position="left"] .paje-panel,
+[data-dock-compact="true"][data-dock-style="shelf"][data-dock-position="right"] .paje-panel{padding:18px 6px;align-items:center}
+[data-dock-compact="true"][data-dock-style="shelf"][data-dock-position="left"] .paje-panel::before{inset:0 0 0 36%;height:auto;clip-path:polygon(0 12px,100% 0,100% 100%,0 calc(100% - 12px))}
+[data-dock-compact="true"][data-dock-style="shelf"][data-dock-position="right"] .paje-panel::before{inset:0 36% 0 0;height:auto;clip-path:polygon(0 0,100% 12px,100% calc(100% - 12px),0 100%)}
+[data-dock-compact="true"][data-dock-style="shelf"][data-dock-position="top"] .paje-panel{padding:18px 18px 0;align-items:flex-start}
+[data-dock-compact="true"][data-dock-style="shelf"][data-dock-position="top"] .paje-panel::before{inset:3px 0 auto;clip-path:polygon(0 0,100% 0,calc(100% - var(--shelf-bevel)) 100%,var(--shelf-bevel) 100%)}
+[data-dock-compact="true"][data-dock-style="shelf"][data-dock-position="top"] .paje-panel::after{top:0;bottom:auto}
+[data-dock-compact="true"][data-dock-style="shelf"]:not([data-dock-position="bottom"]) .dock-reflection,
+[data-dock-compact="true"][data-dock-style="shelf"]:is([data-dock-position="left"],[data-dock-position="right"]) .paje-panel::after{display:none!important}
+[data-dock-compact="true"][data-dock-style="shelf"]:not([data-dock-position="bottom"]) .dock-indicator{bottom:0}
+/* A perspectiva fica legível mesmo com ícones pequenos, e a bandeja mantém
+   contraste próprio sem parecer um aplicativo apoiado na prateleira. */
+[data-dock-compact="true"][data-dock-style="shelf"][data-dock-position="bottom"]{
+  --dock-depth:calc(var(--dock-size) * 1.2 + 30px);
+  --shelf-depth:calc(var(--dock-size) * .65);
+  --shelf-bevel:calc(var(--dock-size) * .43);
+}
+[data-dock-compact="true"][data-dock-style="shelf"][data-dock-position="bottom"] .paje-panel{padding:0 24px 20px;gap:9px}
+[data-dock-compact="true"][data-dock-style="shelf"][data-dock-position="bottom"] .paje-panel :is(.dock-item,.paje-dock-shortcut,.paje-start){width:calc(var(--dock-size)*1.15);min-width:calc(var(--dock-size)*1.15);height:calc(var(--dock-size)*1.2)}
+[data-dock-compact="true"][data-dock-style="shelf"][data-dock-position="bottom"] .dock-reflection{opacity:.35;height:42%;mask-image:linear-gradient(to top,#000 15%,transparent 100%)}
+[data-dock-compact="true"][data-dock-style="shelf"][data-dock-position="bottom"] .paje-tray{background:var(--desk-chrome-solid);border:1px solid var(--desk-line);border-radius:var(--paje-radius-md);padding:4px 8px;margin-bottom:1px}
+/* Vidro de energia azul e âmbar, inspirado na paleta do personagem Tribo. */
+[data-dock-compact="true"][data-dock-style="shelf"] .paje-panel::before{
+ background:linear-gradient(180deg,#092737cf 0%,#215e78d1 41%,#49a9b9db 75%,#e5bd71e8 100%);
+}
+[data-dock-compact="true"][data-dock-style="shelf"] .paje-panel::after{
+ background:linear-gradient(#e8af57,#8a481a 40%,#172e46 80%);box-shadow:0 3px 12px #24a2c044,0 6px 12px #0008;
+}
+.dock-loading,.dock-error{display:none;position:absolute;pointer-events:none}
+.dock-item.is-opening .dock-loading{display:block;bottom:0;right:0;width:15px;height:15px;border-radius:50%;border:2px solid var(--desk-line);border-top-color:var(--paje-color-primary);background:var(--desk-chrome-solid);animation:dock-spin .8s linear infinite;z-index:2}
+.dock-item.has-error:not(.is-opening) .dock-error{display:grid;place-items:center;right:0;bottom:0;width:16px;height:16px;border-radius:50%;background:var(--paje-color-danger);color:#fff;font-weight:700;font-size:11px;z-index:2}
+@keyframes dock-spin{to{transform:rotate(360deg)}}
+/* Ready and pending are independent; a group may show both at once. */
+.dock-item.is-running .dock-indicator{
+  background:#62cb9a;box-shadow:0 0 4px #62cb9a55;
+}
+.dock-item .dock-count{
+  background:#277952;color:#fff;top:0;right:0;min-width:17px;height:17px;
+  display:grid;place-items:center;font-size:10px;padding:0 3px;border:1px solid #91e3bb55;
+}
+.dock-opening-label{
+  position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:5px;padding:4px 7px;border:1px solid #deb56d88;
+  border-radius:var(--paje-radius-md);background:var(--desk-chrome-solid);color:#f0bb61;
+  white-space:nowrap;font-size:11px;font-weight:600;z-index:4;pointer-events:none;box-shadow:0 3px 8px #0006;
+}
+.dock-opening-label i{width:8px;height:8px;border-radius:50%;background:#f0bb61;animation:dock-opening-pulse 1.1s ease-in-out infinite}
+.dock-item.is-opening .dock-loading{border-color:#f0bb6133;border-top-color:#f0bb61;bottom:2px;right:2px}
+[data-dock-position="top"] .dock-opening-label{bottom:auto;top:calc(100% + 7px)}
+[data-dock-position="left"] .dock-opening-label{bottom:auto;left:calc(100% + 7px);top:50%;transform:translateY(-50%)}
+[data-dock-position="right"] .dock-opening-label{bottom:auto;right:calc(100% + 7px);left:auto;top:50%;transform:translateY(-50%)}
+@keyframes dock-opening-pulse{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.dock-opening-label i,.dock-loading{animation:none!important}}
+
+/* Em uma janela maximizada, a borda revela o dock sem mover o conteúdo. */
+:root[data-dock-position="bottom"]:has(.paje-window.is-active.is-maximized:not(.is-minimized)) {
+  --dock-bottom: 2px;
+}
+[data-dock-position="bottom"] .paje-desktop:has(.paje-window.is-active.is-maximized:not(.is-minimized)) paje-panel {
+  position: absolute;
+  z-index: 600;
+  inset: auto 0 0;
+  height: 2px;
+}
+[data-dock-position="bottom"] .paje-desktop:has(.paje-window.is-active.is-maximized:not(.is-minimized)) paje-panel .paje-panel {
+  translate: none;
+}
+[data-dock-position="bottom"] .paje-desktop:has(.paje-window.is-active.is-maximized:not(.is-minimized)) paje-panel:not(:hover):not(:has(:focus-visible,.has-popup)) .paje-panel {
+  opacity: 0; pointer-events: none;
+}
+[data-dock-position="bottom"] .paje-desktop:has(.paje-window.is-active.is-maximized:not(.is-minimized)) paje-panel:hover {
+  height: calc(var(--dock-depth) + 8px);
 }

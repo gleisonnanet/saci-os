@@ -5,7 +5,7 @@
 .paje-desktop {
   position: fixed;
   inset: 0;
-  overflow: hidden;
+  overflow: clip;
   isolation: isolate;
 }
 
@@ -26,12 +26,24 @@
   transition: filter var(--desk-mode-ease), transform var(--desk-mode-ease);
 }
 
+.paje-live-wallpaper {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: transparent;
+}
+
 /* Vinheta: aproxima o centro e mantém o texto dos ícones legível sobre
    qualquer papel de parede. */
 .paje-surface::after {
   content: '';
   position: absolute;
   inset: 0;
+  z-index: 1;
   pointer-events: none;
   background:
     radial-gradient(ellipse at 50% 42%, transparent 30%, rgba(0, 0, 0, 0.42) 100%),
@@ -43,10 +55,13 @@
 
 .paje-desktop-icons {
   position: absolute;
+  z-index: 2;
   top: var(--paje-space-4);
   left: var(--paje-space-4);
   bottom: calc(var(--desk-panel-height) + var(--paje-space-4));
   display: grid;
+  max-width:calc(100% - 2 * var(--paje-space-4));
+  overflow-x:auto;
   grid-auto-flow: column;
   grid-template-rows: repeat(auto-fill, 92px);
   justify-content: start;
@@ -71,9 +86,8 @@
   color: #F2F2F2;
   /* Sombra no texto em vez de caixa: o papel de parede continua visível. */
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
-  transition: background-color var(--paje-transition-fast),
-              border-color var(--paje-transition-fast),
-              transform var(--paje-transition-fast);
+  background: transparent;
+  line-height: 18px;
 }
 
 .paje-desk-icon > span:last-child {
@@ -83,35 +97,34 @@
   white-space: nowrap;
 }
 
-.paje-desk-icon:hover {
-  background-color: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.14);
-}
-
-.paje-desk-icon:focus-visible {
-  outline: none;
-  background-color: color-mix(in srgb, var(--accent) 26%, transparent);
-  border-color: var(--accent);
-}
-
-.paje-desk-icon:active {
-  transform: scale(0.96);
-}
+.paje-desk-icon:focus-visible { outline: none; }
 
 .paje-desk-icon-art {
-  width: 46px;
-  height: 46px;
+  width: 48px;
+  height: 48px;
   display: grid;
   place-items: center;
   color: var(--accent);
-  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.6));
 }
 
 .paje-desk-icon-art img {
-  width: 40px;
-  height: 40px;
+  display: block;
+  width: 48px;
+  height: 48px;
   object-fit: contain;
+  image-rendering: auto;
 }
+
+/* Keep artwork at its native layout size even during pointer interaction. */
+.paje-desk-icon:is(:hover,:focus-visible) > span:last-child,
+.paje-search-result[aria-selected="true"] strong {
+  text-decoration: underline;
+  text-decoration-color: var(--paje-color-primary);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 2px;
+}
+.paje-desk-icon:active .paje-desk-icon-art,
+.paje-search-result:active .paje-search-art { opacity: .78; }
 
 /* ------------------------------- modo futurista ------------------------------- */
 
@@ -200,3 +213,8 @@
     animation: none;
   }
 }
+
+.paje-desk-icon-art,.paje-desk-icon-art img{width:var(--tribo-icon-size,48px);height:var(--tribo-icon-size,48px)}
+.paje-desk-icon{gap:6px;padding-block:4px}
+[data-icon-style="mono"] :is(.paje-desk-icon-art,.paje-search-art,.dock-art,.paje-dock-shortcut,.paje-app-icon){filter:grayscale(1)}
+[data-icon-style="vivid"] :is(.paje-desk-icon-art,.paje-search-art,.dock-art,.paje-dock-shortcut,.paje-app-icon){filter:saturate(1.55) contrast(1.06)}

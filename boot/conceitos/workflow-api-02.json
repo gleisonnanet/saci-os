@@ -1,0 +1,86 @@
+{
+  "1": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": {
+      "ckpt_name": "JuggerMagineXL.safetensors"
+    }
+  },
+  "2": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": [
+        "1",
+        1
+      ],
+      "text": "Premium operating system boot splash brand artwork, deep near-black charcoal background with subtle emerald teal atmosphere, one stunning original geometric emblem in the center: six abstract human figures seen from above forming a circular community, each figure represented by a small round head and two linked curved arms, holding hands, six distinct luminous bronze and turquoise forms woven together as one, elegant contemporary visual identity inspired by community and belonging, unified circle with open center, sophisticated precision crafted metal and glass, restrained light, abstract human pictograms, symmetric clear silhouette, realistic refined material, generous negative space all around, dark cinematic studio lighting, perfectly centered, high end product design, landscape 16:9, no words, no letters, no typography, no text"
+    }
+  },
+  "3": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": [
+        "1",
+        1
+      ],
+      "text": "text, letters, words, watermark, mascot, realistic face, headdress, feather, caricature, flag, clutter, busy background, white background, cheap logo, neon rainbow, screenshot, UI, progress bar, distorted shapes"
+    }
+  },
+  "4": {
+    "class_type": "EmptyLatentImage",
+    "inputs": {
+      "width": 1280,
+      "height": 720,
+      "batch_size": 1
+    }
+  },
+  "5": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": [
+        "1",
+        0
+      ],
+      "positive": [
+        "2",
+        0
+      ],
+      "negative": [
+        "3",
+        0
+      ],
+      "latent_image": [
+        "4",
+        0
+      ],
+      "seed": 614284,
+      "steps": 24,
+      "cfg": 5.5,
+      "sampler_name": "dpmpp_2m",
+      "scheduler": "karras",
+      "denoise": 1.0
+    }
+  },
+  "6": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "5",
+        0
+      ],
+      "vae": [
+        "1",
+        2
+      ]
+    }
+  },
+  "7": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "6",
+        0
+      ],
+      "filename_prefix": "tribo_boot/conceito"
+    }
+  }
+}

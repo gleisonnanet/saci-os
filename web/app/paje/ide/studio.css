@@ -1,0 +1,54 @@
+*{box-sizing:border-box}body{margin:0}#delphi-ide,.form-canvas{--ide-bg:var(--paje-color-bg);--ide-panel:var(--paje-color-surface);--ide-panel-muted:var(--paje-color-secondary);--ide-ink:var(--paje-color-text);--ide-muted:var(--paje-color-text-muted);--ide-border:var(--paje-color-border);--ide-accent:var(--paje-color-primary);color-scheme:dark;font-family:var(--paje-font-sans)}
+.ide-menu details{position:relative}.ide-menu summary{cursor:pointer;list-style:none;padding:4px 8px}.ide-menu details>div{position:absolute;z-index:6;min-width:145px;padding:4px;background:var(--ide-panel);border:1px solid var(--ide-border)}.ide-menu details button{display:block;width:100%;text-align:left}
+#delphi-ide .form-canvas{width:min(100%,600px);height:auto;min-height:340px;background-color:var(--ide-panel);background-image:radial-gradient(var(--ide-border) 1px,transparent 1px);background-size:8px 8px;overflow:visible}
+.form-titlebar{background:var(--ide-panel-muted)}#canvas{--cols:12;min-height:310px;display:grid;align-content:start;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-auto-rows:36px}
+#canvas.small{--cols:4;max-width:380px;margin:auto}.block{min-width:0;overflow:auto;padding:4px}.block[aria-selected=true]{outline:1px dashed var(--ide-accent);outline-offset:-1px}
+#objects button,#tree button,.project-tree button,#eventAction{display:block;border:0;background:transparent;color:inherit;text-align:left;padding:3px 6px;cursor:pointer}#objects button[aria-pressed=true]{background:var(--ide-panel-muted);color:var(--ide-accent)}
+#tree summary{cursor:pointer}#tree details>div{padding-left:8px}.project-tree{overflow:auto}#objects{overflow:auto}#props{margin:0}.numbers{display:contents}#empty,output,#history{padding:6px}.ide-center iframe{width:100%;flex:1;min-height:0;border:0}.ide-center #terminal{max-height:40%}[hidden],#eventAction[hidden]{display:none!important}
+.palette-tab[aria-pressed=true]{color:var(--ide-accent);border-bottom:2px solid currentColor}.form-canvas :is(button,input),#resolution,#project,dialog,dialog :is(input,button){background:var(--paje-color-surface);color:var(--paje-color-text);border:1px solid var(--paje-color-border);border-radius:var(--paje-radius-md);font:inherit;padding:4px}
+.preview :is(.ide-workspace aside,.component-palette,.ide-bottom){display:none}.preview .ide-workspace{grid-template-columns:1fr}.preview .block{outline:0}
+dialog{position:fixed;inset:0;margin:auto;padding:1rem}dialog::backdrop{background:#0008}#runDialog[open]{width:90vw;height:85vh;display:flex;flex-direction:column}#runDialog header{display:flex;justify-content:space-between}#runDialog iframe{flex:1;border:0}
+@media(max-width:900px){#delphi-ide .ide-workspace{grid-template-columns:minmax(130px,20%) minmax(0,1fr)}#delphi-ide.project-open .project-panel{position:absolute;right:8px;top:120px;bottom:110px;width:210px;z-index:5;display:flex}}
+.block.basic{align-self:start;justify-self:start;max-width:100%;padding:0;overflow:visible}.block.basic input{max-width:100%}
+body:not(.preview) .block>*{pointer-events:none}
+#eventAction{min-height:0;overflow:auto}#eventAction:not([hidden]){display:block}#eventAction button{display:block;text-align:left}#videoOptions label{display:block}#eventFilter{width:100%}
+#tray:empty{display:none}#tray{display:flex;gap:.5rem;padding:.3rem .7rem;background:var(--ide-panel-muted);border-block:1px solid var(--ide-border)}#tray .block{cursor:pointer;padding:.3rem}#tray .block[aria-selected=true]{outline:1px solid var(--ide-accent)}
+.ide-app:has(#source button[value=data][aria-pressed=true]) #tray:empty{display:block;min-height:2rem}
+#studio-select-options{position:fixed;z-index:100;max-width:calc(100vw - 12px);overflow:auto;padding:3px;background:var(--paje-color-surface);color:var(--paje-color-text);border:1px solid var(--paje-color-border);border-radius:var(--paje-radius-md);font:inherit}
+#studio-select-options button{display:block;width:100%;padding:.3rem .6rem;border:0;border-radius:var(--paje-radius-md);background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+#studio-select-options button:is(:hover,:focus-visible){background:var(--paje-color-secondary);outline:1px solid var(--paje-color-primary);outline-offset:-1px}
+#studio-select-options button[aria-selected=true]{color:var(--paje-color-primary)}
+.palette-line{display:flex;align-items:center;background:var(--ide-panel)}
+.palette-line .ide-toolbar{height:auto;border:0;flex:none;padding:0 .4rem;background:transparent}
+.palette-line .palette-tabs{min-width:0}
+.palette-strip{height:36px;padding:1px 6px}
+.ide-app .palette-component{height:32px}
+.ide-menu{z-index:8}.host-menu .ide-menu{height:0;border:0;padding:0}.host-menu .ide-menu summary{display:none}
+.host-menu .ide-menu details>div{top:0}.ide-menu details>div{background:var(--ide-panel);box-shadow:var(--paje-shadow-md)}
+#delphi-ide .ide-workspace{grid-template-columns:clamp(96px,var(--left,18%),32%) 6px minmax(0,1fr) 6px clamp(96px,var(--right,16%),32%);gap:0;padding:4px}
+.split{cursor:col-resize;touch-action:none}.split.horizontal{height:6px;flex:none;cursor:row-resize}.split:is(:hover,:focus-visible){background:var(--ide-accent)}
+#delphi-ide .ide-bottom{height:clamp(46px,var(--bottom,12vh),48vh);display:flex;flex-direction:column;gap:0;padding:0 4px;background:var(--ide-panel)}
+.message-tabs{flex:none}.message-tabs button{border:0;background:transparent;color:var(--ide-muted);font:inherit}.message-tabs button[aria-pressed=true]{color:var(--ide-accent);border-bottom:2px solid currentColor}
+.ide-bottom :is(#build-messages,#history,#terminal){flex:1;min-height:0;overflow:auto}.ide-bottom iframe{width:100%;border:0}
+#projectList{display:grid;gap:.25rem;margin-block:.75rem}#projectList button{text-align:left}#projects{min-width:min(22rem,90vw);max-height:85vh}#projects h2{margin:0}
+#designer-view{padding:10px}.object-tree{height:min(22%,112px)}
+body.preview .split{display:none}body.preview #delphi-ide .ide-workspace{grid-template-columns:1fr}
+@media(max-width:900px){#delphi-ide .ide-workspace{grid-template-columns:clamp(96px,var(--left,20%),32%) 6px minmax(0,1fr)}[data-pane=right]{display:none}}
+
+@media(max-width:900px){#delphi-ide .ide-workspace{grid-template-columns:minmax(0,1fr) 6px clamp(96px,var(--right,20%),32%)}[data-pane=left]{display:none}[data-pane=right]{display:block}#delphi-ide.project-open .project-panel{left:4px;right:auto}}
+.project-tree .tree-dir{font-weight:570;line-height:1.9}
+.tree-file{display:flex!important;align-items:center;gap:.35em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tree-file::before{content:"·";color:var(--ide-muted);min-width:1.6em;font-family:var(--paje-font-mono);font-size:.8em}
+.tree-file[data-kind=js]::before{content:"JS";color:var(--paje-color-warning)}
+.tree-file[data-kind=py]::before{content:"PY";color:var(--paje-color-info)}
+.tree-file[data-kind=css]::before{content:"#";color:var(--ide-accent)}
+.tree-file[data-kind=json]::before{content:"{}"}
+#canvas .music-design{justify-self:stretch;align-self:stretch;display:grid;place-content:center;background:var(--ide-panel);border:1px solid var(--ide-border);color:var(--ide-muted);font-family:var(--paje-font-sans)}
+#runDialog[open]{padding:0;width:96vw;height:94vh;max-width:100vw;max-height:100vh;border:1px solid var(--paje-color-border);border-radius:var(--paje-radius-lg);background:var(--paje-color-bg);box-shadow:var(--paje-shadow-lg);overflow:hidden}
+#runDialog.expanded[open]{width:100vw;height:100vh;border-radius:0}
+#runDialog header{position:relative;justify-content:center;align-items:center;height:32px;flex:none;color:var(--paje-color-text-muted);background:var(--paje-color-surface);cursor:default}
+#runDialog .paje-window-controls{position:absolute;left:12px;gap:7px}
+#runDialog .paje-window-controls button{display:grid;place-items:center;border-radius:50%;width:15px;height:15px;padding:0;border:0;font-size:11px;color:transparent;background:var(--paje-color-success)}
+#runDialog #closeRun{background:var(--paje-color-danger)}
+#runDialog .paje-window-controls button:is(:hover,:focus-visible){color:var(--paje-color-text-inverse)}
+#runDialog iframe{width:100%;min-height:0}

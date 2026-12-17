@@ -1,0 +1,4 @@
+{
+  "criarRegistro": {"method":"POST","path":"/api/registros","field":"nome","type":"text"},
+  "excluirRegistro": {"method":"DELETE","path":"/api/registros/{id}","field":"id","type":"integer"}
+}

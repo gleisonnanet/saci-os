@@ -103,13 +103,13 @@ export class PajeHud extends PajeElement {
       ? `
         <span class="paje-hud-id">
           <strong>${escapeHtml(snapshot.host)}</strong>
-          <span>pajé os · ativo há ${formatDuration(snapshot.uptime)}</span>
+          <span>Tribo OS · ativo há ${formatDuration(snapshot.uptime)}</span>
         </span>
         <span class="paje-hud-badge ${monitor.online ? 'is-on' : 'is-off'}">
           ${monitor.online ? 'telemetria ativa' : 'sem telemetria'}
         </span>
       `
-      : `<span class="paje-hud-id"><strong>Saci OS</strong><span>aguardando o backend…</span></span>`;
+      : `<span class="paje-hud-id"><strong>Tribo OS</strong><span>aguardando o backend…</span></span>`;
 
     this.drawCpu(snapshot);
     this.drawMemory(snapshot);
@@ -131,7 +131,7 @@ export class PajeHud extends PajeElement {
   }
 
   drawCpu(snapshot) {
-    if (!snapshot) return this.card('#paje-card-cpu', 'Processador', '', '<p class="paje-card-idle">—</p>');
+    if (!Array.isArray(snapshot?.cpu?.cores)) return this.card('#paje-card-cpu', 'Processador', '', '<p class="paje-card-idle">—</p>');
 
     const { cpu } = snapshot;
     const cores = cpu.cores.map((value, index) => `
@@ -151,7 +151,7 @@ export class PajeHud extends PajeElement {
   }
 
   drawMemory(snapshot) {
-    if (!snapshot) return this.card('#paje-card-mem', 'Memória', '', '<p class="paje-card-idle">—</p>');
+    if (!snapshot?.memory || !snapshot.disk) return this.card('#paje-card-mem', 'Memória', '', '<p class="paje-card-idle">—</p>');
 
     const { memory, disk } = snapshot;
 
@@ -169,7 +169,7 @@ export class PajeHud extends PajeElement {
   }
 
   drawNetwork(snapshot) {
-    if (!snapshot) return this.card('#paje-card-net', 'Rede', '', '<p class="paje-card-idle">—</p>');
+    if (!snapshot?.network) return this.card('#paje-card-net', 'Rede', '', '<p class="paje-card-idle">—</p>');
 
     const { network } = snapshot;
     const peak = Math.max(monitor.peak('netRecv'), monitor.peak('netSent'));
@@ -190,10 +190,8 @@ export class PajeHud extends PajeElement {
   }
 
   drawQueue() {
-    const { queue } = monitor;
     const { progress } = this.live;
-    // O canal ao vivo sabe primeiro; a sondagem é a rede de segurança.
-    const naFila = this.live.queue ?? (queue.running + queue.pending);
+    const naFila = this.live.queue;
 
     const meta = progress ? 'em execução' : (naFila ? `${naFila} na fila` : 'ocioso');
     const percentual = progress && progress.max
@@ -211,19 +209,11 @@ export class PajeHud extends PajeElement {
         </div>
       ` : `
         <div class="paje-queue">
-          ${queue.items.length
-            ? queue.items.map(item => `
-                <div class="paje-queue-item ${item.state === 'processando' ? 'is-running' : ''}">
-                  <span class="paje-queue-dot"></span>
-                  <code>${escapeHtml(item.id)}</code>
-                  <span>${item.state}</span>
-                </div>
-              `).join('')
-            : '<p class="paje-card-idle">nada na fila do ComfyUI</p>'}
+          <p class="paje-card-idle">${naFila ? `${naFila} na fila` : "Nenhuma tarefa informada"}</p>
         </div>
       `}
       <p class="paje-card-note paje-live-state" data-on="${this.live.channel === 'ligado'}">
-        ${this.live.channel === 'ligado' ? 'ao vivo' : 'sem canal ao vivo'}
+        ${this.live.channel === 'ligado' ? 'ao vivo' : this.live.channel === 'não configurado' ? 'Eventos opcionais não configurados' : 'sem canal ao vivo'}
       </p>
     `);
   }

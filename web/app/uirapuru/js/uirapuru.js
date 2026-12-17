@@ -210,3 +210,21 @@ export class UirapuruApp {
 document.addEventListener('DOMContentLoaded', () => {
   window.uirapuruApp = new UirapuruApp();
 });
+
+if (new URLSearchParams(location.search).get('arquivo') === '1') {
+  window.addEventListener('message', function openFile(event) {
+    if (event.origin !== location.origin || event.source !== parent || event.data?.type !== 'paje:arquivo') return;
+    const file = event.data.file;
+    if (!(file instanceof File) || !file.type.startsWith('audio/')) return;
+    window.removeEventListener('message', openFile);
+    const main = document.createElement('main');
+    main.style.cssText = 'display:grid;align-content:center;gap:16px;height:100%;padding:20px;box-sizing:border-box';
+    const title = document.createElement('h2'); title.textContent = file.name;
+    const player = document.createElement('audio');
+    const url = URL.createObjectURL(file);
+    player.controls = true; player.preload = 'auto'; player.src = url;
+    player.style.cssText = 'width:100%;max-height:52vh';
+    main.append(title, player); document.body.replaceChildren(main);
+    window.addEventListener('pagehide', () => URL.revokeObjectURL(url), {once:true});
+  });
+}

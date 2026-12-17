@@ -1,0 +1,61 @@
+{
+  "versao": 1,
+  "componentes": [
+    {
+      "id": "ports",
+      "nome": "Coleção de Ports",
+      "categoria": "desenvolvimento",
+      "descricao": "Atualiza o índice de pacotes e obtém a árvore de receitas em /usr/ports. Requer rede e espaço para o checkout.",
+      "pacotes": [
+        "git"
+      ]
+    },
+    {
+      "id": "multimedia",
+      "nome": "Áudio e vídeo",
+      "categoria": "multimidia",
+      "descricao": "FFmpeg para leitura, conversão e processamento de mídia.",
+      "pacotes": [
+        "ffmpeg"
+      ]
+    },
+    {
+      "id": "graphics",
+      "nome": "Bibliotecas gráficas",
+      "categoria": "graficos",
+      "descricao": "PNG, JPEG e WebP para aplicações que manipulam imagens.",
+      "pacotes": [
+        "png",
+        "jpeg-turbo",
+        "webp"
+      ]
+    },
+    {
+      "id": "drm",
+      "nome": "Drivers Intel e AMD",
+      "categoria": "drivers",
+      "descricao": "Instala os módulos DRM do FreeBSD. A ativação depende do modelo da GPU e do kernel.",
+      "pacotes": [
+        "drm-kmod"
+      ]
+    },
+    {
+      "id": "nvidia",
+      "nome": "Driver proprietário NVIDIA",
+      "categoria": "drivers",
+      "descricao": "Para GPUs compatíveis com o ramo principal do driver FreeBSD. Consulte a licença NVIDIA antes de selecionar.",
+      "pacotes": [
+        "nvidia-driver"
+      ]
+    },
+    {
+      "id": "linux",
+      "nome": "Compatibilidade Linux",
+      "categoria": "compatibilidade",
+      "descricao": "Instala o ambiente Rocky Linux 9 e ativa o Linuxulator para binários Linux compatíveis em amd64.",
+      "pacotes": [
+        "linux_base-rl9"
+      ]
+    }
+  ]
+}

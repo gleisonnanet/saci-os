@@ -1,58 +1,44 @@
-/* Pajé UI — Toasts & Notifications */
-.paje-toast-container {
-  position: fixed;
-  bottom: var(--paje-space-6);
-  right: var(--paje-space-6);
-  display: flex;
-  flex-direction: column;
-  gap: var(--paje-space-2);
-  z-index: var(--paje-z-toast);
-  pointer-events: none;
+.paje-toast-container{
+ position:fixed;z-index:var(--paje-z-toast);pointer-events:none;
+ display:flex;flex-flow:column;gap:var(--paje-space-2);max-height:calc(100dvh - 154px);
+ width:min(370px,calc(100vw - 32px));left:16px;top:54px;--dx:0px;--dy:-32px;
 }
-
-.paje-toast {
-  pointer-events: auto;
-  min-width: 280px;
-  max-width: 400px;
-  padding: var(--paje-space-3) var(--paje-space-4);
-  background-color: var(--paje-color-surface-elevated);
-  border: 1px solid var(--paje-color-border);
-  border-left: 4px solid var(--paje-color-primary);
-  border-radius: var(--paje-radius-md);
-  box-shadow: var(--paje-shadow-md);
-  display: flex;
-  align-items: flex-start;
-  gap: var(--paje-space-3);
-  animation: paje-slide-in 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+.paje-toast-container[data-position$=right]{right:16px;left:auto;--dx:40px;--dy:0px}
+.paje-toast-container[data-position$=left]{--dx:-40px;--dy:0px}
+.paje-toast-container[data-position$=center]{left:50%;translate:-50% 0}
+.paje-toast-container[data-position^=bottom]{top:auto;bottom:90px;--dx:0px;--dy:34px}
+.paje-toast-container[data-position^=middle]{top:50%;translate:0 -50%}
+.paje-toast-container[data-position=middle-center]{translate:-50% -50%;--dy:16px}
+.paje-toast-container[data-animation=fade]{--dx:0px;--dy:0px}
+.paje-toast-container[data-animation=none] .paje-toast{animation:none}
+.paje-toast{
+ box-sizing:border-box;position:relative;pointer-events:auto;display:flex;align-items:center;
+ gap:var(--paje-space-3);padding:14px 14px 14px 16px;min-height:56px;overflow:hidden;
+ background:var(--notice-bg);color:var(--notice-fg);border:1px solid var(--paje-color-border);
+ border-inline-start:4px solid var(--notice-accent);border-radius:var(--paje-radius-lg);
+ box-shadow:var(--paje-shadow-md);animation:notice-enter .22s ease-out;
 }
-
-.paje-toast-success { border-left-color: var(--paje-color-success); }
-.paje-toast-error { border-left-color: var(--paje-color-danger); }
-.paje-toast-warning { border-left-color: var(--paje-color-warning); }
-.paje-toast-info { border-left-color: var(--paje-color-info); }
-
-.paje-toast-content {
-  flex: 1;
-}
-
-.paje-toast-title {
-  font-weight: var(--paje-font-weight-semibold);
-  font-size: var(--paje-font-size-sm);
-  margin-bottom: 2px;
-}
-
-.paje-toast-message {
-  font-size: var(--paje-font-size-xs);
-  color: var(--paje-color-text-muted);
-}
-
-@keyframes paje-slide-in {
-  from {
-    opacity: 0;
-    transform: translateY(20px) scale(0.95);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
+.paje-toast>svg{width:23px;height:23px;flex:none;stroke:var(--notice-accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.notice-copy{flex:1;min-width:0;overflow:auto;max-height:min(21vh,160px);overflow-wrap:anywhere;font-size:var(--paje-font-size-sm)}
+.notice-copy strong,.notice-copy small{display:block}
+.notice-copy small{opacity:.75;font-size:var(--paje-font-size-xs)}
+.notice-copy div:not(:empty){margin-top:3px;white-space:pre-wrap;opacity:.88}
+.notice-actions{display:flex;gap:6px;flex-wrap:wrap}
+.notice-actions button{cursor:pointer;font:inherit;font-weight:600;color:inherit;border:none;background:color-mix(in srgb,currentColor 9%,transparent);border-radius:var(--paje-radius-md);min-width:30px;min-height:30px;padding-inline:8px}
+.notice-actions button:hover{background:color-mix(in srgb,currentColor 18%,transparent)}
+.paje-toast>i{position:absolute;inset:auto 0 0;height:2px;background:var(--notice-accent);transform-origin:left;animation:notice-clock linear forwards}
+.paje-toast.leaving{animation:notice-exit .17s ease-in forwards;pointer-events:none}
+dialog.tribo-notice-modal{padding:0;border:0;background:none;width:min(450px,94vw);color:inherit;overflow:visible}
+dialog.tribo-notice-modal::backdrop{background:#0007}
+.tribo-notice-modal .paje-toast{flex-wrap:wrap}
+.tribo-notice-modal .notice-actions{width:100%;justify-content:flex-end}
+@keyframes notice-clock{to{transform:scaleX(0)}}
+@keyframes notice-enter{from{opacity:0;transform:translate(var(--dx,0px),var(--dy,8px))}}
+@keyframes notice-exit{to{opacity:0;transform:translate(var(--dx,0px),var(--dy,8px))}}
+@media(prefers-reduced-motion:reduce){.paje-toast,.paje-toast.leaving,.paje-toast>i{animation:none!important}}
+:root[data-dock-position=left] .paje-toast-container[data-position$=left]{left:calc(var(--dock-size,48px) + 38px)}
+:root[data-dock-position=right] .paje-toast-container[data-position$=right]{right:calc(var(--dock-size,48px) + 38px)}
+:root[data-dock-position=left] .paje-toast-container,:root[data-dock-position=right] .paje-toast-container{max-width:calc(100vw - var(--dock-size,48px) - 54px)}
+:root[data-dock-position=top] .paje-toast-container[data-position^=top]{top:calc(var(--dock-size,48px) + 54px)}
+:root[data-dock-position=bottom] .paje-toast-container[data-position^=bottom]{bottom:calc(var(--dock-size,48px) + 40px)}
+.paje-toast-container .notice-copy{max-height:clamp(42px,calc((100dvh - 158px) / var(--notice-count,1) - 42px),164px)}

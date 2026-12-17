@@ -1,2 +1,11 @@
 <!doctype html>
-<html lang="pt-BR"><meta charset="utf-8"><title>Saci OS</title><script>location.replace("/app/paje/index.html"+location.search+location.hash)</script><a href="/app/paje/index.html">Abrir aplicativo</a></html>
+<html lang="pt-BR"><meta charset="utf-8"><title>Tribo OS</title><script>(async () => {
+ try {
+   const r = await fetch('/desktop/preferences.json');
+   if (r.ok) {
+     const prefs = await r.json();
+     if (!localStorage.getItem('paje_desktop_prefs')) localStorage.setItem('paje_desktop_prefs',JSON.stringify({theme:prefs.theme}));
+     if (!localStorage.getItem('saciLocale')) localStorage.setItem('saciLocale',prefs.locale);
+   }
+ } finally { location.replace("/app/paje/index.html"+location.search+location.hash); }
+})()</script><a href="/app/paje/index.html">Abrir aplicativo</a></html>

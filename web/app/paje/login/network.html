@@ -1,0 +1,28 @@
+<!doctype html><html lang="pt-BR" data-theme="dark"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Tribo</title>
+<link rel="stylesheet" href="/paje-ui/css/paje.css">
+<style>
+*{box-sizing:border-box}body{margin:0;display:grid;place-items:center;min-height:100dvh;background:radial-gradient(ellipse at 50% 15%,#173434,transparent 66%),#101314;color:var(--paje-color-text,#fafafa);font:15px system-ui}
+form{width:min(370px,94vw);padding:32px;border-radius:22px;background:#191d1eee;border:1px solid #ffffff20;box-shadow:0 24px 90px #0006}
+img{display:block;margin:auto}h1{text-align:center;font-size:26px;margin:12px 0 28px}label{display:block;margin-top:16px}
+input,button{display:block;width:100%;padding:12px 14px;border-radius:10px;margin-top:7px;color:inherit;border:1px solid #ffffff26;background:#ffffff08;font:inherit}
+input:focus-visible{outline:2px solid var(--paje-color-accent,#e67e22)}button{background:var(--paje-color-accent,#ed8b39);font-weight:600;color:#141414;cursor:pointer;margin-top:22px}p{color:#ffab9e;margin:12px 0 0}p:empty{display:none}
+</style>
+<form><img src="/tribo-mark.svg" alt="" width="74" height="74"><h1>Tribo</h1>
+<label><span>Usuário</span><input name="username" autocomplete="username" autofocus required pattern="[a-z_][a-z0-9_\-]*"></label>
+<label><span>Senha</span><input type="password" name="password" autocomplete="current-password" required></label>
+<button>Entrar</button><p role="alert"></p></form>
+<script>
+const form=document.querySelector('form'),button=form.querySelector('button'),error=form.querySelector('p');
+const lang=navigator.language.slice(0,2);
+const labels=({en:['Username','Password','Sign in','Check your credentials.','Service unavailable.'],es:['Usuario','Contraseña','Entrar','Comprueba tus datos.','Servicio no disponible.']})[lang]||['Usuário','Senha','Entrar','Confira o usuário e a senha.','Serviço indisponível.'];
+form.querySelectorAll('span').forEach((el,i)=>el.textContent=labels[i]); button.textContent=labels[2];
+form.onsubmit=async e=>{
+ e.preventDefault();button.disabled=true;error.textContent='';
+ try{
+ const bytes=new TextEncoder().encode(form.username.value+':'+form.password.value);
+ const r=await fetch('/api/web/login',{method:'POST',headers:{Authorization:'Basic '+btoa(String.fromCharCode(...bytes))}});
+ if(r.ok)location.replace(new URLSearchParams(location.search).get('next')==='docs'?'/docs':'/desktop/');else error.textContent=labels[r.status===401?3:4];
+ }catch{error.textContent=labels[4]}finally{form.password.value='';button.disabled=false}
+};
+</script></html>

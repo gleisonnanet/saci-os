@@ -1,9 +1,11 @@
 """Assistente local para a mídia de demonstração FreeBSD/amd64 (BIOS)."""
+import fcntl
 import hashlib
 import json
 import os
 import re
 import shutil
+import sqlite3
 import subprocess
 import tempfile
 import threading
@@ -21,6 +23,7 @@ REPO = ROOT.parent
 INST = REPO / "instalador"
 ED = ROOT / "edicoes/demonstracao"
 OUT = ROOT / "saidas"
+TEST_DISK = LAB.parent / "saci-teste.qcow2"
 RUN = ROOT / "execucoes"
 CACHE = ROOT / "cache"
 PROFILE = json.loads((ED / "perfil.json").read_text())
@@ -43,6 +46,22 @@ def sha(path):
 
 def cmd(*args, log=None):
     return subprocess.run(list(map(str, args)), check=True, stdout=log, stderr=subprocess.STDOUT)
+
+
+def official_efi_image(iso, destination):
+    """Extract the EFI El Torito payload from the already verified release ISO."""
+    report = subprocess.run(["xorriso", "-indev", str(iso), "-report_el_torito", "plain"],
+                            capture_output=True, text=True, check=True)
+    match = re.search(r"El Torito boot img\s*:\s*\d+\s+UEFI\s+y\s+none\s+\S+\s+\S+\s+(\d+)\s+(\d+)", report.stdout)
+    if not match:
+        raise ValueError("Imagem EFI oficial não encontrada")
+    sectors, lba = map(int, match.groups())
+    if not 0 < sectors <= 65535 or lba * 2048 + sectors * 512 > iso.stat().st_size:
+        raise ValueError("Imagem EFI oficial inválida")
+    with iso.open("rb") as stream:
+        stream.seek(lba * 2048)
+        destination.write_bytes(stream.read(sectors * 512))
+    return destination
 
 
 def prepare():
@@ -82,9 +101,43 @@ def prepare():
     return directory
 
 
+def package_registry(src, work, log):
+    # Replay the source database and any committed WAL in writable staging.
+    raw = work / "pkg"
+    cmd("xorriso", "-osirrox", "on", "-indev", src, "-extract", "/var/db/pkg", raw, log=log)
+    db = raw / "local.sqlite"
+    snapshot = work / "pkg-registry.sqlite"
+    with sqlite3.connect(db.as_uri() + "?mode=ro", uri=True) as source, sqlite3.connect(snapshot) as dest:
+        source.backup(dest)
+        dest.execute("PRAGMA journal_mode=DELETE")
+        if dest.execute("PRAGMA quick_check").fetchall() != [("ok",)]:
+            raise ValueError("Registro de pacotes inconsistente")
+        # The upstream kiosk includes the unused Openbox desktop sessions.
+        dest.execute("PRAGMA foreign_keys=ON")
+        if dest.execute("SELECT 1 FROM deps WHERE name='openbox' LIMIT 1").fetchone():
+            raise ValueError("A base passou a depender do Openbox")
+        removed = [row[0] for row in dest.execute(
+            "SELECT path FROM files JOIN packages ON packages.id=files.package_id WHERE name='openbox'")]
+        if any(not name.startswith('/usr/local/') or '..' in Path(name).parts for name in removed):
+            raise ValueError("Caminho inesperado no pacote Openbox")
+        dest.execute("DELETE FROM packages WHERE name='openbox'")
+        dest.commit()
+        count = dest.execute("SELECT count(*) FROM packages").fetchone()[0]
+        if not count:
+            raise ValueError("Registro de pacotes vazio")
+        print(f"Registro SQLite validado: {count} pacotes", file=log)
+    return snapshot, removed
+
+
 def build(mode, job):
     path = RUN / job
+    build_lock = None
+    partial = None
     try:
+        build_lock = (OUT / ".build.lock").open("a")
+        fcntl.flock(build_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        partial = OUT / f".{mode}.part"
+        partial.unlink(missing_ok=True)
         with (path / "build.log").open("w", buffering=1) as log:
             print("Verificando mídia e conjuntos oficiais", file=log)
             cache = prepare()
@@ -93,18 +146,94 @@ def build(mode, job):
                 if sha(BASELINE) != PROFILE["baseline"]:
                     raise ValueError("A mídia de demonstração diverge da referência validada")
                 src = BASELINE
-            edition = {"versao": VERSION, "perfil": mode, "arquitetura": "amd64", "boot": "BIOS"}
+            edition = {"versao": VERSION, "perfil": mode, "arquitetura": "amd64", "boot": "BIOS+UEFI"}
             config = path / "edicao.json"
             config.write_text(json.dumps(edition, indent=2))
-            partial = path / "imagem.part"
             args = ["xorriso", "-abort_on", "FAILURE", "-indev", src, "-outdev", partial,
                     "-map", config, "/paje/edicao.json", "-map", ED/"config", "/paje/config",
                     "-map", ED/"apps", "/paje/apps"]
             if mode == "saci":
+                cmd("python3", ROOT/"preparar-renderizacao.py", log=log)
+                cmd("python3", ROOT/"preparar-video.py", log=log)
                 # Os arquivos do Saci vêm deste repositório e substituem os da ISO base.
                 runtime = "/usr/local/share/saci-installer/"
                 mapped = [
+                    (INST/"sistema/loader.conf.midia", "/boot/loader.conf"),
+                    (INST/"sistema/rc.conf.midia", "/etc/rc.conf"),
+                    (REPO/"boot/rc-silent.sh", "/etc/tribo-rc-silent.sh"),
+                    (INST/"pacotes-video", "/usr/freebsd-dist/video"),
+                    (INST/"api/tribo_video.py", runtime+"tribo_video.py"),
+                    (INST/"pacotes-graficos", "/usr/freebsd-dist/graphical"),
+                    (REPO/"marca/gfx-saci.lua", "/boot/lua/gfx-saci.lua"),
+                    (REPO/"boot/images", "/boot/images/tribo"),
+                    (REPO/"boot/gfx-tribo.lua", "/boot/lua/gfx-tribo.lua"),
+                    (REPO/"boot/tribo.lua", "/boot/lua/tribo.lua"),
+                    (REPO/"boot/local.lua", "/boot/lua/local.lua"),
+                    (REPO/"boot/boot_ready.py", runtime + "boot_ready.py"),
+                    (REPO/"boot/splash.py", runtime + "tribo-splash.py"),
+                    (REPO/"boot/xorg-kms.conf", runtime + "xorg-kms.conf"),
+                    (REPO/"boot/xorg-bios.conf", runtime + "xorg-bios.conf"),
+                    (REPO/"boot/xorg-uefi.conf", runtime + "xorg-uefi.conf"),
+                    (REPO/"boot/loader.conf", "/boot/tribo-loader.conf"),
+                    *[(package, "/usr/freebsd-dist/"+package.name) for package in sorted((INST/"pacotes").glob("*.pkg"))],
                     (INST/"api/main.py", runtime + "main.py"),
+                    (INST/"api/install_targets.py", runtime + "install_targets.py"),
+                    (INST/"api/install_remote.py", runtime + "install_remote.py"),
+                    (INST/"api/qrcodegen.py", runtime + "qrcodegen.py"),
+                    (INST/"api/tribo_cursor.py", runtime + "tribo_cursor.py"),
+                    (INST/"api/tribo_windows.py",runtime+"tribo_windows.py"),
+                    (INST/"api/tribo_ai.py",runtime+"tribo_ai.py"),
+                    (INST/"api/tribo_voice.py",runtime+"tribo_voice.py"),
+                    (INST/"api/tribo_audio_ports.py",runtime+"tribo_audio_ports.py"),
+                    (INST/"api/tribo_fonts.py",runtime+"tribo_fonts.py"),
+                    (INST/"api/tribo_gtk.py",runtime+"tribo_gtk.py"),
+                    (INST/"api/tribo_cursor_theme.py",runtime+"tribo_cursor_theme.py"),
+                    (INST/"api/tribo_google_fonts.py",runtime+"tribo_google_fonts.py"),
+                    (INST/"api/tribo_av.py",runtime+"tribo_av.py"),
+                    (INST/"api/tribo_audio.py",runtime+"tribo_audio.py"),
+                    (INST/"api/tribo_speech.py",runtime+"tribo_speech.py"),
+                    (INST/"api/tribo_speech_worker.py",runtime+"tribo_speech_worker.py"),
+                    (INST/"api/tribo_piper.c",runtime+"tribo_piper.c"),
+                    (INST/"api/tribo_vox.py",runtime+"tribo_vox.py"),
+                    (INST/"api/tribo_vad.py",runtime+"tribo_vad.py"),
+                    (INST/"api/tribo_web.py", runtime + "tribo_web.py"),
+                    (INST/"api/tribo_lan.py", runtime + "tribo_lan.py"),
+                    (INST/"api/tribo_server.py", runtime + "tribo_server.py"),
+                    (INST/"api/tribo_caderno.py", runtime + "tribo_caderno.py"),
+                    (INST/"sistema/tribo_lan", runtime + "tribo_lan.rc"),
+                    (INST/"sistema/tribo_code", runtime + "tribo_code.rc"),
+                    (INST/"sistema/tribo_ai", runtime + "tribo_ai.rc"),
+                    (INST/"sistema/tribo_lfm2", runtime + "tribo_lfm2.rc"),
+                    (INST/"sistema/tribo_caderno", runtime + "tribo_caderno.rc"),
+                    (INST/"sistema/tribo.service", runtime + "tribo.service"),
+                    (INST/"api/desktop_auth.py", runtime + "desktop_auth.py"),
+                    (INST/"api/tribo_metrics.py", runtime + "tribo_metrics.py"),
+                    (INST/"api/tribo_controls.py", runtime + "tribo_controls.py"),
+                    (INST/"api/tribo_pointer.py", runtime + "tribo_pointer.py"),
+                    (INST/"api/system_settings.py", runtime + "system_settings.py"),
+                    (INST/"api/volumes.py", runtime + "volumes.py"),
+                    (INST/"sistema/tribo-services.sh", runtime + "tribo-services.sh"),
+                    (INST/"api/mtp_driver.py", runtime + "mtp_driver.py"),
+                    (INST/"api/partition_admin.py", runtime + "partition_admin.py"),
+                    (INST/"api/git_catalog.py", runtime + "git_catalog.py"),
+                    (INST/"api/webapps.py", runtime + "webapps.py"),
+                    (INST/"api/tribo_registry.py", runtime + "tribo_registry.py"),
+                    (INST/"api/tribo-policy.json", runtime + "tribo-policy.json"),
+                    (INST/"api/domain_modules.py", runtime + "domain_modules.py"),
+                    (INST/"api/saci_files", runtime + "saci_files"),
+                    (INST/"api/domain_worker.py", runtime + "domain_worker.py"),
+
+                    (INST/"quiosque/paje.cfg", "/usr/local/lib/firefox/paje.cfg"),
+                    (INST/"quiosque/paje-prefs.js", "/usr/local/lib/firefox/defaults/pref/paje-prefs.js"),
+                    (INST/"grafico", runtime + "grafico"),
+                    (INST/"ports.sqlite", runtime + "ports.sqlite"),
+                    (INST/"runtime/python312/_sqlite3.cpython-312.so", "/usr/local/lib/python3.12/site-packages/_sqlite3.cpython-312.so"),
+                    (INST/"runtime/python312/PSFL", "/usr/local/share/licenses/saci-python-sqlite/PSFL"),
+                    (INST/"api/ports_catalog.py", runtime + "ports_catalog.py"),
+                    (INST/"api/store.py", runtime + "store.py"),
+                    (INST/"api/catalogo.json", runtime + "catalogo.json"),
+                    (INST/"api/catalog-source.json", runtime + "catalog-source.json"),
+                    (INST/"api/install_profile.py", runtime + "install_profile.py"),
                     (INST/"api/paje_screen.py", runtime + "paje_screen.py"),
                     (INST/"sistema/saci-xsession.sh", runtime + "saci-xsession.sh"),
                     (REPO/"web", runtime + "ui"),
@@ -113,8 +242,20 @@ def build(mode, job):
                     (INST/"sistema/saci_kiosk", "/etc/rc.d/saci_kiosk"),
                     (INST/"sistema/70-paje-qemu.conf", "/usr/local/etc/X11/xorg.conf.d/70-paje-qemu.conf"),
                 ]
+                from libs_tribo import bundle
+                libraries = bundle()
+                mapped.extend((file, '/usr/freebsd-dist/'+file.name) for file in libraries)
+                panel = REPO.parent / 'tribo-os/configuracoes/servidor/painel'
+                if not (panel/'api.py').is_file():
+                    raise FileNotFoundError(panel)
+                mapped.extend((f,runtime+'painel/'+f.name) for f in panel.glob('*.py'))
                 for source_file, destination in mapped:
                     args.extend(["-map", source_file, destination])
+                # Start with an empty app tree even when the source ISO includes demos.
+                args.extend(["-rm_r", runtime + "ui/app", "--",
+                             "-map", REPO/"web/app/paje", runtime + "ui/app/paje",
+                             "-rm_r", runtime + "ui/filemanager", "--",
+                             "-rm", runtime + "ui/paje-ui/index.html", "--"])
                 # A ISO base de laboratório traz a chave SSH do autor; a mídia gerada não.
                 args.extend(["-rm", runtime + "developer.pub", "--",
                              "-rm_r", runtime + "__pycache__", "--"])
@@ -123,27 +264,116 @@ def build(mode, job):
                                  "-chmod_r", "go-w", destination, "--"])
             for name in ("MANIFEST", "base.txz", "kernel.txz"):
                 args.extend(["-map", cache/name, "/usr/freebsd-dist/"+name])
-            # Este perfil tem como alvo QEMU BIOS por CD-ROM.
-            cmd(*args, "-boot_image", "any", "bin_path=/boot/cdboot",
-                "-boot_image", "any", "emul_type=no_emulation", "-commit", log=log)
+            # Mídia óptica com carregadores oficiais BIOS e UEFI.
             with tempfile.TemporaryDirectory(dir=path) as tmp:
                 verify = Path(tmp)
+                if mode == "saci":
+                    from tribo_apps import prepare as prepare_apps
+                    prepare_apps(CACHE/'tribo-git', verify)
+                    args.extend(["-rm_r",runtime+"ui/loja","--",
+                                 "-map",verify/"loja",runtime+"ui/loja",
+                                 "-map",verify/"loja-origem.json",runtime+"loja-origem.json",
+                                 "-map",verify/"webapps.tar","/usr/freebsd-dist/webapps.tar",
+                                 "-rm_r","/paje/apps","--","-mkdir","/paje/apps","--"])
+                    for optional in ("configuracoes","ide","chat"):
+                        args.extend(["-rm_r", runtime+"ui/app/paje/"+optional, "--"])
+                    for source in (verify/"servidor").iterdir():
+                        if not (INST/"api"/source.name).exists():
+                            args.extend(["-map",source,runtime+source.name])
+                    args.extend(["-chown_r","0",runtime,"/paje/apps","--",
+                                 "-chgrp_r","0",runtime,"/paje/apps","--",
+                                 "-chmod_r","go-w",runtime,"/paje/apps","--"])
+                    native_images = verify / "tribo-native-images"
+                    cmd("python3", REPO/"boot/prepare_images.py", REPO/"boot/images", native_images, log=log)
+                    args.extend(["-map", native_images, "/boot/images/tribo/native"])
+                    menu_images = verify / "tribo-menu-images"
+                    cmd("python3", REPO/"boot/prepare_menu.py", REPO/"boot/images/menu.png", menu_images, log=log)
+                    args.extend(["-map", menu_images, "/boot/images/tribo/menu"])
+                    video_images = verify / "tribo-video"
+                    cmd("python3", REPO/"boot/prepare_video.py", REPO/"boot/images", video_images, log=log)
+                    if any(video_images.iterdir()):
+                        args.extend(["-map", video_images, "/boot/images/tribo/video"])
+                    registry, removed = package_registry(src, verify, log)
+                    if removed:
+                        args.extend(["-rm", *removed, "--", "-rm_r", "/usr/local/etc/xdg/openbox",
+                                     "/usr/local/include/openbox", "/usr/local/share/doc/openbox", "--"])
+                    for sidecar in ("local.sqlite-shm", "local.sqlite-wal"):
+                        if (verify/"pkg"/sidecar).exists():
+                            args.extend(["-rm", "/var/db/pkg/"+sidecar, "--"])
+                    args.extend(["-map", registry, "/var/db/pkg/local.sqlite",
+                                 "-map", INST/"sistema/xinitrc", "/usr/local/etc/X11/xinit/xinitrc"])
+                    args.extend(["-map", registry, "/usr/freebsd-dist/pkg-registry.sqlite"])
+                    # The installer runs from a read-only ISO; include the small
+                    # verified runtime closure for its splash and EFI X driver.
+                    live = verify / "boot-live"
+                    live.mkdir()
+                    live_names = {"xrandr", "xf86-video-scfb", "tcl86", "tk86", "py312-tkinter",
+                                  "libyuv", "libavif", "libimagequant", "libraqm",
+                                  "py312-olefile", "py312-pillow"}
+                    manifest = json.loads((INST / "pacotes-graficos/manifest.json").read_text())
+                    selected = {row["name"]: row for row in manifest["packages"] if row["name"] in live_names}
+                    if set(selected) != live_names:
+                        raise ValueError("Dependências da interface de boot não encontradas")
+                    for row in selected.values():
+                        cmd("tar", "-xf", INST / "pacotes-graficos" / row["file"],
+                            "-C", live, "--wildcards", "/usr/local/*", log=log)
+                    args.extend(["-map", live / "usr/local", "/usr/local"])
+
+                efi = official_efi_image(cache / ISO, verify / "tribo-efi.img")
+                args.extend(["-map", efi, "/boot/tribo-efi.img"])
+                cmd(*args, "-boot_image", "any", "bin_path=/boot/cdboot",
+                    "-boot_image", "any", "emul_type=no_emulation",
+                    "-boot_image", "any", "next", "-boot_image", "any",
+                    "efi_path=/boot/tribo-efi.img", "-commit", log=log)
                 cmd("xorriso", "-osirrox", "on", "-indev", partial, "-extract",
                     "/usr/freebsd-dist", verify/"dist", "-extract", "/paje/edicao.json", verify/"edicao", log=log)
                 for name in ("MANIFEST", "base.txz", "kernel.txz"):
                     if sha(cache/name) != sha(verify/"dist"/name):
                         raise ValueError(f"Falha na releitura de {name}")
+                if mode == "saci" and sha(verify/"dist/pkg-registry.sqlite") != sha(registry):
+                    raise ValueError("Registro de pacotes divergente após a gravação da ISO")
+                if mode == "saci":
+                    if sha(verify/"dist/webapps.tar") != sha(verify/"webapps.tar"):
+                        raise ValueError("Pacote de aplicativos divergente após a gravação da ISO")
+                    for library in libraries:
+                        if sha(library) != sha(verify/'dist'/library.name):
+                            raise ValueError(f'Biblioteca divergente na ISO: {library.name}')
+                    check = ['xorriso', '-osirrox', 'on', '-indev', partial]
+                    files = {'main.py': INST/'api/main.py', 'tribo_web.py': INST/'api/tribo_web.py',
+                             'tribo_server.py': INST/'api/tribo_server.py', 'store.py': INST/'api/store.py',
+                             'tribo_caderno.py': INST/'api/tribo_caderno.py',
+                             'tribo_code.rc': INST/'sistema/tribo_code',
+                             'tribo_ai.rc': INST/'sistema/tribo_ai',
+                             'tribo_lfm2.rc': INST/'sistema/tribo_lfm2'}
+                    files.update({'ui/docs-assets/'+f.name:f for f in (REPO/'web/docs-assets').iterdir() if f.is_file()})
+                    for rel, source in files.items():
+                        check.extend(['-extract',runtime+rel,verify/source.name])
+                    cmd(*check,log=log)
+                    for source in files.values():
+                        if sha(source) != sha(verify/source.name):
+                            raise ValueError(f'API ou documentação divergente na ISO: {source.name}')
+                    print('API, documentação offline e bibliotecas verificadas',file=log)
+                    listing = subprocess.check_output(["xorriso","-indev",str(partial),"-find","/usr/local"],
+                                                      stderr=log,text=True)
+                    unwanted = [line for line in listing.splitlines() if
+                                any(root in line for root in ("/xsessions/","/wayland-sessions/","/gnome-session/sessions/"))
+                                or line.strip("'").split("/")[-1] in {"openbox","blackbox","i3","i3lock","xautolock","startplasma-x11","gnome-session-binary","xfce4-session"}]
+                    if unwanted:
+                        raise ValueError("Sessões externas na ISO: "+", ".join(unwanted))
                 if config.read_bytes() != (verify/"edicao").read_bytes():
                     raise ValueError("Perfil divergente")
-            file = OUT / f"{mode}-{VERSION}-{job}.iso"
+            file = OUT / f"{mode}.iso"
             digest = sha(partial)
             partial.replace(file)
             file.with_suffix(".sha256").write_text(f"{digest}  {file.name}\n")
             (path/"resultado").write_text(str(file))
     except Exception as err:
         (path/"erro").write_text(str(err))
-        (path/"imagem.part").unlink(missing_ok=True)
     finally:
+        if partial is not None:
+            partial.unlink(missing_ok=True)
+        if build_lock is not None:
+            build_lock.close()
         lock.release()
 
 
@@ -199,21 +429,33 @@ def boot(job: str, request: Request):
     path = jobdir(job)
     if not (path/"resultado").exists():
         raise HTTPException(409, "Mídia ainda indisponível")
-    disk = path/"teste.qcow2"
-    if not disk.exists():
-        cmd("qemu-img", "create", "-f", "qcow2", disk, "32G")
-    cmd("qemu-system-x86_64", "-daemonize", "-name", "Pajé · teste de mídia", "-m", "3G",
-        "-smp", "2", "-machine", "q35,accel=kvm:tcg", "-drive", f"file={disk},if=none,id=alvo,format=qcow2",
-        "-device", "virtio-blk-pci,drive=alvo,serial=SACI-LAB-EMPTY",
-        "-device", "virtio-vga,xres=1920,yres=1080",
-        "-cdrom", (path/"resultado").read_text(), "-boot", "once=d", "-nic", "none",
-        "-device", "qemu-xhci", "-device", "usb-tablet", "-display", "gtk",
-        "-monitor", f"unix:{path}/monitor,server,nowait")
+    edition = json.loads((path/"edicao.json").read_text())
+    iso = OUT / (edition["perfil"] + ".iso")
+    if not iso.is_file():
+        raise HTTPException(409, "Gere a mídia deste perfil primeiro")
+    with Path(str(TEST_DISK) + ".lock").open("a") as disk_lock:
+        try:
+            fcntl.flock(disk_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise HTTPException(409, "A VM já está em uso")
+        if not TEST_DISK.exists():
+            cmd("qemu-img", "create", "-f", "qcow2", TEST_DISK, "64G")
+        share = LAB / "apps"
+        share.mkdir(exist_ok=True)
+        cmd("qemu-system-x86_64", "-virtfs", f"local,path={share},mount_tag=saciapps,security_model=none,readonly=on", "-daemonize", "-name", "Pajé · teste de mídia", "-m", "3G",
+            "-smp", "2", "-machine", "q35,accel=kvm:tcg", "-drive", f"file={TEST_DISK},if=none,id=alvo,format=qcow2",
+            "-device", "virtio-blk-pci,drive=alvo,serial=SACI-LAB-EMPTY",
+            "-device", "virtio-vga,xres=1920,yres=1080",
+            "-cdrom", iso, "-boot", "order=c,once=d", "-nic", "user,model=virtio-net-pci",
+            "-device", "qemu-xhci", "-device", "usb-tablet", "-display", "gtk",
+            "-monitor", f"unix:{path}/monitor,server,nowait")
     return {"ok":True}
 
 # VM de preparação com acesso SSH exclusivamente pelo loopback do host.
 GUEST = RUN / "vm-preparo"
-GUEST.mkdir(exist_ok=True)
+GUEST.mkdir(parents=True, exist_ok=True)
+for directory in (OUT, CACHE):
+    directory.mkdir(exist_ok=True)
 guest_lock = threading.Lock()
 SSH_PORT = 12428
 

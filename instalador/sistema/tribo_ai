@@ -1,0 +1,15 @@
+#!/bin/sh
+# PROVIDE: tribo_ai
+# REQUIRE: LOGIN
+# KEYWORD: shutdown
+. /etc/rc.subr
+name=tribo_ai
+rcvar=tribo_ai_enable
+load_rc_config "$name"
+: ${tribo_ai_enable:=NO}
+: ${tribo_ai_model:=/home/tribo/ai/models/small.gguf}
+pidfile=/var/run/tribo-ai.pid
+command=/usr/sbin/daemon
+required_files="/usr/local/etc/tribo-ai.key $tribo_ai_model"
+command_args="-r -R 5 -P $pidfile -p /var/run/tribo-worker.pid -o /var/log/tribo-ai.log -u triboai /usr/local/bin/llama-server --model $tribo_ai_model --host 127.0.0.1 --port 18091 --api-key-file /usr/local/etc/tribo-ai.key --no-webui --device none -ngl 0 --no-op-offload --parallel 1 -t 3 -tb 3 -c 4096 --jinja --reasoning off"
+run_rc_command "$1"

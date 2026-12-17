@@ -29,7 +29,7 @@
       "clip": ["2", 0]
     },
     "class_type": "CLIPTextEncode",
-    "_meta": { "title": "Pajé — Positive Prompt" }
+    "_meta": { "title": "Tribo — Positive Prompt" }
   },
   "5": {
     "inputs": {
@@ -37,7 +37,7 @@
       "clip": ["2", 0]
     },
     "class_type": "CLIPTextEncode",
-    "_meta": { "title": "Pajé — Negative Prompt" }
+    "_meta": { "title": "Tribo — Negative Prompt" }
   },
   "6": {
     "inputs": {
@@ -46,7 +46,7 @@
       "batch_size": 1
     },
     "class_type": "EmptyLatentImage",
-    "_meta": { "title": "Pajé — Latent 768×768" }
+    "_meta": { "title": "Tribo — Latent 768×768" }
   },
   "7": {
     "inputs": {
@@ -62,7 +62,7 @@
       "latent_image": ["6", 0]
     },
     "class_type": "KSampler",
-    "_meta": { "title": "Pajé — KSampler" }
+    "_meta": { "title": "Tribo — KSampler" }
   },
   "8": {
     "inputs": {
@@ -70,7 +70,7 @@
       "vae": ["3", 0]
     },
     "class_type": "VAEDecode",
-    "_meta": { "title": "Pajé — VAE Decode" }
+    "_meta": { "title": "Tribo — VAE Decode" }
   },
   "9": {
     "inputs": {
@@ -78,6 +78,6 @@
       "images": ["8", 0]
     },
     "class_type": "SaveImage",
-    "_meta": { "title": "Pajé — Save Icon" }
+    "_meta": { "title": "Tribo — Save Icon" }
   }
 }

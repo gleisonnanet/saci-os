@@ -348,10 +348,13 @@ saci-file-pane {
   display: flex;
   align-items: stretch;
   height: 100%;
-  min-height: 100%;
-  overflow-x: auto;
+  position: absolute;
+  inset: 0;
+  overflow-x: scroll;
+  scrollbar-width: auto;
+  scrollbar-color: var(--paje-color-text-muted) var(--saci-chrome);
   overflow-y: hidden;
-  scroll-behavior: smooth;
+  overscroll-behavior-x: contain;
 }
 
 .saci-column {
@@ -375,7 +378,7 @@ saci-file-pane {
    indicador de projeto ficariam difíceis de associar. */
 .saci-column.is-last {
   background-color: transparent;
-  flex: 1 1 var(--saci-column-width, 216px);
+  flex: 1 0 var(--saci-column-width, 216px);
   max-width: calc(var(--saci-column-width, 216px) * 1.8);
 }
 

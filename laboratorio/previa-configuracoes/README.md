@@ -1,0 +1,4 @@
+# Prévia Configurações do Sistema — Tribo OS
+Abra index.html. As 37 páginas são independentes no catálogo modulos/, sem dependências de backend, sem aplicar nenhuma configuração real. As páginas de energia e bloqueio remetem também às interfaces aprovadas anteriormente. A criação/edição de conta é uma página interna simulada; grupos são exemplos, não uma leitura do FreeBSD.
+O catálogo e controles são locais. Os títulos e a navegação suportam português, inglês e espanhol; as descrições técnicas estão em português nesta fase de revisão editorial.
+Não foram incluídos KDE Connect, atividades específicas do Plasma, carteira KDE e telemetria do KDE. USB/Thunderbolt e impressão são tratados apenas quando o hardware/serviço for suportado; não há promessa de suporte universal. Não altera o desktop, a VM ou a ISO.

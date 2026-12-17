@@ -40,7 +40,7 @@ function buildSeed() {
   ];
 
   const trackTitles = {
-    'al-canto': ['Hino Pajé', 'Ambiente Floresta', 'Assobio de Vidro', 'Ramo Alto', 'Chuva Sobre Zinco', 'Canto da Mata'],
+    'al-canto': ['Hino Tribo', 'Ambiente Floresta', 'Assobio de Vidro', 'Ramo Alto', 'Chuva Sobre Zinco', 'Canto da Mata'],
     'al-matriz': ['Matriz', 'Igarapé 404', 'Cobre e Cipó', 'Sinal de Fumaça', 'Servidor na Mata', 'Retorno'],
     'al-tribal': ['Pés Virados', 'Fogo Frio', 'Grave de Barro', 'Tapiri', 'Curupira Dub', 'Mata Fechada'],
     'al-constelacao': ['Constelação', 'Estrela Cadente do Tapajós', 'Barco de Papel', 'Xamã', 'Madrugada Clara'],

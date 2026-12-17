@@ -1,12 +1,9 @@
 /**
  * Pajé Desktop — SystemMonitor
  *
- * Telemetria real da máquina, vinda de `/api/system` (psutil no backend). O
+ * Telemetria real da máquina, vinda de `/api/system` (contadores do FreeBSD). O
  * navegador não enxerga CPU, memória nem rede sozinho — um HUD com números
  * inventados seria só enfeite, então tudo aqui vem medido.
- *
- * Também acompanha a fila do ComfyUI, que é o que alimenta a coluna de
- * "processando" do HUD.
  */
 
 import { globalEventBus } from '../../../../paje-ui/js/core/EventBus.js';
@@ -21,7 +18,6 @@ export class SystemMonitor {
     this.online = false;
     this.snapshot = null;
     this.processes = [];
-    this.queue = { running: 0, pending: 0, items: [] };
 
     /** Séries temporais para os gráficos do HUD. */
     this.history = {
@@ -55,16 +51,22 @@ export class SystemMonitor {
       const response = await apiFetch('/api/system');
       if (!response.ok) throw new Error(String(response.status));
 
-      this.snapshot = await response.json();
+      const next = await response.json();
+      if (!Array.isArray(next?.cpu?.cores) || !next.cpu.cores.every(Number.isFinite) ||
+          ![next.cpu.percent,next.memory?.percent,next.disk?.percent,next.network?.recv,
+            next.network?.sent,next.processes].every(Number.isFinite)) {
+        throw new Error('Incomplete system metrics');
+      }
+      this.snapshot = next;
       this.online = true;
       this.push();
     } catch {
       this.online = false;
     }
 
-    // Processos e fila mudam devagar: a cada quatro leituras basta.
+    // Atualize os processos a cada quatro leituras.
     if (this.ticks % 4 === 1) {
-      await Promise.all([this.readProcesses(), this.readQueue()]);
+      await this.readProcesses();
     }
 
     globalEventBus.emit('paje:system', { monitor: this });
@@ -91,26 +93,6 @@ export class SystemMonitor {
       this.processes = (await response.json()).processes || [];
     } catch {
       this.processes = [];
-    }
-  }
-
-  /** A fila do ComfyUI: o que o sistema está processando agora. */
-  async readQueue() {
-    try {
-      const data = await (await apiFetch('/api/comfy/queue')).json();
-      const running = data.queue_running || [];
-      const pending = data.queue_pending || [];
-
-      this.queue = {
-        running: running.length,
-        pending: pending.length,
-        items: [...running, ...pending].slice(0, 6).map(entry => ({
-          id: String(entry[1] || '').slice(0, 8),
-          state: running.includes(entry) ? 'processando' : 'na fila'
-        }))
-      };
-    } catch {
-      this.queue = { running: 0, pending: 0, items: [] };
     }
   }
 

@@ -27,7 +27,7 @@ export const PAJE_APPS = [
   { title: 'Uirapuru', subtitle: 'Player de música', url: '../UirapuruPlayer/index.html', icon: 'music', accent: '#D4A017' },
   { title: 'Boitatá', subtitle: 'Player de vídeo', url: '../BoitatáPlayer/index.html', icon: 'video', accent: '#E74C3C' },
   { title: 'Tupã', subtitle: 'Correio', url: '../TupãMail/index.html', icon: 'document', accent: '#3498DB' },
-  { title: 'Pajé UI', subtitle: 'Design system', url: '../../paje-ui/index.html', icon: 'view-grid', accent: '#9B59B6' }
+  { title: 'Tribo UI', subtitle: 'Design system', url: '../../paje-ui/index.html', icon: 'view-grid', accent: '#9B59B6' }
 ];
 
 /**

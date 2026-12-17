@@ -21,14 +21,13 @@ export class PajeLauncher extends PajeElement {
 
   /** As categorias do Pajé, mais a dos programas da máquina quando existirem. */
   categories() {
-    return NATIVE.length
-      ? [...activeCategories(), NATIVE_CATEGORY]
-      : activeCategories();
+    const all={id:'all',label:({en:'All',es:'Todos'})[document.documentElement.lang.slice(0,2)]||'Todos',icon:'package',accent:'#da884d'};
+    return [all,...activeCategories(),...(NATIVE.length?[NATIVE_CATEGORY]:[])];
   }
 
   render() {
     const categories = this.categories();
-    this.category = this.category || categories[0]?.id;
+    if(!categories.some(c=>c.id===this.category))this.category='all';
 
     this.innerHTML = `
       <div class="paje-launcher" id="paje-launcher">
@@ -36,9 +35,6 @@ export class PajeLauncher extends PajeElement {
           <paje-symbol name="search" size="15"></paje-symbol>
           <input type="text" id="paje-launcher-search" placeholder="Buscar por nome ou tag…"
                  autocomplete="off" spellcheck="false" aria-label="Buscar aplicações" />
-          <button type="button" class="paje-icon-btn" id="paje-launcher-mode" title="Modo futurista (F12)">
-            <paje-symbol name="expand" size="15"></paje-symbol>
-          </button>
         </header>
 
         <div class="paje-launcher-body">
@@ -56,9 +52,6 @@ export class PajeLauncher extends PajeElement {
 
         <footer class="paje-launcher-foot">
           <span>${APPS.length} aplicações${NATIVE.length ? ` · ${NATIVE.length} programas` : ''}</span>
-          <button type="button" class="paje-text-btn" id="paje-launcher-hud">
-            <paje-symbol name="album" size="13"></paje-symbol> Abrir o HUD
-          </button>
         </footer>
       </div>
     `;
@@ -85,7 +78,7 @@ export class PajeLauncher extends PajeElement {
         </span>
         <span class="paje-app-text">
           <strong>${escapeHtml(app.name)}</strong>
-          <span>${escapeHtml(app.subtitle)}</span>
+          <span>${escapeHtml(app.subtitle||app.name)}</span>
           <small>${(app.tags || []).map(escapeHtml).join(" · ")}</small>
         </span>
       </button>
@@ -107,6 +100,15 @@ export class PajeLauncher extends PajeElement {
    * barramento não morrem com o DOM antigo — assinadas a cada desenho, elas se
    * acumulariam e o mesmo clique passaria a valer por dois.
    */
+  positionMenu(){
+    const anchor=document.querySelector('#paje-start');if(!anchor)return;
+    const r=anchor.getBoundingClientRect(), dock=anchor.closest('.paje-panel').getBoundingClientRect(), pos=desktopState.get('dockPosition'), gap=10, w=this.offsetWidth,h=this.offsetHeight;
+    let x=pos==='left'?dock.right+gap:pos==='right'?dock.left-w-gap:r.left+r.width/2-w/2;
+    let y=pos==='top'?dock.bottom+gap:pos==='bottom'?dock.top-h-gap:r.top+r.height/2-h/2;
+    this.style.left=Math.max(8,Math.min(innerWidth-w-8,x))+'px';
+    this.style.top=Math.max(40,Math.min(innerHeight-h-8,y))+'px';
+    this.style.bottom='auto';this.style.right='auto';
+  }
   bindOnce() {
     if (this.bound) return;
     this.bound = true;
@@ -117,27 +119,31 @@ export class PajeLauncher extends PajeElement {
       this.setupEvents();
     });
 
+    window.addEventListener('paje:locale-change',()=>this.drawApps());
     desktopState.subscribe('launcherOpen', ({ value }) => {
       this.classList.toggle('is-open', value);
       if (!value) return;
 
       const campo = this.querySelector('#paje-launcher-search');
+      this.category='all';
       this.query = '';
       if (campo) campo.value = '';
       this.drawApps();
-      requestAnimationFrame(() => campo?.focus());
+      requestAnimationFrame(() => {this.positionMenu();campo?.focus();});
     });
   }
 
   setupEvents() {
     this.bindOnce();
+    this.listen(window,'resize',()=>{if(desktopState.get('launcherOpen'))this.positionMenu();});
 
     const input = this.querySelector('#paje-launcher-search');
 
     this.querySelectorAll('[data-cat]').forEach(button => {
       this.listen(button, 'click', () => {
         this.category = button.dataset.cat;
-        this.query = '';
+        this.category='all';
+      this.query = '';
         input.value = '';
         this.drawApps();
       });
@@ -158,13 +164,6 @@ export class PajeLauncher extends PajeElement {
         windows.open(first.dataset.app);
         desktopState.set('launcherOpen', false);
       }
-    });
-
-    [['#paje-launcher-mode', true], ['#paje-launcher-hud', true]].forEach(([selector]) => {
-      this.listen(this.querySelector(selector), 'click', () => {
-        desktopState.set('launcherOpen', false);
-        desktopState.set('mode', 'futurista');
-      });
     });
 
     // Clique fora fecha, como em qualquer menu de sistema.

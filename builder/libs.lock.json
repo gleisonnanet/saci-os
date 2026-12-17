@@ -1,0 +1,16 @@
+[
+  {
+    "name": "three.js",
+    "commit": "ab9d9c0d294a0c6dcd615af0fa552e56b60fc717",
+    "source": "https://github.com/mrdoob/three.js.git",
+    "version": "0.187.0",
+    "sha256": "4a7f69052c31a06d223ef01daf00db4ce0381418b32f41b00a9f7f6b40a25b1b"
+  },
+  {
+    "name": "litegraph.js",
+    "commit": "0555a2f2a3df5d4657593c6d45eb192359888195",
+    "source": "https://github.com/jagenjo/litegraph.js.git",
+    "version": "0.7.14",
+    "sha256": "a3aaaae9f9d6dcde529b406451076ed7c713ab1b57baf224459dcb53b77d726e"
+  }
+]

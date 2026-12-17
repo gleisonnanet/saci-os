@@ -1,0 +1,4 @@
+#!/bin/sh
+# Tribo starts X with an explicit session from saci-boot-kiosk.sh.
+printf '%s\n' 'Tribo OS: service saci_kiosk start' >&2
+exit 1

@@ -112,7 +112,7 @@ export class SaciToolbar extends PajeElement {
     const crumbs = [{ label: workspaceFS.rootLabel, path: '' }];
 
     segments.forEach((segment, index) => {
-      crumbs.push({ label: segment, path: segments.slice(0, index + 1).join('/') });
+      crumbs.push({ label: segment === '.Trash' ? 'Lixeira' : segment, path: segments.slice(0, index + 1).join('/') });
     });
 
     container.innerHTML = crumbs.map((crumb, index) => `
@@ -234,14 +234,7 @@ export class SaciToolbar extends PajeElement {
         label: `${option.label}${sortBy === option.id ? (ascending ? '  ↑' : '  ↓') : ''}`,
         icon: sortBy === option.id ? 'check' : '',
         action: () => saciState.applySort(option.id)
-      })),
-      { separator: true },
-      {
-        label: saciState.get('showHidden') ? 'Ocultar arquivos ocultos' : 'Mostrar arquivos ocultos',
-        icon: 'eye-off',
-        shortcut: 'Ctrl+H',
-        action: () => saciState.toggle('showHidden')
-      }
+      }))
     ]);
   }
 
@@ -253,12 +246,6 @@ export class SaciToolbar extends PajeElement {
         icon: 'panel-left',
         shortcut: 'F9',
         action: () => saciState.toggle('sidebarOpen')
-      },
-      {
-        label: saciState.get('showHidden') ? 'Ocultar arquivos ocultos' : 'Mostrar arquivos ocultos',
-        icon: 'eye-off',
-        shortcut: 'Ctrl+H',
-        action: () => saciState.toggle('showHidden')
       },
       { separator: true },
       { label: 'Atalhos de teclado', icon: 'keyboard', shortcut: 'F1', action: () => globalEventBus.emit('saci:toggle-shortcuts') },

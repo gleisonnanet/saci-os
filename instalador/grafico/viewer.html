@@ -1,0 +1,41 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Aplicativo local</title>
+<style>body{margin:0;background:#182029;color:#fff;font:16px system-ui}p{margin:2rem}iframe{position:absolute;inset:0;width:100%;height:100%;border:0}</style>
+<p role="status">Preparando aplicativo…</p>
+<script>
+const desktop='http://127.0.0.1:8000',program=new URLSearchParams(location.search).get('app');
+let token=null,frame=null,attempts=0,ready=false,timer=null,stopped=false;
+const tell=(type,data={})=>parent.postMessage({type,program,...data},desktop);
+function clear(){clearTimeout(timer);timer=null;}
+function fail(){clear();stopped=true;frame?.remove();frame=null;tell('paje:graphic-failed',{message:'Não foi possível iniciar a sessão gráfica. Tente novamente.'});}
+async function start(){
+ if(stopped||!token)return;
+ clear();frame?.remove();frame=null;ready=false;attempts++;
+ try{
+   const r=await fetch('/abrir/'+encodeURIComponent(program),{method:'POST',headers:{Authorization:'Bearer '+token}});
+   const result=await r.json();if(!r.ok||!result.path)throw Error('Sessão indisponível');
+   if(stopped)return;
+   frame=document.createElement('iframe');frame.title=program;
+   frame.src='/cliente/index.html?'+new URLSearchParams({path:result.path,floating_menu:'false',clipboard:'false',printing:'false',file_transfer:'false',reconnect:'false',sound:'false'});
+   document.body.append(frame);
+   timer=setTimeout(()=>{ if(!ready)retry(); },30000);
+ }catch{retry();}
+}
+function retry(){
+ clear();frame?.remove();frame=null;
+ if(attempts<2&&!stopped){timer=setTimeout(start,2500);}else fail();
+}
+window.addEventListener('message',e=>{
+ if(e.source===parent&&e.origin===desktop&&e.data?.type==='paje:autorizar'&&typeof e.data.token==='string'){
+   if(!token){token=e.data.token;start();}return;
+ }
+ if(!frame||e.source!==frame.contentWindow||e.origin!==location.origin)return;
+ if(e.data?.type==='paje:tamanho-inicial'){
+   if(ready)return;ready=true;clear();tell('paje:tamanho-inicial',{width:e.data.width,height:e.data.height});return;
+ }
+ if(e.data?.type==='paje:xpra-encerrado'){
+   if(!ready)retry();else fail();
+ }
+});
+window.addEventListener('pagehide',()=>{stopped=true;clear();frame?.remove();});
+tell('paje:pedir-sessao');
+</script></html>

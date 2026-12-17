@@ -24,7 +24,7 @@ export const STYLES = [
   { id: 'livre', label: 'Livre', suffix: '' },
   {
     id: 'paje',
-    label: 'Pajé',
+    label: 'Tribo',
     suffix: 'brazilian indigenous tribal geometric patterns, vivid orange and golden gradient, deep black background, bold flat vector shapes, high contrast'
   },
   { id: 'foto', label: 'Fotográfico', suffix: 'photographic, natural light, shallow depth of field, 50mm, highly detailed' },

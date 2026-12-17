@@ -59,21 +59,21 @@ function buildSeed() {
       content: '# Arquitetura do Saci OS\n\nSistema construído sobre Web Components nativos, sem framework.\n\n## Camadas\n\n1. **paje-ui** — design system e componentes base\n2. **aplicações** — Saci, terminal, configurações\n3. **backend** — FastAPI expondo o sistema de arquivos real\n'
     }),
     'Documents/relatorio.txt': file('relatorio.txt', 450, daysAgo(1), {
-      content: 'Relatório de progresso — Pajé Linux\n\nÍcones gerados: 429\nWallpapers: 5\nAplicações em desenvolvimento: 1 (Saci)\n'
+      content: 'Relatório de progresso — Tribo Linux\n\nÍcones gerados: 429\nWallpapers: 5\nAplicações em desenvolvimento: 1 (Saci)\n'
     }),
     'Documents/config.json': file('config.json', 320, hoursAgo(9), {
       content: '{\n  "projeto": "Saci OS",\n  "status": "ativo",\n  "versao": "1.0.0",\n  "tema": "dark",\n  "icones": "paje-icon-language"\n}'
     }),
     'Documents/design-system.md': file('design-system.md', 3.4 * KB, daysAgo(2), {
-      content: '# Pajé Design System\n\nPaleta: #E67E22 (primária), #D4A017 (acento), #121212 (fundo).\n\nEspaçamento em múltiplos de 4px. Raio padrão de 8px.\nTipografia Inter para interface, JetBrains Mono para código.\n'
+      content: '# Tribo Design System\n\nPaleta: #E67E22 (primária), #D4A017 (acento), #121212 (fundo).\n\nEspaçamento em múltiplos de 4px. Raio padrão de 8px.\nTipografia Inter para interface, JetBrains Mono para código.\n'
     }),
     'Documents/orcamento.csv': file('orcamento.csv', 890, daysAgo(3), {
       content: 'item,categoria,valor\nservidor comfyui,infra,1200\nlicencas,software,340\ndominio,infra,60\n'
     }),
 
     'Downloads': dir('Downloads', ['paje_icons.zip', 'paje-ui-v1.0.tar.gz', 'pajeos-alpha.iso', 'inter-font.woff2'], { mtime: hoursAgo(8) }),
-    'Downloads/paje_icons.zip': file('paje_icons.zip', 4.8 * MB, hoursAgo(8), { content: '[Arquivo binário ZIP — 429 ícones do Pajé]' }),
-    'Downloads/paje-ui-v1.0.tar.gz': file('paje-ui-v1.0.tar.gz', 12.4 * MB, hoursAgo(11), { content: '[Tarball do toolkit Pajé UI]' }),
+    'Downloads/paje_icons.zip': file('paje_icons.zip', 4.8 * MB, hoursAgo(8), { content: '[Arquivo binário ZIP — 429 ícones do Tribo]' }),
+    'Downloads/paje-ui-v1.0.tar.gz': file('paje-ui-v1.0.tar.gz', 12.4 * MB, hoursAgo(11), { content: '[Tarball do toolkit Tribo UI]' }),
     'Downloads/pajeos-alpha.iso': file('pajeos-alpha.iso', 2.1 * 1024 * MB, daysAgo(4), { content: '[Imagem ISO instalável do Saci OS alpha]' }),
     'Downloads/inter-font.woff2': file('inter-font.woff2', 96 * KB, daysAgo(6), { content: '[Fonte web Inter]' }),
 
@@ -89,7 +89,7 @@ function buildSeed() {
     }),
 
     'Music': dir('Music', ['hino_paje.mp3', 'ambiente_floresta.flac'], { mtime: daysAgo(9) }),
-    'Music/hino_paje.mp3': file('hino_paje.mp3', 3.6 * MB, daysAgo(9), { duration: '3:42', content: '[Áudio MP3 — Hino do Pajé]' }),
+    'Music/hino_paje.mp3': file('hino_paje.mp3', 3.6 * MB, daysAgo(9), { duration: '3:42', content: '[Áudio MP3 — Hino do Tribo]' }),
     'Music/ambiente_floresta.flac': file('ambiente_floresta.flac', 28.7 * MB, daysAgo(12), { duration: '12:08', content: '[Áudio FLAC — ambiente]' }),
 
     'Videos': dir('Videos', ['demo_desktop.mp4'], { mtime: daysAgo(6) }),
@@ -102,7 +102,7 @@ function buildSeed() {
     'Projects/paje-ui/package.json': file('package.json', 620, hoursAgo(7), {
       content: '{\n  "name": "paje-ui",\n  "version": "1.0.0",\n  "scripts": {\n    "dev": "vite",\n    "build": "vite build"\n  }\n}'
     }),
-    'Projects/paje-ui/index.html': file('index.html', 5.1 * KB, hoursAgo(7), { content: '<!DOCTYPE html>\n<html lang="pt-BR" data-theme="dark">\n  <!-- Vitrine do Pajé UI -->\n</html>' }),
+    'Projects/paje-ui/index.html': file('index.html', 5.1 * KB, hoursAgo(7), { content: '<!DOCTYPE html>\n<html lang="pt-BR" data-theme="dark">\n  <!-- Vitrine do Tribo UI -->\n</html>' }),
     'Projects/paje-ui/paje.css': file('paje.css', 1.1 * KB, hoursAgo(7), { content: "@import url('tokens.css');\n@import url('reset.css');\n@import url('typography.css');" }),
     'Projects/paje-ui/PajeElement.js': file('PajeElement.js', 2.0 * KB, hoursAgo(7), { content: 'export class PajeElement extends HTMLElement {\n  connectedCallback() {\n    this.render();\n    this.setupEvents();\n  }\n}' }),
     'Projects/saci': dir('saci', ['.git', 'index.html', 'saci.js', 'WorkspaceFS.js'], { mtime: hoursAgo(1) }),
@@ -120,8 +120,8 @@ function buildSeed() {
     'Projects/paje-branding/main.py': file('main.py', 780, daysAgo(1), {
       content: '#!/usr/bin/env python3\n"""Ponto de entrada da fabrica de icones do Paje."""\n\nfrom generate_icons import run\n\nif __name__ == "__main__":\n    run()\n'
     }),
-    'Projects/paje-branding/generate_icons.py': file('generate_icons.py', 4.3 * KB, daysAgo(1), { content: '#!/usr/bin/env python3\n"""Fábrica de ícones do Pajé via ComfyUI."""\n\nimport json\nfrom comfyui_client import ComfyUIClient\n' }),
-    'Projects/paje-branding/brand.json': file('brand.json', 2.8 * KB, daysAgo(1), { content: '{\n  "name": "Pajé Linux",\n  "palette": {\n    "primary": "#E67E22"\n  }\n}' }),
+    'Projects/paje-branding/generate_icons.py': file('generate_icons.py', 4.3 * KB, daysAgo(1), { content: '#!/usr/bin/env python3\n"""Fábrica de ícones do Tribo via ComfyUI."""\n\nimport json\nfrom comfyui_client import ComfyUIClient\n' }),
+    'Projects/paje-branding/brand.json': file('brand.json', 2.8 * KB, daysAgo(1), { content: '{\n  "name": "Tribo Linux",\n  "palette": {\n    "primary": "#E67E22"\n  }\n}' }),
 
     '.config': dir('.config', ['saci.conf'], { hidden: true, mtime: daysAgo(2) }),
     '.config/saci.conf': file('saci.conf', 210, daysAgo(2), {
@@ -154,7 +154,7 @@ export function parentOf(path) {
 
 export function basenameOf(path) {
   const parts = normalizePath(path).split('/').filter(Boolean);
-  return parts.pop() || 'pajeWorkspace';
+  return parts.pop() || 'Início';
 }
 
 /* ------------------------------------------------------------------ *
@@ -303,7 +303,7 @@ export class HttpDriver {
 export class WorkspaceFS {
   constructor(driver = new LocalStorageDriver()) {
     this.driver = driver;
-    this.rootLabel = 'pajeWorkspace';
+    this.rootLabel = 'Início';
     this.rootPath = '/home/gleison/kingLinux/pajeWorkspace';
     this.trashRoot = TRASH_ROOT;
   }
@@ -697,4 +697,68 @@ export function isValidName(name) {
     && name !== '..';
 }
 
-export const workspaceFS = new WorkspaceFS();
+const api = new URL('/api/apps/saci/', location.href);
+api.port = ['8765','8766'].includes(location.port) ? '8765' : '8000';
+
+async function request(route, path = '', operation) {
+  if (['pastas', 'item', 'conteudo'].includes(route) && path !== TRASH_ROOT &&
+      path.split('/').some(part => part.startsWith('.'))) {
+    throw Error('Este caminho é reservado aos aplicativos.');
+  }
+  const url = new URL(route, api);
+  if(path) url.searchParams.set('path', path);
+  const options = {cache:'no-store'};
+  if(operation){
+    options.method='POST';
+    options.headers={'Content-Type':'application/json'};
+    options.body=JSON.stringify(operation);
+  }
+  const response=await fetch(url,{...options,credentials:'include'});
+  if(!response.headers.get('content-type')?.includes('application/json')){
+    throw Error('A API do Saci não retornou JSON (HTTP '+response.status+'). Confira se esta edição inclui o módulo de arquivos.');
+  }
+  let body;
+  try {body=await response.json();} catch {throw Error('Resposta incompleta da API do Saci (HTTP '+response.status+').');}
+  if(!response.ok) throw Error(typeof body.detail==='string'?body.detail:'Falha na operação (HTTP '+response.status+').');
+  return body;
+}
+
+// The shared and installed entry points use the registered Python domain.
+class PajeWorkspace {
+  rootLabel = 'Início';
+  rootPath = '/';
+  trashRoot = TRASH_ROOT;
+  absolute(path = '') { return '/' + normalizePath(path); }
+  async usage() {
+    const info = await request('home');
+    return info;
+  }
+  async list(path = '', options = {}) {
+    const items = await request('pastas',path);
+    const query = (options.filter || '').toLocaleLowerCase();
+    return sortEntries(items.filter(e=>(options.showHidden || !e.hidden) &&
+      e.name.toLocaleLowerCase().includes(query)), options.sortBy, options.sortOrder);
+  }
+  stat(path) { return request('item',path); }
+  async exists(path) { try { await this.stat(path); return true; } catch {return false;} }
+  search(query,path) { return this.list(path,{filter:query}); }
+  async recent() {return (await this.list()).sort((a,b)=>b.mtime.localeCompare(a.mtime)).slice(0,20);}
+  async starred() {return [];}
+  async trashCount() {return (await request('pastas','.Trash')).length;}
+  preview(path){return request('conteudo',path);}
+  async read(path){return (await this.preview(path)).content;}
+  op(action,path,args={}){return request('operacoes','',{action,path,...args});}
+  mkdir(path,name){return this.op('mkdir',path,{name});}
+  createFile(path,name,content=''){return this.op('create',path,{name,content});}
+  rename(path,name){return this.op('rename',path,{name});}
+  copy(path,destination){return this.op('copy',path,{destination});}
+  move(path,destination){return this.op('move',path,{destination});}
+  trash(path){return this.op('trash',path);}
+  restore(path){return this.op('restore',path);}
+  remove(path){return this.op('remove',path);}
+  emptyTrash(){return this.op('empty','');}
+}
+for (const name of ['writeFile','toggleStar','reset']) {
+  PajeWorkspace.prototype[name] = async () => {throw Error('Esta operação ainda está indisponível nesta edição.');};
+}
+export const workspaceFS = new PajeWorkspace();

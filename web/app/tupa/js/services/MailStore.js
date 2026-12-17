@@ -67,7 +67,7 @@ function buildSeed() {
 
   const messages = [
     msg('m-ci-01', {
-      from: person('Pajé CI', 'ci@pajeos.dev'),
+      from: person('Tribo CI', 'ci@pajeos.dev'),
       subject: 'Build do Saci OS alpha concluído — 2.1 GB',
       date: minutesAgo(12),
       labels: ['lb-infra'],
@@ -126,7 +126,7 @@ Uma coisa: seria possível lembrar a largura de cada coluna por pasta? No Finder
 Anotei para a próxima leva.`
     }),
     msg('m-comfy-01', {
-      from: person('Infra Pajé', 'infra@pajeos.dev'),
+      from: person('Infra Tribo', 'infra@pajeos.dev'),
       subject: 'ComfyUI: GPU em 94% há 40 minutos',
       date: hoursAgo(5),
       labels: ['lb-infra', 'lb-urgente'],
@@ -245,7 +245,7 @@ A renovação automática está ativa. Nenhuma ação necessária.`
       body: `Fechamos por Web Components nativos. Registrando aqui o porquê:
 
 • Sem etapa de build para as aplicações do sistema
-• Um só design system (Pajé UI) compartilhado
+• Um só design system (Tribo UI) compartilhado
 • Ciclo de vida previsível para janelas e painéis`
     }),
 

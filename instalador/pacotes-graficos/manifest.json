@@ -1,0 +1,1031 @@
+{
+  "repository": "https://pkg.freebsd.org/FreeBSD:15:amd64/quarterly/",
+  "abi": "FreeBSD:15:amd64",
+  "roots": [
+    "py312-sqlalchemy20",
+    "py312-paramiko",
+    "tor",
+    "hunspell",
+    "xpra",
+    "py312-websockets",
+    "xorg-vfbserver",
+    "xf86-video-scfb",
+    "numlockx",
+    "xset",
+    "doas",
+    "sudo",
+    "code-server",
+    "clamav",
+    "llama-cpp"
+  ],
+  "packages": [
+    {
+      "name": "py312-greenlet",
+      "version": "3.5.6",
+      "file": "py312-greenlet-3.5.6.pkg",
+      "path": "All/Hashed/py312-greenlet-3.5.6~2$yuj35a6w.pkg",
+      "size": 248760,
+      "sum": "2$yuj35a6w8nx3y3ur8188ok9ranrkb9pqrmojafa3fiscjwquu3pkhnjjtge6ds13u13ctybpz9zkoprjgacu4os59a4effpfgwkyisb"
+    },
+    {
+      "name": "py312-sqlite3",
+      "version": "3.12.16_10",
+      "file": "py312-sqlite3-3.12.16_10.pkg",
+      "path": "All/Hashed/py312-sqlite3-3.12.16_10~2$ruej3kqp.pkg",
+      "size": 42939,
+      "sum": "2$ruej3kqpt5tm69ja9x5ejwo8agzh58ttd8nk813ds4qtjnot1tdtbif5mbd7cpksjw6sqw35aypw5txemoj4qa6jerh986d4y6dt3mb"
+    },
+    {
+      "name": "py312-sqlalchemy20",
+      "version": "2.0.54_1",
+      "file": "py312-sqlalchemy20-2.0.54_1.pkg",
+      "path": "All/Hashed/py312-sqlalchemy20-2.0.54_1~2$mdics58x.pkg",
+      "size": 7232015,
+      "sum": "2$mdics58xci4ejo7wjqttfxiz7owsysy7i9axga1m6c4wa7yq3c8b4qpog6rc9xwg1ij867za8d1dubjicp8pec7gy5fqghgpfsgoumn"
+    },
+    {
+      "name": "libsodium",
+      "version": "1.0.22",
+      "file": "libsodium-1.0.22.pkg",
+      "path": "All/Hashed/libsodium-1.0.22~2$6m9qhhpw.pkg",
+      "size": 313801,
+      "sum": "2$6m9qhhpw3o3buhs6adcbamhr41pzebpxyrap11dnd5rhfuhfeb73ryh9wyqf7yd9axonce54degspyjw8syfmkaiooe84guqq9qxwhb"
+    },
+    {
+      "name": "py312-pycparser",
+      "version": "3.0",
+      "file": "py312-pycparser-3.0.pkg",
+      "path": "All/Hashed/py312-pycparser-3.0~2$ar1g3x6t.pkg",
+      "size": 105308,
+      "sum": "2$ar1g3x6tmd117gyohptb8k3coecduug58y3zeomerx3s9gk6sgqc5ftnfr4z3f7pf4o3e56rxkxaxn1jdaiqxy4ebhffxgrjqaieabd"
+    },
+    {
+      "name": "py312-cffi",
+      "version": "2.1.1",
+      "file": "py312-cffi-2.1.1.pkg",
+      "path": "All/Hashed/py312-cffi-2.1.1~2$xgdem6b1.pkg",
+      "size": 288783,
+      "sum": "2$xgdem6b1n9e6pows4tj6pqnbmnhqc5ootow7wynm6nfbfp7u7hmro6wzy4ofusc4o4pi7kzbfr1xyqawzqyofudsndmuon5bmcfyi7b"
+    },
+    {
+      "name": "py312-PyNaCl",
+      "version": "1.6.2_1",
+      "file": "py312-PyNaCl-1.6.2_1.pkg",
+      "path": "All/Hashed/py312-PyNaCl-1.6.2_1~2$gwax3inc.pkg",
+      "size": 117521,
+      "sum": "2$gwax3incdgbwhrfihqy5wme9m155mhrayw6c83q3f5qgzqj5mosxxsrqik189swnn5bi7ukb869mmijkdpgko4c1hfyw535qxymyi7b"
+    },
+    {
+      "name": "py312-wheel",
+      "version": "0.48.0_1",
+      "file": "py312-wheel-0.48.0_1.pkg",
+      "path": "All/Hashed/py312-wheel-0.48.0_1~2$za49yyh5.pkg",
+      "size": 73875,
+      "sum": "2$za49yyh5kwz7f3arqkhrs8gro3iqosgjg4k65yjbw1ct4u6yy5wm4u7uj9m844u8eqpyjtu5r938g8zua94fcg3gqr9zwpdikruc5kd"
+    },
+    {
+      "name": "py312-bcrypt",
+      "version": "5.0.0_8",
+      "file": "py312-bcrypt-5.0.0_8.pkg",
+      "path": "All/Hashed/py312-bcrypt-5.0.0_8~2$kresm77u.pkg",
+      "size": 233312,
+      "sum": "2$kresm77unwbk56xwsgciya4zx68qfn3tx3hyc3gnrh4yqpciffdwztssieuuhz1qkmd9zhbq1kp8ha4ptiam7e81qgozp1c8fqfzpcn"
+    },
+    {
+      "name": "py312-cryptography",
+      "version": "50.0.1_1,1",
+      "file": "py312-cryptography-50.0.1_1,1.pkg",
+      "path": "All/Hashed/py312-cryptography-50.0.1_1,1~2$4d8yo8y1.pkg",
+      "size": 1627621,
+      "sum": "2$4d8yo8y1gept359hj75yhis5jru61abh94nskqnr3nce1tnsezgwzdn68tpo1ge4wgzce8rx77gkuy7ozn5p6may4q5wtfw35oi1wyd"
+    },
+    {
+      "name": "py312-pyasn1",
+      "version": "0.6.4_1",
+      "file": "py312-pyasn1-0.6.4_1.pkg",
+      "path": "All/Hashed/py312-pyasn1-0.6.4_1~2$i7i5s6cx.pkg",
+      "size": 164913,
+      "sum": "2$i7i5s6cxoppmuzya4iig9w9665w4k6jz4678dw5axgm6hz1k64wmubqm6qpig6kc9xduszf4sddg8boxiku3gw1d19k31crzszooq3n"
+    },
+    {
+      "name": "py312-paramiko",
+      "version": "3.5.1_3",
+      "file": "py312-paramiko-3.5.1_3.pkg",
+      "path": "All/Hashed/py312-paramiko-3.5.1_3~2$boz1drsh.pkg",
+      "size": 357711,
+      "sum": "2$boz1drshwiu58q3x6337a1k3h6zbnusr7srmcyap56ea47qt77n1g18rf19mk3to1aj38wg1afq1oen4fdgzggz86ne4rwzg4ydqpsb"
+    },
+    {
+      "name": "tor",
+      "version": "0.4.9.13_1",
+      "file": "tor-0.4.9.13_1.pkg",
+      "path": "All/Hashed/tor-0.4.9.13_1~2$usu5j958.pkg",
+      "size": 4093656,
+      "sum": "2$usu5j958mhnquf33dctkxfu1ee6pg5ti9bre5xoiscudpat1m5uzxxboidb6ocetcbkxb8afiztckwmkz8cr5ks8kcba44wqafportb"
+    },
+    {
+      "name": "hunspell",
+      "version": "1.7.2_2",
+      "file": "hunspell-1.7.2_2.pkg",
+      "path": "All/Hashed/hunspell-1.7.2_2~2$gz9gsg8u.pkg",
+      "size": 516980,
+      "sum": "2$gz9gsg8u3mk85x7k3ja433gnzpf1ikyar1q1g4q4j49c18gkxssodix9uk7sibq3hbg3nseweum1ossn5hqyzt93cbh6pzbysk85xnd"
+    },
+    {
+      "name": "OpenSSH-askpass",
+      "version": "1.2.4.1_4",
+      "file": "OpenSSH-askpass-1.2.4.1_4.pkg",
+      "path": "All/Hashed/OpenSSH-askpass-1.2.4.1_4~2$y4sr6jo1.pkg",
+      "size": 28167,
+      "sum": "2$y4sr6jo16yrfebu17fpoentjeah945ay37r8czcbw5o3kx77fugxaeadu11bjzn73kxh89e8j9yqcrkuut7izu1cenycjsrppnu8onb"
+    },
+    {
+      "name": "gstreamer1",
+      "version": "1.28.9",
+      "file": "gstreamer1-1.28.9.pkg",
+      "path": "All/Hashed/gstreamer1-1.28.9~2$r89wui74.pkg",
+      "size": 2147835,
+      "sum": "2$r89wui74oz9i1qx9u6qqbnf6879su7ezp6hpr5r9ewza8zrknr5we8t51homqidwtu6msjaj19xkndqcwrfdyjzduwns9bze8qnn48n"
+    },
+    {
+      "name": "iso-codes",
+      "version": "4.20.1",
+      "file": "iso-codes-4.20.1.pkg",
+      "path": "All/Hashed/iso-codes-4.20.1~2$ub1fto3a.pkg",
+      "size": 3906072,
+      "sum": "2$ub1fto3a3t853zc8jurrkhpq7fie5hrb46m3wnidfcinp69hn7x58j7ot5iykyaodwesn83rumfqhhpxutaez6yzhnsdyza5uyxgubd"
+    },
+    {
+      "name": "orc",
+      "version": "0.4.44_1",
+      "file": "orc-0.4.44_1.pkg",
+      "path": "All/Hashed/orc-0.4.44_1~2$diutpa6x.pkg",
+      "size": 623877,
+      "sum": "2$diutpa6x84swbej5ryk1aui748nwx78pqqr7ihri8nc6n1d394m3mg3ebzaftfy9f515dx3tkx1rgosmrmm5h8uj7kzw61ondnwekpn"
+    },
+    {
+      "name": "gstreamer1-plugins",
+      "version": "1.28.9_1",
+      "file": "gstreamer1-plugins-1.28.9_1.pkg",
+      "path": "All/Hashed/gstreamer1-plugins-1.28.9_1~2$1sasjptf.pkg",
+      "size": 2111134,
+      "sum": "2$1sasjptfhru1e9x8ijh4gn5n5d4cm8nphurqy8e6zj3x9q8hw9kn9ddqw3dnsixpmciyswktc7ekhf6ci655kpmgjwzfdgwyg31qekd"
+    },
+    {
+      "name": "flac",
+      "version": "1.5.0_1,1",
+      "file": "flac-1.5.0_1,1.pkg",
+      "path": "All/Hashed/flac-1.5.0_1,1~2$a8ahgk6q.pkg",
+      "size": 721998,
+      "sum": "2$a8ahgk6qehza5j7k8kd8phniakx4xod44omsmrh3rnbp3idejd6k8uiktsztec4dhxnyo6wyjifz7otzsuq5eeow6ehbiikdb5afbqy"
+    },
+    {
+      "name": "libnghttp2",
+      "version": "1.70.0_1",
+      "file": "libnghttp2-1.70.0_1.pkg",
+      "path": "All/Hashed/libnghttp2-1.70.0_1~2$5yk7hbff.pkg",
+      "size": 142297,
+      "sum": "2$5yk7hbff8n569foi5wnwtbz317coosdfpmcykpas885keqfe46tm6hz3heeobacrbutzeohip4sztpnrx93c65hx85s4bk4gt664qsb"
+    },
+    {
+      "name": "libpsl",
+      "version": "0.23.3",
+      "file": "libpsl-0.23.3.pkg",
+      "path": "All/Hashed/libpsl-0.23.3~2$4pn6md6x.pkg",
+      "size": 69078,
+      "sum": "2$4pn6md6x41eqsdoakd1w4jaf8amjeeadz518kygsg4g4r1yctt99rdsux6iq9d4ij69g3k3tyhxpzdwfupa5wpj5ceyaybrhmnptxqy"
+    },
+    {
+      "name": "libssh2",
+      "version": "1.11.1_2,3",
+      "file": "libssh2-1.11.1_2,3.pkg",
+      "path": "All/Hashed/libssh2-1.11.1_2,3~2$xtfysicu.pkg",
+      "size": 256172,
+      "sum": "2$xtfysicucktcej9e1mrre6frr1dyazirgcfo7wx1u4ww1pt9x7eqdyupe54xeact3r75ye9kgtgtweywqr7d977as1c3z6tteds8s4b"
+    },
+    {
+      "name": "curl",
+      "version": "8.24.0",
+      "file": "curl-8.24.0.pkg",
+      "path": "All/Hashed/curl-8.24.0~2$6brp3igq.pkg",
+      "size": 1975270,
+      "sum": "2$6brp3igqdrpmsomwighr8m3cuudmc3mhswiib4bhugyobqsgis4hxrax75ru43jmbn6ska1opt17pxns3xmjpywsermckqi9cip5j6y"
+    },
+    {
+      "name": "libproxy",
+      "version": "0.5.10_2",
+      "file": "libproxy-0.5.10_2.pkg",
+      "path": "All/Hashed/libproxy-0.5.10_2~2$b9pwssiw.pkg",
+      "size": 1089967,
+      "sum": "2$b9pwssiwt7f3ozkfm1fn6cy5wrxowu56d4eckwso9zarzt6w7m7m6kzkgpfk19gxp7s8dhd5m5791t56diujraa6xeuxtugifwr39eb"
+    },
+    {
+      "name": "glib-networking",
+      "version": "2.90.0",
+      "file": "glib-networking-2.90.0.pkg",
+      "path": "All/Hashed/glib-networking-2.90.0~2$urrhofwi.pkg",
+      "size": 165176,
+      "sum": "2$urrhofwig7iryc1pwti11463gpkz38kkofz69y4dnk51k7wumd5bbcd7as9qjkm36ufyf47ibx4ohcfxgp8445myr5qbmnnquf535pd"
+    },
+    {
+      "name": "libsoup3",
+      "version": "3.7.3_1",
+      "file": "libsoup3-3.7.3_1.pkg",
+      "path": "All/Hashed/libsoup3-3.7.3_1~2$ycpxo6ja.pkg",
+      "size": 424047,
+      "sum": "2$ycpxo6jamu4kgbxt3zt5k361o58qsh7crniffk5b4xi5888rkx5fwpyn9ztmnahx8hu7hukebntqtojzk8nsy9e7w8wndidrh5bzptb"
+    },
+    {
+      "name": "gstreamer1-plugins-good",
+      "version": "1.28.9",
+      "file": "gstreamer1-plugins-good-1.28.9.pkg",
+      "path": "All/Hashed/gstreamer1-plugins-good-1.28.9~2$tc8wgm8b.pkg",
+      "size": 1955640,
+      "sum": "2$tc8wgm8bmb6iuawehcizahjc483nwmosewdpyxnp8mddmyhfezjt7b3piax1cc8zt7f3qakrqqdbitb9grfqouisk49kceatessw6uy"
+    },
+    {
+      "name": "gstreamer1-plugins-flac",
+      "version": "1.28.9",
+      "file": "gstreamer1-plugins-flac-1.28.9.pkg",
+      "path": "All/Hashed/gstreamer1-plugins-flac-1.28.9~2$h9ekuihw.pkg",
+      "size": 35024,
+      "sum": "2$h9ekuihwb1r34ttok7s9hwsj7ty8o4o5aqwak1dxex1xhswwx6pjy3duz61qz1b7rrgd3byatiddsgof5xmxxmr67o3d7x8krayfwgb"
+    },
+    {
+      "name": "gstreamer1-plugins-lame",
+      "version": "1.28.9",
+      "file": "gstreamer1-plugins-lame-1.28.9.pkg",
+      "path": "All/Hashed/gstreamer1-plugins-lame-1.28.9~2$pa8ofi1h.pkg",
+      "size": 20247,
+      "sum": "2$pa8ofi1hcmgieppffugyz66w7i5u6kt5zrfafhhic8hjd8thi9rm1nsct55u39s4uzqan71t9cqc3buyww6q3dpbzk4976quagh15db"
+    },
+    {
+      "name": "gstreamer1-plugins-mpg123",
+      "version": "1.28.9",
+      "file": "gstreamer1-plugins-mpg123-1.28.9.pkg",
+      "path": "All/Hashed/gstreamer1-plugins-mpg123-1.28.9~2$xm1g3kqp.pkg",
+      "size": 19600,
+      "sum": "2$xm1g3kqpqwsd4q65sbdy43xpozk8nggsmj8xmjic9dy6qeektawpmp3wkxxr493oaegndp3rm3dth4t4w4fu1jh1h1kk35fzi4455un"
+    },
+    {
+      "name": "gstreamer1-plugins-ogg",
+      "version": "1.28.9",
+      "file": "gstreamer1-plugins-ogg-1.28.9.pkg",
+      "path": "All/Hashed/gstreamer1-plugins-ogg-1.28.9~2$hqia4zdp.pkg",
+      "size": 98454,
+      "sum": "2$hqia4zdpxxz6zfpw8gutj8z75qbh43m1zkgwr4owzur9rkc5w6gn15jhq4z9fhpr9ceg6nz7kj5oayf8bbxpia9c1g6hsw5t8w1iskb"
+    },
+    {
+      "name": "gstreamer1-plugins-opus",
+      "version": "1.28.9",
+      "file": "gstreamer1-plugins-opus-1.28.9.pkg",
+      "path": "All/Hashed/gstreamer1-plugins-opus-1.28.9~2$6zzjiqag.pkg",
+      "size": 33459,
+      "sum": "2$6zzjiqag15uykmhxfegb5red8jwpk1m5e5jgucmz663iaa9k7ynws34axfcin1q49rkz6i8xaur7kdrbkwm38bah44yugf41xw6pumn"
+    },
+    {
+      "name": "libgpg-error",
+      "version": "1.61_1",
+      "file": "libgpg-error-1.61_1.pkg",
+      "path": "All/Hashed/libgpg-error-1.61_1~2$ghpqr8f6.pkg",
+      "size": 398955,
+      "sum": "2$ghpqr8f6qn5nzrxeuip6e7e888w93qppoe4zojzc4mfkg1si6t7ri9uhws3j745a1w6mfx63udy9p4k6kkgm1scxqyz31n3qz559azb"
+    },
+    {
+      "name": "libgcrypt",
+      "version": "1.12.4_1",
+      "file": "libgcrypt-1.12.4_1.pkg",
+      "path": "All/Hashed/libgcrypt-1.12.4_1~2$xasuw8k6.pkg",
+      "size": 1234596,
+      "sum": "2$xasuw8k65bfkohaheeemdfiak4w34pohsfsgtntqfuroiri5bwztscf6ijgqrxjkagudxcei6nd31c4xcde7d7rkwatuuxp8j7k776b"
+    },
+    {
+      "name": "libxslt",
+      "version": "1.1.45_1",
+      "file": "libxslt-1.1.45_1.pkg",
+      "path": "All/Hashed/libxslt-1.1.45_1~2$yumas3aw.pkg",
+      "size": 299537,
+      "sum": "2$yumas3aw88x7ixasxqnbmbgjphawzr4tyr1uxuex8dcj3579azqh4a3zc4qzhc5rk3wiud19e8t4qqhh7ey55tro3osijamob1z9wxd"
+    },
+    {
+      "name": "consolekit2",
+      "version": "2.0.0_2",
+      "file": "consolekit2-2.0.0_2.pkg",
+      "path": "All/Hashed/consolekit2-2.0.0_2~2$bg9oncud.pkg",
+      "size": 176207,
+      "sum": "2$bg9oncud4o5mk1mcch9shr5ock8rmzay5ebhkwxbp8ub77yfxtghbg974ob3qbeaqfoennmwwkzjnogxjbuf3gmnndsax4qosokkugb"
+    },
+    {
+      "name": "fftw3",
+      "version": "3.3.11",
+      "file": "fftw3-3.3.11.pkg",
+      "path": "All/Hashed/fftw3-3.3.11~2$1swxge3c.pkg",
+      "size": 870912,
+      "sum": "2$1swxge3cf7prnbng1hnbfk3soxq4ats89i9ibn68pxouft4pr9b66aewtooxczozq9bdzp3jwgxtznhgpc3wccuyfiruit6gsky4unn"
+    },
+    {
+      "name": "fftw3-float",
+      "version": "3.3.11",
+      "file": "fftw3-float-3.3.11.pkg",
+      "path": "All/Hashed/fftw3-float-3.3.11~2$484g6pd8.pkg",
+      "size": 806072,
+      "sum": "2$484g6pd8g7c4bspzks9ntgyfpx9uiipshragsyc6ebbojfrwbgreotesc6bm5gjg8wokxesfeggu7ykktnkq9szqojbat5qxiips7db"
+    },
+    {
+      "name": "libltdl",
+      "version": "2.6.2",
+      "file": "libltdl-2.6.2.pkg",
+      "path": "All/Hashed/libltdl-2.6.2~2$whec75t3.pkg",
+      "size": 41769,
+      "sum": "2$whec75t386quzxn1tnozxukeee9puh98qusp3y7qy1ryo867tsm4aqtiw3hcuabfhfmhrj8myu9r4fdadji7tfm51zeji56ah4mkjid"
+    },
+    {
+      "name": "libsndfile",
+      "version": "1.2.2.20251216_1",
+      "file": "libsndfile-1.2.2.20251216_1.pkg",
+      "path": "All/Hashed/libsndfile-1.2.2.20251216_1~2$xn5raekp.pkg",
+      "size": 328434,
+      "sum": "2$xn5raekpgmeezorcp5hnrnwb6ynsj331ze9f94fxhrx84ou7najtpugz8dxn1mxe9q5nby7wgwgs6idg6mcs9cxpdzfgjunin1ssizn"
+    },
+    {
+      "name": "libsoxr",
+      "version": "0.1.3_3",
+      "file": "libsoxr-0.1.3_3.pkg",
+      "path": "All/Hashed/libsoxr-0.1.3_3~2$enhfybh5.pkg",
+      "size": 104571,
+      "sum": "2$enhfybh5fz49kycrk4wxqa6gf7ieius5dbtahoya9jju8igpj5djauzmum76etn3ueiqptboipsojyioyeqc5m1p66in1jrn5mj5mhy"
+    },
+    {
+      "name": "speexdsp",
+      "version": "1.2.1",
+      "file": "speexdsp-1.2.1.pkg",
+      "path": "All/Hashed/speexdsp-1.2.1~2$e4bgs67p.pkg",
+      "size": 83949,
+      "sum": "2$e4bgs67px3pxjk8cuqnzd1bzppbfd6wwkkyf3m4dktbcxnmzthqhtej5a87rm57hjgar7gwi3pa8smmgpwd9jdzwhb8h3ji56wssqbd"
+    },
+    {
+      "name": "abseil",
+      "version": "20250127.1_3",
+      "file": "abseil-20250127.1_3.pkg",
+      "path": "All/Hashed/abseil-20250127.1_3~2$jo914au7.pkg",
+      "size": 1160550,
+      "sum": "2$jo914au7msyu8bkdkz63aaxtk6jpk5xygrjouxt15kks7a8r6yc3ysbrp8rwsbp65acftb9dph6qwrd6xeqwg13recmmw51p1kf93pb"
+    },
+    {
+      "name": "webrtc-audio-processing",
+      "version": "1.3_1",
+      "file": "webrtc-audio-processing-1.3_1.pkg",
+      "path": "All/Hashed/webrtc-audio-processing-1.3_1~2$wzjymjh1.pkg",
+      "size": 565518,
+      "sum": "2$wzjymjh1obpun3qeegbje1qheaicumq789xqp7tkta3ty5udikbdya6jdacbpw75uxy8r1k5od7c8bkqzwp8e316s7fftedo6skt9fd"
+    },
+    {
+      "name": "pulseaudio",
+      "version": "17.0_8",
+      "file": "pulseaudio-17.0_8.pkg",
+      "path": "All/Hashed/pulseaudio-17.0_8~2$w441aqgw.pkg",
+      "size": 1554510,
+      "sum": "2$w441aqgwqs5cskmqd5oacxummfumc4dcb57iu5zac3pf5te1ypyfr1pe5jrd4mnuk7ioowogoauksoepqwqcik6gruwo8my6mzcwpoy"
+    },
+    {
+      "name": "gstreamer1-plugins-pulse",
+      "version": "1.28.9",
+      "file": "gstreamer1-plugins-pulse-1.28.9.pkg",
+      "path": "All/Hashed/gstreamer1-plugins-pulse-1.28.9~2$pp1ad64o.pkg",
+      "size": 51385,
+      "sum": "2$pp1ad64od4u4qmyge955xxzb5naghdxt6z65cnuq81jnn8dfj517dh96zoshy1jic7wmghujbya8tu3mep6hei6ripfra5xb6ouen6y"
+    },
+    {
+      "name": "gstreamer1-plugins-ugly",
+      "version": "1.28.9",
+      "file": "gstreamer1-plugins-ugly-1.28.9.pkg",
+      "path": "All/Hashed/gstreamer1-plugins-ugly-1.28.9~2$iq1b5o3t.pkg",
+      "size": 127037,
+      "sum": "2$iq1b5o3t47eks41q59pjfscg8o93awg9zo8iwgetoa76w1modbjynrix3joa4r41uoag86a8w4rm9iche1n9xpte4wggdat1ph8mjoy"
+    },
+    {
+      "name": "gstreamer1-plugins-vorbis",
+      "version": "1.28.9",
+      "file": "gstreamer1-plugins-vorbis-1.28.9.pkg",
+      "path": "All/Hashed/gstreamer1-plugins-vorbis-1.28.9~2$9xcwscak.pkg",
+      "size": 31134,
+      "sum": "2$9xcwscak97mdnbongqesj1996nawoeduiyk8oy7647cn1dygzy1obm3dm6x5uhrcxsi3p48adfxk3bw3sjqgtquoxpbyyx4watsckpb"
+    },
+    {
+      "name": "wavpack",
+      "version": "5.9.0_1",
+      "file": "wavpack-5.9.0_1.pkg",
+      "path": "All/Hashed/wavpack-5.9.0_1~2$4etne8r1.pkg",
+      "size": 203620,
+      "sum": "2$4etne8r1ghfsio9ddtiixgrmjtjdfrphuycxg6fzqsebug9457xdzjes951d6rwn6coocn4r3as6uc1tqb9in8d87k49bj1mk5ma35d"
+    },
+    {
+      "name": "gstreamer1-plugins-wavpack",
+      "version": "1.28.9",
+      "file": "gstreamer1-plugins-wavpack-1.28.9.pkg",
+      "path": "All/Hashed/gstreamer1-plugins-wavpack-1.28.9~2$4qkpc71j.pkg",
+      "size": 26901,
+      "sum": "2$4qkpc71jczhhtdue9o6qzyntgztqndjeqm63co36owtasc6uq55o9spzronww34et4q1i8ozp4d8yk4eufui7t13jr4ce6wzqpkes8n"
+    },
+    {
+      "name": "libyuv",
+      "version": "0.0.1903",
+      "file": "libyuv-0.0.1903.pkg",
+      "path": "All/Hashed/libyuv-0.0.1903~2$9h73x8np.pkg",
+      "size": 383350,
+      "sum": "2$9h73x8np9m4yjfi8fdhxc1xpkgcdji8w7nfk8mtoghb5kkjrrgbax4r4wtg1t3fyij6dboor9ue6s5xnrhzg7enjm9oeaexxhjrdfpn"
+    },
+    {
+      "name": "libavif",
+      "version": "1.4.2_1",
+      "file": "libavif-1.4.2_1.pkg",
+      "path": "All/Hashed/libavif-1.4.2_1~2$kg41qhaw.pkg",
+      "size": 283796,
+      "sum": "2$kg41qhawzeutdcz93ix33edoygaewyi57af8ky36c43jsj9ghkf6mdg4tzggum46pq9j63isfppfsuh3tn93i4s789rtb4xyndz45gn"
+    },
+    {
+      "name": "libGLU",
+      "version": "9.0.3",
+      "file": "libGLU-9.0.3.pkg",
+      "path": "All/Hashed/libGLU-9.0.3~2$n54pp1pq.pkg",
+      "size": 234471,
+      "sum": "2$n54pp1pqzsm78n7xgotdp66scdnawk4hwtun3fq884eqfx1c5johur588psewog1s8e57jqtyjs1zta4o5y5y5jj4387agydqqe97ty"
+    },
+    {
+      "name": "freeglut",
+      "version": "3.8.0",
+      "file": "freeglut-3.8.0.pkg",
+      "path": "All/Hashed/freeglut-3.8.0~2$gbpqtzqu.pkg",
+      "size": 337302,
+      "sum": "2$gbpqtzqu7xy73qoozqqfw4pd7zkpfih8dwr9zzg1iwbffa5kg4qj9ohi9m6gpq5g9cj6rm6guyzg1mngbtnty443r4i4iu33qu8z3db"
+    },
+    {
+      "name": "tcl86",
+      "version": "8.6.18_2",
+      "file": "tcl86-8.6.18_2.pkg",
+      "path": "All/Hashed/tcl86-8.6.18_2~2$1uq4ctim.pkg",
+      "size": 2692340,
+      "sum": "2$1uq4ctimr18yypmifhu154k1ekcyqbmub78hcumxq6q991rqxkbg4ocp8ydgoknx96c9uf9wndx3zxex5hgnj73yfynd1fnqbapqptd"
+    },
+    {
+      "name": "tk86",
+      "version": "8.6.18",
+      "file": "tk86-8.6.18.pkg",
+      "path": "All/Hashed/tk86-8.6.18~2$zsn3bqfr.pkg",
+      "size": 1980374,
+      "sum": "2$zsn3bqfr7ae3dq7em8ouuodgicdp7ppfgcryc5kkbpk4a3xcunoabyg64tg9p5pn7gj8obpw9ku83g5xofgdmb53aoe86pfsu3wqofd"
+    },
+    {
+      "name": "py312-tkinter",
+      "version": "3.12.16_11",
+      "file": "py312-tkinter-3.12.16_11.pkg",
+      "path": "All/Hashed/py312-tkinter-3.12.16_11~2$q6eqqcgq.pkg",
+      "size": 26682,
+      "sum": "2$q6eqqcgq4u94h4dik868ngmg5gcifq5g3fsj4arz1bun7a3njfzjmsxi1bgd5a1e9p11jkpyy5nb35yrmdm5nxawxw8h4d81hc3puhd"
+    },
+    {
+      "name": "togl",
+      "version": "2.0_3",
+      "file": "togl-2.0_3.pkg",
+      "path": "All/Hashed/togl-2.0_3~2$juzc35ar.pkg",
+      "size": 132645,
+      "sum": "2$juzc35arqk8a5kgxtfw43t47ay95i7df1tcnghs6aqe3rruir7ghjpxfkhmbek5kdi886cup6qctjg8f5t3675r8skfhzx15aohexby"
+    },
+    {
+      "name": "py312-PyOpenGL",
+      "version": "3.1.10",
+      "file": "py312-PyOpenGL-3.1.10.pkg",
+      "path": "All/Hashed/py312-PyOpenGL-3.1.10~2$qkt87b3z.pkg",
+      "size": 2213763,
+      "sum": "2$qkt87b3z3arhrxc7xnftj5rixf9s767xg9uoqrfbhf541cb43ioef1uiouh7idug1autfmaa5bkp4e5k5dms1u83185ot9ju9fikben"
+    },
+    {
+      "name": "py312-PyOpenGL-accelerate",
+      "version": "3.1.10",
+      "file": "py312-PyOpenGL-accelerate-3.1.10.pkg",
+      "path": "All/Hashed/py312-PyOpenGL-accelerate-3.1.10~2$3msd4jws.pkg",
+      "size": 244109,
+      "sum": "2$3msd4jwsdn9grcbg5iumjid4j4j1j8y4w7sokypwstp1hktmwjdpeqtqtqooyeid4aatx9oexmqmaosgybfmsqbp5iw9kr5ao1odzbd"
+    },
+    {
+      "name": "py312-pylsqpack",
+      "version": "0.3.24",
+      "file": "py312-pylsqpack-0.3.24.pkg",
+      "path": "All/Hashed/py312-pylsqpack-0.3.24~2$ht3j67ij.pkg",
+      "size": 85306,
+      "sum": "2$ht3j67ije5i9quyj8qnk6truf5u8smzrkamyxz1qnyr7si8i8z7tw3wex55qwze5zi83swbd3jzia97gj58n4mpk4ijtozzarqnpbzd"
+    },
+    {
+      "name": "py312-pyopenssl",
+      "version": "26.4.0_1,1",
+      "file": "py312-pyopenssl-26.4.0_1,1.pkg",
+      "path": "All/Hashed/py312-pyopenssl-26.4.0_1,1~2$bd9yf5hp.pkg",
+      "size": 102061,
+      "sum": "2$bd9yf5hp34udqfb4bkq9d5qu183ozbnb686tczuxirzhxgyertsm5hjt1okyef36n6nuto3t3dbomab55opy8uaysyn7jrd3fsg1rgb"
+    },
+    {
+      "name": "py312-attrs",
+      "version": "26.1.0_1",
+      "file": "py312-attrs-26.1.0_1.pkg",
+      "path": "All/Hashed/py312-attrs-26.1.0_1~2$aef7mq63.pkg",
+      "size": 113769,
+      "sum": "2$aef7mq63hzh3x4cax4ft6rj7u1kx6wnnk3r4epff8h4oihrbjq3oykxfsxi4ih7w8m7zk5ae5khffrsz7mc51tkd8drshpx5s43qwwn"
+    },
+    {
+      "name": "py312-service-identity",
+      "version": "26.1.0",
+      "file": "py312-service-identity-26.1.0.pkg",
+      "path": "All/Hashed/py312-service-identity-26.1.0~2$14bx3owd.pkg",
+      "size": 20643,
+      "sum": "2$14bx3owdb4ajypcmnime3yurzbfqhws87wonqnoqp58k93a1ps7194e76qr44tezhwncpp77ey6fff8zr7q1y7cs59chkbizb7hfbdb"
+    },
+    {
+      "name": "py312-aioquic",
+      "version": "1.3.0_1",
+      "file": "py312-aioquic-1.3.0_1.pkg",
+      "path": "All/Hashed/py312-aioquic-1.3.0_1~2$f6qgfih1.pkg",
+      "size": 235527,
+      "sum": "2$f6qgfih17koofxni4b34x91qarpedsuf3j4o6t7ow4y7wga33knauqq198a653uwmws8o1cbr56dc58qjpmhtu7xhak6k3i9g1eh6jb"
+    },
+    {
+      "name": "avahi-header",
+      "version": "0.8_2",
+      "file": "avahi-header-0.8_2.pkg",
+      "path": "All/Hashed/avahi-header-0.8_2~2$8sdehu7i.pkg",
+      "size": 12087,
+      "sum": "2$8sdehu7ikned1gogqfr4mhfbcdpcdy88bxgskyjdewjesnigtxhwqszpxoi4bmiq8o45pfw5m9z7y7s4jf5ukmw3o9ge1ewjk9yzcky"
+    },
+    {
+      "name": "avahi-gtk3",
+      "version": "0.8_2",
+      "file": "avahi-gtk3-0.8_2.pkg",
+      "path": "All/Hashed/avahi-gtk3-0.8_2~2$trtm7k5s.pkg",
+      "size": 39372,
+      "sum": "2$trtm7k5s8zatd38e9ted7ydeg4ogfrd63doy6o5x8wphweifdncppfzr4xtt5sc99dpmbpiyptw487kedd1ubkkthbh46cci5jm693d"
+    },
+    {
+      "name": "py312-pycairo",
+      "version": "1.29.1",
+      "file": "py312-pycairo-1.29.1.pkg",
+      "path": "All/Hashed/py312-pycairo-1.29.1~2$zk73y1ud.pkg",
+      "size": 121170,
+      "sum": "2$zk73y1ud3m1aet5sh8fp7z8sqdftofp38ymo38uoxj8d5dgp346xqkianqsuqfazrnhs54anru1x7ua7353di9ba5jbiiounb6w939d"
+    },
+    {
+      "name": "pygobject-common",
+      "version": "3.58.0",
+      "file": "pygobject-common-3.58.0.pkg",
+      "path": "All/Hashed/pygobject-common-3.58.0~2$bwmaxryi.pkg",
+      "size": 16390,
+      "sum": "2$bwmaxryii5hp7f7gn6bkmzgqah93xy87mkwnu7qdp19h1snx7ne6r1h1g78brk1pr4a47yfisncqbtxn77i6gfmb1rnxmz41ck89tgd"
+    },
+    {
+      "name": "py312-pygobject",
+      "version": "3.58.0",
+      "file": "py312-pygobject-3.58.0.pkg",
+      "path": "All/Hashed/py312-pygobject-3.58.0~2$u9sheaph.pkg",
+      "size": 328048,
+      "sum": "2$u9sheaphdjwtmoj9cnd8mrxxxkdwo7jk1ktbhc19133w7aeg39c6w61upmoe1gygfrbneh5dbq7uoqn9ruixec7g7eebwrszb1rzh9y"
+    },
+    {
+      "name": "py312-dbus",
+      "version": "1.4.0",
+      "file": "py312-dbus-1.4.0.pkg",
+      "path": "All/Hashed/py312-dbus-1.4.0~2$kkbh1eam.pkg",
+      "size": 5171195,
+      "sum": "2$kkbh1eam4j4hjukaa1dn78wnte36uz4nmprhs1nzk8ob5ifpqbcikch6sn8aq81j49rfkgb9qpxaw5ssbrjo7pooeaatkrx5tf5dt1b"
+    },
+    {
+      "name": "py312-gdbm",
+      "version": "3.12.16_10",
+      "file": "py312-gdbm-3.12.16_10.pkg",
+      "path": "All/Hashed/py312-gdbm-3.12.16_10~2$nnpk5ehy.pkg",
+      "size": 14017,
+      "sum": "2$nnpk5ehymnqxi6t91hfyof6mhwf76wmwn4eq5cfigdpdctmpsb31n8r35uzeys5fiyczqrpidyk4cdjgzykb1fbyey1yumisx5cauyy"
+    },
+    {
+      "name": "py312-avahi",
+      "version": "0.8_5",
+      "file": "py312-avahi-0.8_5.pkg",
+      "path": "All/Hashed/py312-avahi-0.8_5~2$e8gsmz9h.pkg",
+      "size": 29373,
+      "sum": "2$e8gsmz9h6o9wctih7676sgaouj33nbqm38qepkmrmqj8qp6chnrz4bftmuo3qfpxm77whunup91e5m7717wjw6dj5iwamukp5e9dssy"
+    },
+    {
+      "name": "py312-bencode.py",
+      "version": "4.0.0_1",
+      "file": "py312-bencode.py-4.0.0_1.pkg",
+      "path": "All/Hashed/py312-bencode.py-4.0.0_1~2$nzhdchtd.pkg",
+      "size": 24449,
+      "sum": "2$nzhdchtdy3cer9x1pqz7rocwtby7cerkpx1hced6omtcr9habh136f6ep93bzsrag91rgoynq5q3i55oxrybrskwwuu7aton8um6u9n"
+    },
+    {
+      "name": "py312-brotli",
+      "version": "1.2.1_1",
+      "file": "py312-brotli-1.2.1_1.pkg",
+      "path": "All/Hashed/py312-brotli-1.2.1_1~2$5y1oizp5.pkg",
+      "size": 14336,
+      "sum": "2$5y1oizp5az4njar8h3ux3mdqguyutwr4db7g8nmicnriy59tgy8cbiqi8z4jhjzp9en4szdemdf1wnf9mn98ffgxi59w6box11k1xby"
+    },
+    {
+      "name": "gstreamer1-plugins-bad",
+      "version": "1.28.9",
+      "file": "gstreamer1-plugins-bad-1.28.9.pkg",
+      "path": "All/Hashed/gstreamer1-plugins-bad-1.28.9~2$9c3ojmtd.pkg",
+      "size": 2319578,
+      "sum": "2$9c3ojmtd5e44sgwh7ox3jy8dbgiqc36cdq7owr1s57dofau3oww5pz1swjrsqrc9yieksg73wcy87skyoaajenyhbpde43hjqhsi4en"
+    },
+    {
+      "name": "gstreamer1-plugins-dtls",
+      "version": "1.28.9",
+      "file": "gstreamer1-plugins-dtls-1.28.9.pkg",
+      "path": "All/Hashed/gstreamer1-plugins-dtls-1.28.9~2$qrqo9ocq.pkg",
+      "size": 45005,
+      "sum": "2$qrqo9ocq7xxxs9gda9trzyc96nica93fh7cgxw4qm1wurrrsrqt1odfjdw6ht3wxqieqjkn8bubuhcbozadepx95mgwwy3ywswb7dyn"
+    },
+    {
+      "name": "gstreamer1-plugins-sctp",
+      "version": "1.28.9",
+      "file": "gstreamer1-plugins-sctp-1.28.9.pkg",
+      "path": "All/Hashed/gstreamer1-plugins-sctp-1.28.9~2$6wyz6jgn.pkg",
+      "size": 226794,
+      "sum": "2$6wyz6jgnxywypne581ebjknphyf8qy8n7ipsn4z4zsd6k35yz1r41p3cj4ncxeztssbkiht7wces6ob8hqxgqcabgobnzqhn8hnng6d"
+    },
+    {
+      "name": "libsrtp2",
+      "version": "2.8.1_1",
+      "file": "libsrtp2-2.8.1_1.pkg",
+      "path": "All/Hashed/libsrtp2-2.8.1_1~2$gbba7ca7.pkg",
+      "size": 47884,
+      "sum": "2$gbba7ca7fsh1tdiqcqqbnztzk3zoc7zq5s7y6yojzrz13889g7d3bxqjb8k1385dp3xihf9yjk7q8roqu8d4wnyi78udmqshtcfz9rn"
+    },
+    {
+      "name": "gstreamer1-plugins-srtp",
+      "version": "1.28.9",
+      "file": "gstreamer1-plugins-srtp-1.28.9.pkg",
+      "path": "All/Hashed/gstreamer1-plugins-srtp-1.28.9~2$b19oxro1.pkg",
+      "size": 31504,
+      "sum": "2$b19oxro1pwwaaz687wxajnb6repzbjhjhxkschfyyupkgc7d17yhooedhmagnkrwaknxy4oe9j8yhofwx4tsy75err8tbx9gjquoe1d"
+    },
+    {
+      "name": "libnice",
+      "version": "0.1.23",
+      "file": "libnice-0.1.23.pkg",
+      "path": "All/Hashed/libnice-0.1.23~2$pbh6mqi1.pkg",
+      "size": 222577,
+      "sum": "2$pbh6mqi1cabji5r3k4xf5irj5b55yb4u8kq5rmnrmm5mddsma33um1foaro3oabkbsgxhcrfswyx98z1z7jcsw5dykt6ocnwkhdcjwy"
+    },
+    {
+      "name": "gstreamer1-plugins-webrtc",
+      "version": "1.28.9",
+      "file": "gstreamer1-plugins-webrtc-1.28.9.pkg",
+      "path": "All/Hashed/gstreamer1-plugins-webrtc-1.28.9~2$54cokk6j.pkg",
+      "size": 161090,
+      "sum": "2$54cokk6jm9yue71739z4efiquthgxhbxnfh64wz3ht74wq9yp33no5x8ztesra6jkanyam3hcxosijpgm1ss5rwtz5oz5ueoh441kxd"
+    },
+    {
+      "name": "gstreamer1-rtsp-server",
+      "version": "1.28.9",
+      "file": "gstreamer1-rtsp-server-1.28.9.pkg",
+      "path": "All/Hashed/gstreamer1-rtsp-server-1.28.9~2$w7j9xa7i.pkg",
+      "size": 274681,
+      "sum": "2$w7j9xa7im3aw4cau9kfphn4y6g1sit6xhrj8oh3ppwtg3zic4ir4wpsznzfi1gcoami3exmb5tty89izdm9xn1yezmga6jwkf4du7py"
+    },
+    {
+      "name": "py312-gstreamer1",
+      "version": "1.28.9_1",
+      "file": "py312-gstreamer1-1.28.9_1.pkg",
+      "path": "All/Hashed/py312-gstreamer1-1.28.9_1~2$wcbx8m75.pkg",
+      "size": 63913,
+      "sum": "2$wcbx8m755pq9cfbc4axti537w9rz186fgwr6zbj7x1jtn4mrses4p9axhp8wbha1xojqsmwrqj6ojztpe8zcpjggkhoaja655gqb64y"
+    },
+    {
+      "name": "py312-lz4",
+      "version": "4.4.5",
+      "file": "py312-lz4-4.4.5.pkg",
+      "path": "All/Hashed/py312-lz4-4.4.5~2$11n9s4qw.pkg",
+      "size": 31673,
+      "sum": "2$11n9s4qwp5tgby5d99m6pqk5y4hi8gahdq4hqg6bb5wbjhte1gdbiik3hsixwsbq3hqxuu5dpchwa75exdsug3mn1sfgan4p8gxdu6n"
+    },
+    {
+      "name": "py312-netifaces",
+      "version": "0.11.0_1",
+      "file": "py312-netifaces-0.11.0_1.pkg",
+      "path": "All/Hashed/py312-netifaces-0.11.0_1~2$exf51bzd.pkg",
+      "size": 11728,
+      "sum": "2$exf51bzdf3jp93tsuj9gewknt8gogf7mywwxhqb6snnsc4dgz5o3zqubanij171t94fu85ww8k5r78mph9ksbybs151rnzhwypjqy8y"
+    },
+    {
+      "name": "libimagequant",
+      "version": "4.4.1_7",
+      "file": "libimagequant-4.4.1_7.pkg",
+      "path": "All/Hashed/libimagequant-4.4.1_7~2$jn5qta3r.pkg",
+      "size": 485346,
+      "sum": "2$jn5qta3riftjn114cpjq76us7f8h3bocdkpkd546fw4yw1td8m4m3gqeskb5a7n5173i5sgezw61z1t6u9czx7tfmu1ocsgaapj5tjd"
+    },
+    {
+      "name": "libraqm",
+      "version": "0.11.0",
+      "file": "libraqm-0.11.0.pkg",
+      "path": "All/Hashed/libraqm-0.11.0~2$ptkyouz4.pkg",
+      "size": 39820,
+      "sum": "2$ptkyouz4bubtpkjfoj8wb775tb3oq737xrc3jgubz4n8s4if1o3n3fbpa5cpo7beguwzg4ecabaobn1emcahbtx8qhpotudkjh4igtb"
+    },
+    {
+      "name": "py312-olefile",
+      "version": "0.47",
+      "file": "py312-olefile-0.47.pkg",
+      "path": "All/Hashed/py312-olefile-0.47~2$ai741khe.pkg",
+      "size": 65887,
+      "sum": "2$ai741khexdgm75ae5oz13rpjj84pp5xbat9uakki5bf4fxso3oemm16pn8ew91jtagdje4gnyb9kbunyxjhe7rxq68z1atgsiwfnbdy"
+    },
+    {
+      "name": "py312-pillow",
+      "version": "13.0.0_1",
+      "file": "py312-pillow-13.0.0_1.pkg",
+      "path": "All/Hashed/py312-pillow-13.0.0_1~2$h14536rm.pkg",
+      "size": 946071,
+      "sum": "2$h14536rmjx8o96gxa5bobw79ruhxsu88i6a7oyrzcpmnjafzg4euo6fs6558n9hnx3g51a3ku55r3uck4jak9qjcc89bqorgkuek8ey"
+    },
+    {
+      "name": "py312-pycups",
+      "version": "2.0.4",
+      "file": "py312-pycups-2.0.4.pkg",
+      "path": "All/Hashed/py312-pycups-2.0.4~2$d8grtgia.pkg",
+      "size": 77007,
+      "sum": "2$d8grtgia5q4q4jmcsaz6nx3n5min9hwjy93kqt9no3d5tyi3zbh7uc7516p6a56cboez5ixgaoh5if1u8m81mg7nnwjyj95fyb31ejy"
+    },
+    {
+      "name": "libinotify",
+      "version": "20240724_3",
+      "file": "libinotify-20240724_3.pkg",
+      "path": "All/Hashed/libinotify-20240724_3~2$t47fhf9a.pkg",
+      "size": 28225,
+      "sum": "2$t47fhf9akrsf88du6nr3d9qdduo1huzt6qrkfd31cmn878of47uacqcc71moix5umyxhjc6atw1s8y16g1hriezuf6njqtg8mnq5mjd"
+    },
+    {
+      "name": "py312-pyinotify",
+      "version": "0.9.6_1",
+      "file": "py312-pyinotify-0.9.6_1.pkg",
+      "path": "All/Hashed/py312-pyinotify-0.9.6_1~2$he7kdujz.pkg",
+      "size": 53355,
+      "sum": "2$he7kdujz5i86oweg7q59maxmyrtugktbn988g7jc8eqtyrwr9on3x4kifbfq1mne9zk36stqqyrqyr78maxq5jyas6hjx5jeopmuntn"
+    },
+    {
+      "name": "py312-pyxdg",
+      "version": "0.28_1",
+      "file": "py312-pyxdg-0.28_1.pkg",
+      "path": "All/Hashed/py312-pyxdg-0.28_1~2$i3mpuc9k.pkg",
+      "size": 110102,
+      "sum": "2$i3mpuc9ktsk9zg5pc8ymmnfehtcx8epua5d7ka7fuq9u5m9yfy93mm167hpxf98xm5s66umzjwzhc5z3z9qbukc6ia3zmxg86mz5qdb"
+    },
+    {
+      "name": "py312-rencode",
+      "version": "1.0.9_1",
+      "file": "py312-rencode-1.0.9_1.pkg",
+      "path": "All/Hashed/py312-rencode-1.0.9_1~2$1noykzmo.pkg",
+      "size": 58218,
+      "sum": "2$1noykzmodqsgn4a17gqyr13b353gycs5nuxqqd58x6xzjone46dmdt4s43w1wiah31amxaef9axqctzbzmger9hts7u6gxsw5f5ujqd"
+    },
+    {
+      "name": "setxkbmap",
+      "version": "1.3.5",
+      "file": "setxkbmap-1.3.5.pkg",
+      "path": "All/Hashed/setxkbmap-1.3.5~2$i3f9iugj.pkg",
+      "size": 12154,
+      "sum": "2$i3f9iugjeq7wc1d9hc9nwwqhnhkhcy17hfeq6mgqppfs796e94bdkk3nsb63q15m5ypynzy7q1ga3uchafbwssjebm3qgozajxa117d"
+    },
+    {
+      "name": "xorg-vfbserver",
+      "version": "21.1.26_1,1",
+      "file": "xorg-vfbserver-21.1.26_1,1.pkg",
+      "path": "All/Hashed/xorg-vfbserver-21.1.26_1,1~2$4g4ngshk.pkg",
+      "size": 792137,
+      "sum": "2$4g4ngshk5j8txqbygpuhcscbzpi3pyibpc5k8eobqowimhct6zid7nkr81oas6y7da881yjmab3ckm91su5o4r7y461goxt1a9bfuab"
+    },
+    {
+      "name": "xrandr",
+      "version": "1.5.4",
+      "file": "xrandr-1.5.4.pkg",
+      "path": "All/Hashed/xrandr-1.5.4~2$ydz6mfcz.pkg",
+      "size": 36509,
+      "sum": "2$ydz6mfczg8eze54agt83xibriwx38nm8cbj3qqofijddwo8mgw6xux48zojx9n6qyzyexbudnidxki75w48fex4dqwcopgr69aoo98y"
+    },
+    {
+      "name": "xpra",
+      "version": "6.5.4",
+      "file": "xpra-6.5.4.pkg",
+      "path": "All/Hashed/xpra-6.5.4~2$zjhfp5j7.pkg",
+      "size": 12230373,
+      "sum": "2$zjhfp5j7qjxkxfnc8wuuiurhdfjnf9gx5z1u9h7tenir5uqf6eabo87yzuipbgmwqqu8tfm66qn3oxq1beynp4e6g55ibwbba89hygy"
+    },
+    {
+      "name": "py312-websockets",
+      "version": "17.1_1",
+      "file": "py312-websockets-17.1_1.pkg",
+      "path": "All/Hashed/py312-websockets-17.1_1~2$tne15wen.pkg",
+      "size": 314855,
+      "sum": "2$tne15wen714yt4tatwch3ygw4gstx51fpyuw55uzsy687frz8zhr9zorbim4xfrqm11irw994mkkdr8s6p5xsiqhcrsxoo878th3ymb"
+    },
+    {
+      "name": "xf86-video-scfb",
+      "version": "0.0.7_2",
+      "file": "xf86-video-scfb-0.0.7_2.pkg",
+      "path": "All/Hashed/xf86-video-scfb-0.0.7_2~2$z3qkqikz.pkg",
+      "size": 10872,
+      "sum": "2$z3qkqikzfpyqz6mzs7x844zap17cc4hyp1836hj3om9brubdpop4h1rsdws3ddmo5bu7g8obprs373rtj887oa6b48ebmeaa65rr84n"
+    },
+    {
+      "name": "numlockx",
+      "version": "1.2",
+      "file": "numlockx-1.2.pkg",
+      "path": "All/Hashed/numlockx-1.2~2$o7z8iu7y.pkg",
+      "size": 5580,
+      "sum": "2$o7z8iu7yayeib7ojadwkgc7851nbndmiteaf19jtb43k67mj9rkri8rkjbadskw7n5q4ift3sibbdbbgdgeoxuhc8s1stgokmjxpsry"
+    },
+    {
+      "name": "xset",
+      "version": "1.2.6",
+      "file": "xset-1.2.6.pkg",
+      "path": "All/Hashed/xset-1.2.6~2$8qfdz5to.pkg",
+      "size": 19198,
+      "sum": "2$8qfdz5tojpfm4xkkumfe73a6bkqiobwmyucfnc9995xwt6gti9danum1edbrgfzp31rs1w89u4u1s3boi8rjh9376f63tym8zwks5ab"
+    },
+    {
+      "name": "doas",
+      "version": "6.4_2",
+      "file": "doas-6.4_2.pkg",
+      "path": "All/Hashed/doas-6.4_2~2$d8n9z7jw.pkg",
+      "size": 24871,
+      "sum": "2$d8n9z7jwgqh9s7jjn5ccaujbkbhags7ajcb5qczoo1hscmfzpistsck65ipzq94h64awrmcipjq5so56wnn9dyfzmoa1sg6tz7hqg5d"
+    },
+    {
+      "name": "sudo",
+      "version": "1.9.17p2_3",
+      "file": "sudo-1.9.17p2_3.pkg",
+      "path": "All/Hashed/sudo-1.9.17p2_3~2$85t9gris.pkg",
+      "size": 1835438,
+      "sum": "2$85t9grisd7p8jonx41bdfro1tnna1s6cg7rrtao9brzqx4z13gd7n9rgb5ygu3mtchssztw4wu4kr6k6ctf5sp84ji5wapuotozdtgy"
+    },
+    {
+      "name": "libsecret",
+      "version": "0.21.7_2",
+      "file": "libsecret-0.21.7_2.pkg",
+      "path": "All/Hashed/libsecret-0.21.7_2~2$8k66j6u8.pkg",
+      "size": 1332802,
+      "sum": "2$8k66j6u869miordwf65rw3i5gfcmtm51dre3s65g1i4mg7m9hxk4tzzs149abqwozub4oryoo58kgjfzrhys4dymiw3pnu7trka4kbn"
+    },
+    {
+      "name": "libuv",
+      "version": "1.52.1_1",
+      "file": "libuv-1.52.1_1.pkg",
+      "path": "All/Hashed/libuv-1.52.1_1~2$jgidm5qo.pkg",
+      "size": 146424,
+      "sum": "2$jgidm5qoimdab8qnh7nippxo8anj6r7mgexqnbpthwhn4wkowwt1stxtamt3n6ek8jegzjzt5bnngnod8g34nkzk1jbxhjwc8z88nkd"
+    },
+    {
+      "name": "c-ares",
+      "version": "1.34.8",
+      "file": "c-ares-1.34.8.pkg",
+      "path": "All/Hashed/c-ares-1.34.8~2$6dp1j4b3.pkg",
+      "size": 234861,
+      "sum": "2$6dp1j4b3e9h5neec3u5it81ekktw64c5nmekgfw79c4ontwodfindbhijcowxx3zbn18b3rutxt5fetghakqou3csi7dpmiwghrbswb"
+    },
+    {
+      "name": "corepack",
+      "version": "0.36.0",
+      "file": "corepack-0.36.0.pkg",
+      "path": "All/Hashed/corepack-0.36.0~2$c4afk5xc.pkg",
+      "size": 111011,
+      "sum": "2$c4afk5xcfy937c66ozm969sajfnj18nxkr43qpt8xjmitwugwdwzm4okzqkg9o4mat8nq9wpksxedjoy8tc1eq1ior1kb4qcq1kwnxb"
+    },
+    {
+      "name": "libada",
+      "version": "3.4.4",
+      "file": "libada-3.4.4.pkg",
+      "path": "All/Hashed/libada-3.4.4~2$fh9z9oxg.pkg",
+      "size": 263129,
+      "sum": "2$fh9z9oxgtjbbj4sahf3axdrtwajxia3zhog8t44wjij1gf47kuq7ki5jyh3csgitnsq1dki7taa1wg8bu1egbbjm7xejj5a6xhujupy"
+    },
+    {
+      "name": "libnghttp3",
+      "version": "1.18.0",
+      "file": "libnghttp3-1.18.0.pkg",
+      "path": "All/Hashed/libnghttp3-1.18.0~2$u74mb3jc.pkg",
+      "size": 126938,
+      "sum": "2$u74mb3jc33codutxr9fkm7pjys81ty57k879uy9xeftwz6ef5oat6na4uq1i76x5ir9f8n65p95ao5ou7i5dpdgyapskyaczf3oosfn"
+    },
+    {
+      "name": "libngtcp2",
+      "version": "1.25.0",
+      "file": "libngtcp2-1.25.0.pkg",
+      "path": "All/Hashed/libngtcp2-1.25.0~2$9dfk87hx.pkg",
+      "size": 276202,
+      "sum": "2$9dfk87hxbcduw5xktmki847m31k5y5xj8yk83xier6q6kgj94fg3j8o75yxrm7y3fkk3h5qx6a3ygubu6meywwy7qnffucdcrkbxm6n"
+    },
+    {
+      "name": "llhttp",
+      "version": "9.4.3_1",
+      "file": "llhttp-9.4.3_1.pkg",
+      "path": "All/Hashed/llhttp-9.4.3_1~2$zjgd33su.pkg",
+      "size": 43722,
+      "sum": "2$zjgd33su18kga8jtt7qn7sh49yuthxehkii55en6d6uhdmgc7xjmezq166xy16mamfrzxeij8catko67puhhbmehe3fcpg3q1ppkapn"
+    },
+    {
+      "name": "simdjson",
+      "version": "5.0.5",
+      "file": "simdjson-5.0.5.pkg",
+      "path": "All/Hashed/simdjson-5.0.5~2$jqis6xee.pkg",
+      "size": 462178,
+      "sum": "2$jqis6xee8ryn37bhbtqqx41g5qrqzow6m1suhpcpkkz54ztheg79kena16aft4jakodmb58qxndrfo7xj7eq8cqr785x6sznxp4oxzb"
+    },
+    {
+      "name": "uvwasi",
+      "version": "0.0.23",
+      "file": "uvwasi-0.0.23.pkg",
+      "path": "All/Hashed/uvwasi-0.0.23~2$bjdsfgia.pkg",
+      "size": 44493,
+      "sum": "2$bjdsfgiaegfzt89y63pzpw65gz4o664sc8mapmsioqiw3zgnosdhujxgfouprwpz6sr145iyrwbc6drekmkq6secg5r9tub7zmahs8d"
+    },
+    {
+      "name": "node22",
+      "version": "22.24.0",
+      "file": "node22-22.24.0.pkg",
+      "path": "All/Hashed/node22-22.24.0~2$g47j11j1.pkg",
+      "size": 12955154,
+      "sum": "2$g47j11j1f49j1suyin59jo87dcq1ppo5fgs4fg7zukq8id3wcw18ofjhm99ss1k9dsgk68m9kxk1h7xni8qes85y3x934p18gzi6xrn"
+    },
+    {
+      "name": "code-server",
+      "version": "4.138.0_1",
+      "file": "code-server-4.138.0_1.pkg",
+      "path": "All/Hashed/code-server-4.138.0_1~2$qfj5otzw.pkg",
+      "size": 143769846,
+      "sum": "2$qfj5otzwkw1kr3xi7yxicogozqfxyq97kjt7xww61ky5ff7jrmy4j1wapum3zgdgt7pqkppmcdihqc3j6phk1waymnuokuc6c7u1ygn"
+    },
+    {
+      "name": "arc",
+      "version": "5.21q_2",
+      "file": "arc-5.21q_2.pkg",
+      "path": "All/Hashed/arc-5.21q_2~2$wyokuw85.pkg",
+      "size": 52277,
+      "sum": "2$wyokuw85peajatyur4uhtk8jmaj1wizmwka9374bzisf6466yjon4qxoxxqz8mf4kmin5cqeybettbaxh7onctzhnnm6izm3widyupb"
+    },
+    {
+      "name": "arj",
+      "version": "3.10.22_12",
+      "file": "arj-3.10.22_12.pkg",
+      "path": "All/Hashed/arj-3.10.22_12~2$p15hbcoe.pkg",
+      "size": 214121,
+      "sum": "2$p15hbcoeaxwy3hzfjn3jzqagnqpkq9tmfu8ty5fa33ug8kz4ffrmqyhp1ohxh1esksynpzukod5qqd1gyck7s7364nufebga9gm6d9y"
+    },
+    {
+      "name": "json-c",
+      "version": "0.19_2",
+      "file": "json-c-0.19_2.pkg",
+      "path": "All/Hashed/json-c-0.19_2~2$gwog9ew9.pkg",
+      "size": 78309,
+      "sum": "2$gwog9ew9xn9bo44whh41udr66zee3oykopdc1nmnkcq6kg5kpugqttyyipda6hikzy87385c5dosnn58nh4ztqyxkkenduycgxngeiy"
+    },
+    {
+      "name": "libmspack",
+      "version": "0.11alpha_1",
+      "file": "libmspack-0.11alpha_1.pkg",
+      "path": "All/Hashed/libmspack-0.11alpha_1~2$aangze1y.pkg",
+      "size": 81372,
+      "sum": "2$aangze1y68o8kfefrpao5ywmnck4zz6myxsfuwdw4wb5iaruahm3h7w4jegcnr9jgswereawjgfhxw7cp8femk59n9564ajqhikgwen"
+    },
+    {
+      "name": "unzoo",
+      "version": "4.4_3",
+      "file": "unzoo-4.4_3.pkg",
+      "path": "All/Hashed/unzoo-4.4_3~2$1yygy59z.pkg",
+      "size": 19337,
+      "sum": "2$1yygy59z49bgb3a1sic81eyzpzegdwjpqtw45e6uujt59qqi64wroh5zuf39dmf6146o6akrudc4xodgom53btez4gft43d6ffnrtnn"
+    },
+    {
+      "name": "clamav",
+      "version": "1.5.5_1,1",
+      "file": "clamav-1.5.5_1,1.pkg",
+      "path": "All/Hashed/clamav-1.5.5_1,1~2$5jt93byf.pkg",
+      "size": 25407974,
+      "sum": "2$5jt93byfeg365gt5oh6je8a7xw84e5dip399sj9sjeo4jkdg4pepgi1zweax6pits8fn941fk7uwfszf75dzabzwbk4oss1mgmb8kny"
+    },
+    {
+      "name": "ggml",
+      "version": "0.23.0.38_1",
+      "file": "ggml-0.23.0.38_1.pkg",
+      "path": "All/Hashed/ggml-0.23.0.38_1~2$4pntopp5.pkg",
+      "size": 8135882,
+      "sum": "2$4pntopp51qa3nx86rqc3qyghiq41rdqnqs9mx33m3qxgcybdtfntrhktprg3nibe57yfgfbspzu5xw9ast9q6c74s515t8wofy9hhwn"
+    },
+    {
+      "name": "llama-cpp",
+      "version": "10975",
+      "file": "llama-cpp-10975.pkg",
+      "path": "All/Hashed/llama-cpp-10975~2$5shh4bdp.pkg",
+      "size": 7180957,
+      "sum": "2$5shh4bdpcu6k88qnnob8yhwp4f5uowb69py6exgb7joegtwiasds97k7y95yb9q6k9wsrezpeh5wy7g4giojhbaaemme4g8ybrot5wy"
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "1": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": {
+      "ckpt_name": "JuggerMagineXL.safetensors"
+    }
+  },
+  "2": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": [
+        "1",
+        1
+      ],
+      "text": "Professional modern technology brand mark, flat vector graphic, perfectly clean logo design on solid deep slate black background, small centered emblem consisting of exactly five round colored nodes joined by five broad curved ribbon segments creating a single closed woven network, human community represented only by abstract connected dots and ribbons, warm terracotta, amber, turquoise, off white, and jade accents, graphic design studio identity, minimal geometric curves, clean rounded ends, crisp edges, high contrast, balanced circular silhouette, subtle native-inspired weaving rhythm without copying any specific cultural pattern, simple clean modern corporate icon, abundant empty space around icon, no letters, no text, no words"
+    }
+  },
+  "3": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": [
+        "1",
+        1
+      ],
+      "text": "text, letters, words, watermark, 3d rendering, realistic humans, faces, sculpture, metallic, horror, necklace, hanging object, mascot, feather, detailed illustrations, flags, clutter, gradients, busy background, white background, screenshot, UI, progress bar, distorted shapes"
+    }
+  },
+  "4": {
+    "class_type": "EmptyLatentImage",
+    "inputs": {
+      "width": 1280,
+      "height": 720,
+      "batch_size": 1
+    }
+  },
+  "5": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": [
+        "1",
+        0
+      ],
+      "positive": [
+        "2",
+        0
+      ],
+      "negative": [
+        "3",
+        0
+      ],
+      "latent_image": [
+        "4",
+        0
+      ],
+      "seed": 614296,
+      "steps": 24,
+      "cfg": 5.5,
+      "sampler_name": "dpmpp_2m",
+      "scheduler": "karras",
+      "denoise": 1.0
+    }
+  },
+  "6": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "5",
+        0
+      ],
+      "vae": [
+        "1",
+        2
+      ]
+    }
+  },
+  "7": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "6",
+        0
+      ],
+      "filename_prefix": "tribo_boot/conceito"
+    }
+  }
+}

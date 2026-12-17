@@ -24,6 +24,10 @@
 const CANDIDATES = ['', 'http://localhost:8000', 'http://localhost:8777'];
 const KEY = 'paje_api';
 
+export function configured(service) {
+  return document.querySelector('meta[name="tribo-services"]')?.content.split(/\s+/).includes(service) ?? false;
+}
+
 let base = '';
 
 /** O endereço do backend: '' quando ele é a própria origem. */
@@ -91,6 +95,7 @@ export async function readHealth() {
 }
 
 async function discover() {
+  if (location.protocol === 'https:' || document.querySelector('meta[name=tribo-services]')) return (base = '');
   const forced = new URLSearchParams(location.search).get('api') || localStorage.getItem(KEY) || '';
   const list = forced ? [forced, ...CANDIDATES] : CANDIDATES;
 

@@ -1,6 +1,8 @@
 hostid_enable="NO"
 saci_kiosk_enable=YES
-ifconfig_vtnet0="DHCP"
+ifconfig_DEFAULT="DHCP"
 saci_tmp_enable="YES"
 tmpmfs="YES"
 tmpsize="1g"
+
+. /etc/tribo-rc-silent.sh

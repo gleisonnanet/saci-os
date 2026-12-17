@@ -25,7 +25,6 @@ const GROUPS = [
       ['Ctrl + 2', 'Lista'],
       ['Ctrl + 3', 'Detalhes'],
       ['Ctrl + 4', 'Colunas'],
-      ['Ctrl + H', 'Arquivos ocultos'],
       ['F3', 'Tela dividida'],
       ['F4', 'Terminal integrado'],
       ['F7', 'Painel de detalhes'],

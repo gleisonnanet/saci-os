@@ -1,3 +1,4 @@
+import {policy} from './PanelPolicy.js';
 /**
  * Pajé Desktop — ContextFeed
  *
@@ -70,6 +71,7 @@ export class ContextFeed {
 
   /** Arquivos mexidos por último no workspace. */
   files(limit = 7) {
+    if (!policy.recent) return [];
     const data = read(SOURCES.files);
     if (!data) return [];
 

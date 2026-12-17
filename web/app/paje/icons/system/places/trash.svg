@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#d8e5ed" stop-opacity=".32"/>
+      <stop offset=".5" stop-color="#829aa8" stop-opacity=".13"/>
+      <stop offset="1" stop-color="#b4c7d4" stop-opacity=".45"/>
+    </linearGradient>
+    <linearGradient id="paper" x2="0" y2="1">
+      <stop stop-color="#fffdf7"/><stop offset="1" stop-color="#bfc5c9"/>
+    </linearGradient>
+    <pattern id="mesh" width="4.6" height="4.6" patternUnits="userSpaceOnUse">
+      <circle cx="2.3" cy="2.3" r="1.38" fill="#283a47" fill-opacity=".68" stroke="#ebf6fa" stroke-opacity=".65" stroke-width=".46"/>
+    </pattern>
+    <clipPath id="front"><path d="M9 20 13 54Q13.4 58 17 59H47Q51 58 51 54L55 20Z"/></clipPath>
+  </defs>
+  <ellipse cx="32" cy="59" rx="24" ry="3" fill="#000" opacity=".23"/>
+  <rect x="8" y="11" width="48" height="12" rx="5" fill="#586e7b" fill-opacity=".44" stroke="#cddce4" stroke-width="1.3"/>
+  <g stroke="#9aa6ac" stroke-width=".65" stroke-linejoin="round" fill="url(#paper)">
+    <path d="m14 25-1-13 8-3 9 4 2 15-9 17-10-8z"/>
+    <path d="m29 29-3-17 8-8 9 5 2 17-6 18z"/>
+    <path d="m39 35 2-17 9-5 5 9-3 17-10 6z"/>
+    <path d="m20 35 8-10 12 5 3 18-9 8-15-8z"/>
+  </g>
+  <g fill="none" stroke="#8e9da5" stroke-width=".85" opacity=".9">
+    <path d="m16 13 7 6-3 8 8 5M34 8l-1 13 7 6-5 10M49 16l-3 9 5 6M26 30l6 8-6 10"/>
+  </g>
+  <path d="M9 20 13 54Q13.4 58 17 59H47Q51 58 51 54L55 20Z" fill="url(#glass)" stroke="#a8bcc7" stroke-width="1.2"/>
+  <rect x="8" y="21" width="48" height="38" fill="url(#mesh)" clip-path="url(#front)"/>
+  <path d="m10 22 4 32q.4 4 4 4h28q3.5 0 4-4l4-32" fill="none" stroke="#d8e5eb" stroke-width="1.15"/>
+  <path d="M12 21H52" stroke="#f3faff" stroke-width="2" stroke-linecap="round" opacity=".85"/>
+  <path d="M16 55H48" stroke="#e7f2f7" stroke-width="1" opacity=".7"/>
+</svg>

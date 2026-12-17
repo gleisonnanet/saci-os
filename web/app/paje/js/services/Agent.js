@@ -17,7 +17,7 @@
  */
 
 import { globalEventBus } from '../../../../paje-ui/js/core/EventBus.js';
-import { apiFetch } from '../../../../paje-ui/js/core/Api.js';
+import { apiFetch, configured } from '../../../../paje-ui/js/core/Api.js';
 import { monitor } from './SystemMonitor.js';
 import { context } from './ContextFeed.js';
 
@@ -498,6 +498,7 @@ export class Agent {
 
   /** Modelos que o Ollama tem de fato, para o seletor do painel. */
   async models() {
+    if (!configured('ollama')) return [];
     try {
       const data = await (await apiFetch(`${OLLAMA}/api/tags`)).json();
       return (data.models || []).map(item => item.name).sort();
@@ -512,7 +513,7 @@ export class Agent {
    */
   briefing() {
     const linhas = [
-      'Você é o Pajé, o agente do Saci OS — um sistema operacional feito em casa,',
+      'Você é o Tribo, o agente do Tribo OS — um sistema operacional feito em casa,',
       'com aplicações de nomes indígenas: Saci (arquivos), Tupã (correio),',
       'Curupira (navegador), Iara (imagem), Uirapuru (música), Boitatá (vídeo).',
       'Fale em português do Brasil, em no máximo três frases curtas.',
@@ -546,6 +547,33 @@ export class Agent {
     // também mostra "pensando", e usar o estado aqui fazia a transcrição
     // bloquear a pergunta que ela mesma acabara de produzir.
     if (!question || this.asking) return null;
+    const command = question.match(/^(?:abra|abrir)\s+(?:(?:o|a)\s+)?(.+?)[.!?]?$/i);
+    if (command) {
+      const { APPS } = await import('./AppRegistry.js');
+      const normalize = value => value.toLocaleLowerCase('pt-BR').trim();
+      const name = normalize(command[1]);
+      const provider = ['muse', 'claude', 'chatgpt', 'gemini'].find(id => id === name);
+      if (provider) {
+        location.replace('#paje-assistente=' + provider + '-' + Date.now());
+        this.say('user', question);
+        this.say('assistant', 'Alternando o painel de ' + command[1] + '.');
+        return provider;
+      }
+      const app = APPS.find(item => [item.name, item.id.replace(/^externo-/, '')].some(alias => normalize(alias) === name));
+      if (app) {
+        const { windows } = await import('./WindowManager.js');
+        windows.open(app.id);
+        this.say('user', question);
+        const reply = 'Abrindo ' + app.name + '.';
+        this.say('assistant', reply);
+        return reply;
+      }
+    }
+    if (!configured('ollama')) {
+      const reply = 'API do Ollama não configurada.';
+      this.say('assistant', reply);
+      return reply;
+    }
     this.asking = true;
 
     this.say('user', question);

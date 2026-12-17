@@ -10,6 +10,7 @@
 import { PajeElement } from '../../../../paje-ui/js/core/PajeElement.js';
 import { globalEventBus } from '../../../../paje-ui/js/core/EventBus.js';
 import './SaciCoverFlow.js';
+import { workspaceFS } from '../services/WorkspaceFS.js';
 import { iconForEntry, kindOf, accentOf, familyOf, isTextLike, isImageLike } from '../services/FileIcons.js';
 import { formatBytes, formatDateFull, pluralize, escapeHtml } from '../services/Formatters.js';
 import { detectProject } from '../services/ProjectTypes.js';
@@ -36,6 +37,7 @@ export class SaciPreviewPanel extends PajeElement {
   renderContent() {
     const host = this.querySelector('#saci-preview');
     if (!host) return;
+    host.querySelector('audio, video')?.pause();
 
     if (!this.entries.length) {
       this.cover = null;
@@ -67,7 +69,11 @@ export class SaciPreviewPanel extends PajeElement {
 
     const hero = this.querySelector('#saci-preview-hero');
 
-    if (slides.length) {
+    const icon = iconForEntry(entry);
+    if (!entry.path.startsWith('.Trash/') && (icon === 'mime-audio' || icon === 'mime-video')) {
+      this.cover = null;
+      this.renderPlayer(hero, entry, icon === 'mime-video' ? 'video' : 'audio');
+    } else if (slides.length) {
       const cover = document.createElement('saci-cover-flow');
       hero.appendChild(cover);
       cover.setData(slides, entry.path, this.paneId);
@@ -81,9 +87,71 @@ export class SaciPreviewPanel extends PajeElement {
     this.querySelector('#saci-preview-body').innerHTML = this.bodyMarkup(entry);
   }
 
+  async renderPlayer(hero, entry, kind) {
+    const controls = document.createElement('section');
+    controls.className = 'saci-media-preview';
+    const media = document.createElement(kind);
+    media.controls = true;
+    media.preload = 'metadata';
+    media.setAttribute('aria-label', entry.name);
+    if (kind === 'video' && entry.src) media.poster = entry.src;
+    if (kind === 'audio' && entry.src) {
+      const waveform = document.createElement('div');
+      waveform.className = 'saci-waveform';
+      const art = document.createElement('img');
+      art.src = entry.src;
+      art.alt = '';
+      const seek = document.createElement('input');
+      seek.type = 'range';
+      seek.min = '0';
+      seek.max = '1000';
+      seek.value = '0';
+      seek.disabled = true;
+      seek.setAttribute('aria-label', 'Posição na forma de onda');
+      media.addEventListener('durationchange', () => {
+        seek.disabled = !(Number.isFinite(media.duration) && media.duration > 0);
+      });
+      media.addEventListener('timeupdate', () => {
+        if (!seek.disabled) {
+          seek.value = String(Math.round(1000 * media.currentTime / media.duration));
+          waveform.style.setProperty('--position', (Number(seek.value) / 10) + '%');
+          seek.setAttribute('aria-valuetext', Math.floor(media.currentTime) + ' segundos');
+        }
+      });
+      seek.addEventListener('input', () => {
+        if (!seek.disabled) media.currentTime = Number(seek.value) * media.duration / 1000;
+      });
+      waveform.append(art, seek);
+      controls.append(waveform);
+    }
+    const stop = document.createElement('button');
+    stop.type = 'button';
+    stop.className = 'saci-action';
+    stop.textContent = 'Parar';
+    stop.disabled = true;
+    media.addEventListener('loadedmetadata', () => { stop.disabled = false; });
+    stop.addEventListener('click', () => {
+      media.pause();
+      media.currentTime = 0;
+    });
+    const status = document.createElement('small');
+    status.setAttribute('role', 'status');
+    media.addEventListener('error', () => { status.textContent = 'O navegador não conseguiu reproduzir esta prévia.'; });
+    controls.append(media, stop, status);
+    hero.append(controls);
+    try {
+      const preview = await workspaceFS.preview(entry.path);
+      if (!controls.isConnected) return;
+      if (!preview.src || preview.mediaType !== kind) throw Error('Prévia indisponível para este formato.');
+      media.src = preview.src;
+    } catch (error) {
+      if (controls.isConnected) status.textContent = error.message;
+    }
+  }
+
   /** Imagens que compõem o carrossel quando o item selecionado é uma delas. */
   slidesFor(entry) {
-    if (!entry || entry.type !== 'file' || !isImageLike(entry)) return [];
+    if (!entry || entry.type !== 'file' || (!isImageLike(entry) && !this.gallery.some(item => item.path === entry.path))) return [];
 
     const gallery = this.gallery.filter(item => item.src || (item.content || '').trim().startsWith('<svg'));
     if (!gallery.some(item => item.path === entry.path)) {
@@ -114,6 +182,7 @@ export class SaciPreviewPanel extends PajeElement {
    * pela família do arquivo, com o ícone ilustrado do Pajé como arte.
    */
   staticHeroMarkup(entry) {
+    if (entry.src) return `<img style="width:100%;max-height:220px;object-fit:contain" src="${escapeHtml(entry.src)}" alt="${escapeHtml(entry.name)}">`;
     return `
       <div class="saci-cover is-generated">
         <span class="saci-cover-backdrop is-flat"></span>
@@ -138,7 +207,7 @@ export class SaciPreviewPanel extends PajeElement {
       ${this.projectMarkup(entry)}
 
       <dl class="saci-meta">
-        ${entry.type === 'dir' ? this.metaRow('Conteúdo', pluralize(entry.childCount, 'item', 'itens')) : ''}
+        ${entry.type === 'dir' && entry.childCount != null ? this.metaRow('Conteúdo', pluralize(entry.childCount, 'item', 'itens')) : ''}
         ${this.metaRow('Tamanho', formatBytes(entry.size))}
         ${entry.dimensions ? this.metaRow('Dimensões', entry.dimensions) : ''}
         ${entry.duration ? this.metaRow('Duração', entry.duration) : ''}
@@ -255,6 +324,12 @@ export class SaciPreviewPanel extends PajeElement {
   }
 
   actionsMarkup(isMulti, entry) {
+    if (this.entries.length && this.entries.every(item => item.path.startsWith('.Trash/'))) {
+      return `<div class="saci-preview-actions">
+        <button type="button" class="saci-action" data-action="restore">Restaurar</button>
+        <button type="button" class="saci-action is-danger" data-action="delete">Excluir definitivamente</button>
+      </div>`;
+    }
     return `
       <div class="saci-preview-actions">
         ${isMulti ? '' : `
@@ -290,6 +365,8 @@ export class SaciPreviewPanel extends PajeElement {
       const first = this.entries[0];
 
       switch (button.dataset.action) {
+        case 'restore': globalEventBus.emit('saci:restore-items', { paths }); break;
+        case 'delete': globalEventBus.emit('saci:delete-items', { paths }); break;
         case 'open': globalEventBus.emit('saci:open-entry', first); break;
         case 'rename': globalEventBus.emit('saci:rename-item', { path: first.path }); break;
         case 'star': globalEventBus.emit('saci:star-items', { paths }); break;

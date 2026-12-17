@@ -1,0 +1,18 @@
+#!/bin/sh
+set -eu
+dir=/var/db/tribo-lan
+tribo_lan_prepare() {
+    [ -f /etc/saci-desktop ] || return 1
+    install -d -m 700 "$dir" || return 1
+    if [ ! -s "$dir/key.pem" ] || [ ! -s "$dir/cert.pem" ]; then
+        (umask 077
+         host=$(hostname -s)
+         san="DNS:$host.local"
+         for address in $(/sbin/ifconfig -a inet | awk '$1 == "inet" && $2 !~ /^127\./ { print $2 }'); do
+             san="$san,IP:$address"
+         done
+         /usr/bin/openssl req -x509 -newkey rsa:3072 -nodes -days 825 -subj "/CN=$host.local" -addext "subjectAltName=$san" -keyout "$dir/key.new" -out "$dir/cert.new" &&
+         mv "$dir/key.new" "$dir/key.pem" && mv "$dir/cert.new" "$dir/cert.pem") || return 1
+    fi
+}
+tribo_lan_prepare

@@ -11,7 +11,7 @@ import { formatBytes, formatDate, escapeHtml } from '../services/Formatters.js';
 
 const COMMANDS = {
   help: 'lista os comandos disponíveis',
-  ls: 'lista o conteúdo da pasta (use -l para detalhes, -a para ocultos)',
+  ls: 'lista o conteúdo da pasta (use -l para detalhes)',
   cd: 'entra em uma pasta (cd .., cd ~)',
   pwd: 'mostra o caminho absoluto',
   tree: 'exibe a árvore de pastas',
@@ -53,7 +53,7 @@ export class SaciTerminal extends PajeElement {
         <div class="saci-term-output" id="term-output">
           <div class="saci-term-banner">
             <strong>SACI SHELL</strong> <span>v1.1</span>
-            <span>·</span> <span>sandbox pajeWorkspace</span>
+            <span>·</span> <span>arquivos pessoais</span>
             <span>·</span> <span>digite <b>help</b> para começar</span>
           </div>
         </div>
@@ -303,7 +303,7 @@ export class SaciTerminal extends PajeElement {
     const bar = `${'█'.repeat(filled)}${'░'.repeat(width - filled)}`;
 
     this.print([
-      `dispositivo  <b>pajeWorkspace</b>`,
+      `dispositivo  <b>Início</b>`,
       `uso          [${bar}] ${usage.percent}%`,
       `ocupado      ${formatBytes(usage.used)} de ${formatBytes(usage.total)}`,
       `workspace    ${formatBytes(usage.workspace)}`
@@ -330,6 +330,7 @@ export class SaciTerminal extends PajeElement {
     if (!value || value === '.') return this.currentPath;
     if (value === '~' || value === '/') return '';
     if (value === '..') return parentOf(this.currentPath);
+    if (value.startsWith('/')) return normalizePath(value.slice(1));
     if (value.startsWith('~/')) return normalizePath(value.slice(2));
     return joinPath(this.currentPath, normalizePath(value));
   }

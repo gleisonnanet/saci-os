@@ -4,7 +4,7 @@ Edição de demonstração baseada no **FreeBSD 15.2** (amd64), com um instalado
 
 Este repositório acompanha o livro **“Construindo um Sistema Operacional com FreeBSD — A liberdade de criar sua própria área de trabalho”**. A tag `livro-v1.0` corresponde ao texto publicado.
 
-> **Edição de laboratório.** Validada em QEMU/KVM, amd64, boot BIOS, em disco virtual vazio. O instalador **apaga o disco de destino** e, por segurança, só grava em um disco QEMU com o serial `SACI-LAB-EMPTY` e sem partições. Não use em um PC físico sem adaptar e testar.
+> **Edição de laboratório.** Validada em QEMU/KVM, amd64, boot BIOS, em disco virtual vazio. O instalador **apaga o disco de destino** e, por segurança, só grava em um disco QEMU com o serial `SACI-LAB-EMPTY` com o plano confirmado. O modo de preservação exige o particionamento criado pelo Saci. Não use em um PC físico sem adaptar e testar.
 
 ## Tribo OS em imagens
 
@@ -59,7 +59,13 @@ Debian ou outro Linux com KVM, `qemu-system-x86_64`, `qemu-img`, `curl`, `xz-uti
 
 ## Segurança
 
-Leia [SEGURANCA.md](SEGURANCA.md) antes de gerar uma mídia. Resumo: a API escuta só em `127.0.0.1` dentro da VM; a instalação remota exige um token que **não** vem no repositório; nenhuma chave SSH vem no repositório; o login de `root` no sistema instalado fica desativado.
+Leia [SEGURANCA.md](SEGURANCA.md) antes de gerar a mídia. A instalação remota precisa ser habilitada no assistente. No sistema instalado, use a conta administrativa e a própria senha com `doas -s` para abrir um shell de root.
+
+## API e bibliotecas locais
+
+Em uma instalação do Tribo, abra `https://<nome-do-pc>.local:8445/docs` para usar o Swagger ou `/redoc` para leitura. A documentação e o esquema `/openapi.json` vêm da API principal. O acesso exige uma sessão. As rotas de uso exclusivo do quiosque continuam restritas mesmo quando aparecem no esquema.
+
+Consulte `/libs/manifest.json` para ver versão, origem, commit e SHA-256. Use `/libs/three.js/build/three.module.js` como módulo e `/libs/litegraph.js/build/litegraph.js` como script clássico, junto com `/libs/litegraph.js/css/litegraph.css`. Os arquivos residem em `/usr/local/share/tribo/libs`. O instalador extrai as distribuições da mídia. O catálogo de Ports pode exigir internet para baixar aplicativos.
 
 ## Licença
 

@@ -6,10 +6,10 @@
 import { Store } from '../../../../paje-ui/js/core/Store.js';
 
 const PREFS_KEY = 'paje_desktop_prefs';
-const PERSISTED = ['mode', 'wallpaper', 'theme'];
+const PERSISTED = ['wallpaper', 'animatedWallpaper', 'theme','dockPosition','dockAlign','dockStyle','dockScale','dockCompact','dockAutohide','dockMagnify','dockPinned','dockPinnedVersion'];
 
 export const WALLPAPERS = [
-  { id: 'saci', label: 'Saci OS', file: 'wallpaper.png' },
+  { id: 'saci', label: 'Tribo OS', file: 'wallpaper.png' },
   { id: 'tribal', label: 'Tribal escuro', file: 'paje_dark_tribal.png' },
   { id: 'floresta', label: 'Cyber floresta', file: 'cyber_forest.png' },
   { id: 'matriz', label: 'Matriz amazônica', file: 'amazon_matrix.png' },
@@ -21,7 +21,10 @@ const DEFAULTS = {
   /** 'desktop' | 'futurista' */
   mode: 'desktop',
   wallpaper: 'saci',
+  animatedWallpaper: '',
   theme: 'dark',
+  dockPosition:'bottom', dockAlign:'center', dockStyle:'glass', dockScale:48, dockCompact:true, dockAutohide:false, dockMagnify:true,
+  dockPinned:['web-saci','terminal','externo-firefox','web-discos','loja'], dockPinnedVersion:1,
   launcherOpen: false,
   settingsOpen: false,
   /** Categoria selecionada no anel do modo futurista. */
@@ -35,6 +38,12 @@ function loadPrefs() {
     PERSISTED.forEach(key => {
       if (saved[key] !== undefined) merged[key] = saved[key];
     });
+    if(!['bottom','top','left','right'].includes(merged.dockPosition))merged.dockPosition='bottom';
+    if(!['start','center','end'].includes(merged.dockAlign))merged.dockAlign='center';
+    if(!['glass','shelf','flat','metal'].includes(merged.dockStyle))merged.dockStyle='glass';
+    merged.dockScale=Math.min(72,Math.max(32,Number(merged.dockScale)||48));
+    if(!Array.isArray(merged.dockPinned))merged.dockPinned=[...DEFAULTS.dockPinned];
+    if(saved.dockPinnedVersion!==1){merged.dockPinned=[...new Set(['web-saci','terminal','externo-firefox',...merged.dockPinned])];merged.dockPinnedVersion=1;}
     return merged;
   } catch {
     return { ...DEFAULTS };

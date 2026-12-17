@@ -15,4 +15,4 @@
 
 ## O que o instalador grava hoje
 
-O assistente percorre idioma, boas-vindas, localização, conta, disco e licenças, e valida cada escolha. Esta edição de demonstração **instala um perfil fixo**: conta de quiosque `kiosk`, computador `saci-lab`, fuso `America/Sao_Paulo`, raiz UFS de 12 GiB em `/dev/gpt/saciroot`, `/home` no restante do disco (`/dev/gpt/sacihome`) e boot BIOS. Gravar no disco as escolhas feitas na interface é o próximo passo natural do projeto e um bom exercício para o leitor.
+O sistema instalado recebe a conta configurada no assistente, incluindo senha, grupos, UID, shell, classe de login, diretório pessoal, permissões e bloqueio. O instalador também aplica o nome do computador, idioma, teclado, fuso e tema. No disco vazio, cria a raiz UFS de 12 GiB e destina o restante a `/home`. Ao reinstalar sobre o particionamento Saci reconhecido, a opção de preservar arquivos reutiliza a partição de `/home`.

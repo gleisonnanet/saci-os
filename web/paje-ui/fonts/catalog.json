@@ -1,0 +1,38 @@
+{
+  "inter": {
+    "name": "Inter",
+    "role": "sans",
+    "sha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031",
+    "size": 876576
+  },
+  "jetbrainsmono": {
+    "name": "JetBrains Mono",
+    "role": "mono",
+    "sha256": "48715a42ec242c21e9f02692891e147d022299a52e48d5e413e1a942193ffeda",
+    "size": 187208
+  },
+  "manrope": {
+    "name": "Manrope",
+    "role": "sans",
+    "sha256": "3ae11c49db0455a3cc33e37d380f20fdb8c7f8b41dc07625c177e3d87a9d6ae6",
+    "size": 164700
+  },
+  "outfit": {
+    "name": "Outfit",
+    "role": "sans",
+    "sha256": "fc7287273e66929776e2ba54f144fe699080bec29f61bf649d70d871468aeade",
+    "size": 110884
+  },
+  "lora": {
+    "name": "Lora",
+    "role": "sans",
+    "sha256": "822a6621ccbe8d97d20ac88c1c41f5615c9c2c202eaa75f272cd452aac6475a7",
+    "size": 212196
+  },
+  "firacode": {
+    "name": "Fira Code",
+    "role": "mono",
+    "sha256": "9335b082b3c7850d98a64b584f3417f65355f3471278bb5eeb8c6c0e8657aeeb",
+    "size": 260364
+  }
+}

@@ -433,7 +433,7 @@ export class CurupiraViewport extends PajeElement {
         ${this.infoRow('Imagens', String(count('img')))}
         ${this.infoRow('Folhas de estilo', String(count('link[rel="stylesheet"], style')))}
         ${this.infoRow('Scripts', String(count('script')))}
-        ${this.infoRow('Componentes Pajé', String(count('paje-symbol, paje-icon')))}
+        ${this.infoRow('Componentes Tribo', String(count('paje-symbol, paje-icon')))}
       </dl>
 
       <p class="cur-info-note">

@@ -1,3 +1,8 @@
+import {mediaPolicy} from '../services/PanelPolicy.js';
+import {bindArrows} from '../services/WindowKeys.js';
+import {prefs,edge,preview} from '../services/WindowLayout.js';
+import "./BeethovenRecorder.js";
+import {notify} from '../services/PajeLocale.js';
 /**
  * Pajé Desktop — <paje-windows>
  *
@@ -13,6 +18,8 @@ import { PajeElement } from '../../../../paje-ui/js/core/PajeElement.js';
 import { globalEventBus } from '../../../../paje-ui/js/core/EventBus.js';
 import { escapeHtml } from '../../../../paje-ui/js/core/format.js';
 import { windows } from '../services/WindowManager.js';
+import { storeName } from '../services/AppRegistry.js';
+import { authorizeGraphicFrame } from '../services/NativeSessions.js';
 
 /**
  * A folha que veste a aplicação para viver dentro da concha — ver
@@ -35,6 +42,9 @@ export class PajeWindows extends PajeElement {
     super();
     /** @type {Map<string, HTMLElement>} */
     this.elements = new Map();
+    window.addEventListener('paje:locale-change',()=>{for(const [id,element] of this.elements){const frame=element.querySelector('iframe');if(frame)this.dressStore(frame,id);}});
+    this.lastFocusedFrame=null;
+    setInterval(()=>{const current=document.activeElement;if(current===this.lastFocusedFrame)return;this.lastFocusedFrame=current;if(current?.matches('.paje-window iframe')){const id=current.closest('.paje-window')?.dataset.window;if(id&&windows.activeId!==id)windows.focus(id);}},180);
   }
 
   render() {
@@ -73,6 +83,7 @@ export class PajeWindows extends PajeElement {
     if (win.kind !== 'native') {
       return `
         <iframe src="${escapeHtml(win.url)}" title="${escapeHtml(win.title)}"
+                allow="${escapeHtml(mediaPolicy(win.url))}"
                 sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-modals allow-downloads"></iframe>
         <div class="paje-window-veil" data-veil></div>
       `;
@@ -96,12 +107,13 @@ export class PajeWindows extends PajeElement {
     // "abrindo…" escrito não diz que algo está acontecendo; um giro diz.
     element.className = 'paje-window is-loading';
     element.dataset.window = win.id;
+    element.setAttribute("role", "region");
+    element.setAttribute("aria-label", win.title);
     element.style.setProperty('--accent', win.accent);
 
     element.innerHTML = `
       <header class="paje-window-bar" data-drag>
-        <paje-symbol name="${win.icon}" size="14"></paje-symbol>
-        <span class="paje-window-title" data-title>${escapeHtml(win.title)}</span>
+        
         <div class="paje-window-buttons">
           <button type="button" class="paje-wbtn is-min" data-act="min" title="Minimizar"></button>
           <button type="button" class="paje-wbtn is-max" data-act="max" title="Maximizar"></button>
@@ -129,6 +141,18 @@ export class PajeWindows extends PajeElement {
   }
 
   update(element, win) {
+    element.classList.toggle('is-opening-graphic',Boolean(win.openingGraphic));
+    // Keep the technical renderer entirely out of the visible desktop until
+    // readiness, including when the browser has a cached stylesheet.
+    if(win.openingGraphic){
+      element.style.setProperty('opacity','0','important');
+      element.style.setProperty('pointer-events','none','important');
+    }else{
+      element.style.removeProperty('opacity');
+      element.style.removeProperty('pointer-events');
+    }
+    element.classList.toggle('outside-space',win.space!==windows.space);
+    element.inert=windows.overview||win.space!==windows.space;
     element.classList.toggle('is-active', win.id === windows.activeId);
     element.classList.toggle('is-minimized', win.minimized);
     element.classList.toggle('is-maximized', win.maximized);
@@ -141,8 +165,7 @@ export class PajeWindows extends PajeElement {
       element.style.height = `${win.height}px`;
     }
 
-    const title = element.querySelector('[data-title]');
-    if (title && title.textContent !== win.title) title.textContent = win.title;
+    element.setAttribute("aria-label", win.title);
 
     if (win.kind !== 'native') return;
 
@@ -170,14 +193,35 @@ export class PajeWindows extends PajeElement {
    * de verdade da aplicação e dá para vesti-la para o lado de dentro — tirando
    * a moldura que ela desenha quando é aberta sozinha.
    */
+  dressStore(frame,id){
+    const win=windows.find(id);if(win?.appId!=='loja')return;
+    try{
+      const doc=frame.contentDocument;if(!doc)return;
+      const label=storeName(),icon='/app/paje/icons/system/apps/store.svg';
+      doc.title=label;
+      const brand=doc.querySelector('body > nav > strong');
+      if(brand){const image=brand.querySelector('img');if(image)image.src=icon;const name=brand.querySelector('[data-store-name]');if(name)name.textContent=label;else for(const node of brand.childNodes)if(node.nodeType===Node.TEXT_NODE)node.textContent=' '+label;}
+      const applyComponents=()=>{const label=storeName();const component=doc.querySelector('#components')?.contentDocument;if(!component)return;component.title=label;const title=component.querySelector('.window-title');if(title)title.textContent=label;const image=component.querySelector('.brand-mark img');if(image)image.src=icon;};
+      const components=doc.querySelector('#components');if(components&&!components.dataset.triboBrand){components.dataset.triboBrand='1';components.addEventListener('load',applyComponents);}
+      try{applyComponents()}catch{}
+      windows.setTitle(id,label);
+    }catch{}
+  }
+
   dressFrame(element, id) {
     const frame = element.querySelector('iframe');
 
     frame.addEventListener('load', async () => {
+      notify(frame);
+      const model=windows.find(id);
+      if(model?.openingGraphic){authorizeGraphicFrame(frame,model);windows.emit();}
       try {
         const doc = frame.contentDocument;
         if (!doc) throw new Error('documento fora de alcance');
 
+        bindArrows(doc,windows,id);
+        doc.addEventListener('pointerdown', () => { if (windows.activeId !== id) windows.focus(id); }, true);
+        doc.addEventListener('keydown',event=>{if((event.ctrlKey||event.metaKey)&&event.code==='Space'){event.preventDefault();window.dispatchEvent(new Event('paje:search-toggle'));}},true);
         doc.documentElement.dataset.pajeEmbedded = 'true';
 
         const style = doc.createElement('style');
@@ -185,7 +229,7 @@ export class PajeWindows extends PajeElement {
         style.textContent = await embeddedStyle();
         doc.head.appendChild(style);
 
-        if (doc.title) windows.setTitle(id, doc.title);
+        if(windows.find(id)?.appId==='loja')this.dressStore(frame,id);else if (doc.title) windows.setTitle(id, doc.title);
       } catch {
         /* outra origem: fica o nome do registro e a moldura da aplicação */
       } finally {
@@ -207,7 +251,14 @@ export class PajeWindows extends PajeElement {
       });
     });
 
-    element.querySelector('[data-drag]').addEventListener('dblclick', () => windows.toggleMaximize(id));
+    element.addEventListener('pointerenter',e=>{
+      if(prefs.focus==='hover'&&e.pointerType==='mouse'&&!e.buttons&&windows.activeId!==id)windows.focus(id);
+    });
+    element.querySelector('[data-drag]').addEventListener('dblclick',e=>{
+      if(e.target.closest('button'))return;
+      if(prefs.double==='maximize')windows.toggleMaximize(id);
+      if(prefs.double==='minimize')windows.toggleMinimize(id);
+    });
     this.bindDrag(element, id);
     this.bindResize(element, id);
   }
@@ -216,18 +267,23 @@ export class PajeWindows extends PajeElement {
    * Arrastar e redimensionar cobrem o quadro com um véu: sem isso o ponteiro
    * entra no documento da aplicação e o gesto morre no meio.
    */
-  withVeil(element, handler) {
+  withVeil(element, handler, done) {
     const veil = element.querySelector('[data-veil]');
     veil.classList.add('is-on');
 
-    const finish = () => {
+    const finish = (event) => {
       veil.classList.remove('is-on');
       document.removeEventListener('pointermove', handler);
       document.removeEventListener('pointerup', finish);
+      document.removeEventListener('pointercancel',finish);
+      window.removeEventListener('blur',finish);
+      done?.(event.type==='pointerup',event);
     };
 
     document.addEventListener('pointermove', handler);
     document.addEventListener('pointerup', finish);
+    document.addEventListener('pointercancel',finish);
+    window.addEventListener('blur',finish);
   }
 
   bindDrag(element, id) {
@@ -239,12 +295,16 @@ export class PajeWindows extends PajeElement {
       const win = windows.find(id);
       if (!win || win.maximized) return;
 
+      let tile='';
+      bar.setPointerCapture(event.pointerId);
       const startX = event.clientX - win.x;
       const startY = event.clientY - win.y;
 
       const buraco = element.querySelector('[data-hole]');
 
       const onMove = (move) => {
+        const target=edge(move.clientX,move.clientY);
+        if(target!==tile){tile=target;preview(tile)}
         const x = Math.max(-win.width + 120, move.clientX - startX);
         const y = Math.max(0, Math.min(window.innerHeight - 60, move.clientY - startY));
         windows.move(id, x, y);
@@ -254,7 +314,14 @@ export class PajeWindows extends PajeElement {
         if (buraco) windows.placeNative(id, buraco);
       };
 
-      this.withVeil(element, onMove);
+      this.withVeil(element, onMove,(commit,release)=>{
+        preview('');
+        if(!commit||Math.hypot(release.clientX-event.clientX,release.clientY-event.clientY)<4)return;
+        tile=edge(release.clientX,release.clientY);
+        if(!tile)return;
+        if(tile==='max')windows.toggleMaximize(id);
+        else windows.snap(id,tile);
+      });
     });
   }
 
@@ -268,6 +335,7 @@ export class PajeWindows extends PajeElement {
 
       const startX = event.clientX;
       const startY = event.clientY;
+      grip.setPointerCapture(event.pointerId);
       const startWidth = win.width;
       const startHeight = win.height;
 

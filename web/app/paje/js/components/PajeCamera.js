@@ -96,15 +96,6 @@ export class PajeCamera extends PajeElement {
     this.paint();
 
     try {
-      // Perguntar antes evita pedir permissão numa máquina que não tem câmera.
-      const dispositivos = await navigator.mediaDevices.enumerateDevices();
-      if (!dispositivos.some(item => item.kind === 'videoinput')) {
-        this.state = 'ausente';
-        this.paint();
-        this.detail('nenhum dispositivo de vídeo neste computador');
-        return;
-      }
-
       const stream = await navigator.mediaDevices.getUserMedia({
         video: { width: { ideal: 640 }, height: { ideal: 480 } },
         audio: false

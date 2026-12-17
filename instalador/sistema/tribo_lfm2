@@ -1,0 +1,15 @@
+#!/bin/sh
+# PROVIDE: tribo_lfm2
+# REQUIRE: LOGIN
+# KEYWORD: shutdown
+. /etc/rc.subr
+name=tribo_lfm2
+rcvar=tribo_lfm2_enable
+load_rc_config "$name"
+: ${tribo_lfm2_enable:=NO}
+: ${tribo_lfm2_model:=/home/tribo/ai/models/lfm2.gguf}
+pidfile=/var/run/tribo-lfm2.pid
+command=/usr/sbin/daemon
+required_files="/usr/local/etc/tribo-ai.key $tribo_lfm2_model"
+command_args="-r -R 5 -P $pidfile -p /var/run/tribo-lfm2-worker.pid -o /var/log/tribo-lfm2.log -u triboai /usr/local/bin/llama-server --model $tribo_lfm2_model --host 127.0.0.1 --port 18092 --api-key-file /usr/local/etc/tribo-ai.key --no-webui --device none -ngl 0 --no-op-offload --parallel 1 -t 3 -tb 3 -c 4096 --jinja"
+run_rc_command "$1"

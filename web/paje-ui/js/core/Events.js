@@ -14,7 +14,7 @@
  */
 
 import { globalEventBus } from './EventBus.js';
-import { apiBase, discoverApi } from './Api.js';
+import { apiBase, discoverApi, configured } from './Api.js';
 
 /** A espera entre tentativas cresce, mas não vira eternidade. */
 const BACKOFF = [1000, 2000, 4000, 8000, 15000];
@@ -41,6 +41,7 @@ export class LiveEvents {
   }
 
   async start() {
+    if (!configured('events')) return this.setState('não configurado');
     this.wanted = true;
     // Sem saber onde o backend está, não há para onde ligar.
     await discoverApi();

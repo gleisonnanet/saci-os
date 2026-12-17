@@ -1,0 +1,119 @@
+#!/bin/sh
+# PROVIDE: tribo_code
+# REQUIRE: LOGIN
+# KEYWORD: shutdown
+. /etc/rc.subr
+
+name=tribo_code
+rcvar=tribo_code_enable
+load_rc_config "$name"
+
+: ${tribo_code_enable:=NO}
+: ${tribo_code_bind:=127.0.0.1:17964}
+: ${tribo_code_user:=}
+
+pidfile=/var/run/tribo-code.pid
+child_pidfile=/var/run/tribo-code-worker.pid
+logfile=/var/log/tribo-code.log
+command=/usr/sbin/daemon
+start_precmd=tribo_code_prestart
+start_cmd=tribo_code_start
+stop_postcmd=tribo_code_poststop
+
+tribo_code_resolve_user() {
+    if [ -n "$tribo_code_user" ]; then
+        printf '%s\n' "$tribo_code_user"
+        return 0
+    fi
+    if [ -s /var/db/tribo-default-user ]; then
+        head -n 1 /var/db/tribo-default-user | tr -d '[:space:]'
+        return 0
+    fi
+    if [ -s /etc/saci-session-user ]; then
+        head -n 1 /etc/saci-session-user | tr -d '[:space:]'
+        return 0
+    fi
+    return 1
+}
+
+tribo_code_prestart() {
+    user=$(tribo_code_resolve_user) || return 1
+    [ -n "$user" ] && id -u "$user" >/dev/null 2>&1 || return 1
+    group=$(id -gn "$user") || return 1
+    user_home=$(getent passwd "$user" | cut -d: -f6)
+    [ -d "$user_home" ] || return 1
+
+    case "$user_home" in
+        */system) workspace="${user_home%/system}/Workspace" ;;
+        *) workspace="$user_home/Workspace" ;;
+    esac
+    projects="$workspace/Projects"
+    state="/var/db/tribo-code/$user"
+
+    install -d -m 755 /var/db/tribo-code
+    install -d -m 755 -o "$user" -g "$group" "$workspace" "$projects"
+    install -d -m 700 -o "$user" -g "$group" "$state" "$state/data" "$state/data/User" "$state/extensions"
+
+    if [ ! -s "$state/config.yaml" ]; then
+        (
+            umask 077
+            printf 'bind-addr: %s\nauth: none\ncert: false\n' \
+                "$tribo_code_bind" > "$state/config.yaml"
+        )
+        chown "$user:$group" "$state/config.yaml"
+        chmod 600 "$state/config.yaml"
+    fi
+
+    if [ ! -s "$state/data/User/settings.json" ]; then
+        cat > "$state/data/User/settings.json" <<'EOF'
+{
+  "window.autoDetectColorScheme": true,
+  "workbench.preferredDarkColorTheme": "Dark 2026",
+  "workbench.preferredLightColorTheme": "Light 2026"
+}
+EOF
+        chown "$user:$group" "$state/data/User/settings.json"
+        chmod 644 "$state/data/User/settings.json"
+    fi
+
+    # Mantém compatibilidade com a URL /?folder=/Projects usada pelo app Code.
+    ln -sfn "$projects" /Projects
+}
+
+tribo_code_start() {
+    user=$(tribo_code_resolve_user) || return 1
+    user_home=$(getent passwd "$user" | cut -d: -f6)
+    case "$user_home" in
+        */system) workspace="${user_home%/system}/Workspace" ;;
+        *) workspace="$user_home/Workspace" ;;
+    esac
+    projects="$workspace/Projects"
+    state="/var/db/tribo-code/$user"
+
+    if [ -x /usr/local/bin/code-server ]; then
+        set -- /usr/local/bin/code-server
+    elif [ -x /usr/local/bin/node ] && [ -f /usr/local/share/code-server/out/node/entry.js ]; then
+        set -- /usr/local/bin/node /usr/local/share/code-server/out/node/entry.js
+    else
+        echo "code-server não encontrado em /usr/local" >&2
+        return 1
+    fi
+
+    /usr/sbin/daemon -r -R 5 -P "$pidfile" -p "$child_pidfile" -o "$logfile" -u "$user" \
+        /usr/bin/env HOME="$user_home" LANG=C.UTF-8 PATH=/usr/local/bin:/usr/bin:/bin \
+        "$@" \
+        --config "$state/config.yaml" \
+        --user-data-dir "$state/data" \
+        --extensions-dir "$state/extensions" \
+        --auth none \
+        --bind-addr "$tribo_code_bind" \
+        --disable-telemetry \
+        --disable-update-check \
+        "$projects"
+}
+
+tribo_code_poststop() {
+    rm -f "$pidfile" "$child_pidfile"
+}
+
+run_rc_command "$1"
