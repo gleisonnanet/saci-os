@@ -76,7 +76,12 @@ class DesktopStateStore extends Store {
   }
 
   get wallpaperUrl() {
-    const chosen = WALLPAPERS.find(item => item.id === this.state.wallpaper) || WALLPAPERS[0];
+    const raw = String(this.state.wallpaper || '');
+    if (raw.startsWith('custom:')) {
+      const fname = raw.slice('custom:'.length);
+      return new URL(`/api/paje/wallpapers/file/${encodeURIComponent(fname)}`, document.baseURI).href;
+    }
+    const chosen = WALLPAPERS.find(item => item.id === raw) || WALLPAPERS[0];
     if (chosen.id === "saci") return new URL("/desktop/wallpaper.png", document.baseURI).href;
     const path = `../../paje-branding/output/wallpapers/master/${chosen.file}`;
 

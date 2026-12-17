@@ -19,6 +19,7 @@ DS_BLOCK_RE = re.compile(
 
 def _css_dir() -> Path:
     for candidate in (
+        Path("/usr/tribo/frontend/paje-ui/css"),
         Path("/usr/tribo/web/paje-ui/css"),
         Path("/usr/local/share/tribo/web/paje-ui/css"),
         Path("/storage/fast/Linux/saci-os/web/paje-ui/css"),

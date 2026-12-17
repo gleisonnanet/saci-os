@@ -261,10 +261,20 @@ function updateDockAndCursorPreview() {
     dockPrev.style.backdropFilter = `blur(${state.dockBlur}px)`;
     if (dockWrap) dockWrap.style.width = state.dockShape === 'full' ? '100%' : `${state.dockWidth}%`;
     dockPrev.style.width = '100%';
-    dockPrev.style.borderRadius = state.dockShape === 'pill' ? '999px' : state.dockShape === 'full' ? '4px' : `${state.dockRadius}px`;
     const safeTilt = Math.max(0, Math.min(55, Number(state.dockTilt || 0)));
-    dockPrev.style.transform = state.dockShape === 'perspective' ? `rotateX(${safeTilt}deg)` : 'none';
-    dockPrev.style.height = `${40 + (state.dockShape === 'perspective' ? state.dockThickness : 0)}px`;
+    // Geometria 3D real em trapézio (clip-path) sem rotateX: nunca corta nem distorce a barra ou os ícones!
+    if (state.dockShape === 'perspective') {
+      const insetPct = (safeTilt * 0.22).toFixed(2);
+      dockPrev.style.transform = 'none';
+      dockPrev.style.clipPath = `polygon(${insetPct}% 0%, ${(100 - Number(insetPct)).toFixed(2)}% 0%, 100% 100%, 0% 100%)`;
+      dockPrev.style.borderRadius = `${Math.min(10, state.dockRadius)}px ${Math.min(10, state.dockRadius)}px 2px 2px`;
+      dockPrev.style.height = `${34 + Math.round(safeTilt * 0.28)}px`;
+    } else {
+      dockPrev.style.transform = 'none';
+      dockPrev.style.clipPath = 'none';
+      dockPrev.style.borderRadius = state.dockShape === 'pill' ? '999px' : state.dockShape === 'full' ? '4px' : `${state.dockRadius}px`;
+      dockPrev.style.height = '44px';
+    }
     if (dockLip) {
       dockLip.style.height = state.dockShape === 'perspective' ? `${state.dockThickness}px` : '0px';
       dockLip.style.display = state.dockShape === 'perspective' && state.dockThickness > 0 ? 'block' : 'none';

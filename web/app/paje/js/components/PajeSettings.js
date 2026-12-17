@@ -50,20 +50,128 @@ async function mountWallpaper(host, lang) {
   ][lang];
 
   const wrap = document.createElement('div');
-  wrap.style.cssText = 'display:grid;gap:14px;max-width:520px';
+  wrap.style.cssText = 'display:grid;gap:16px;max-width:760px';
 
-  const staticField = document.createElement('label');
-  staticField.style.cssText = 'display:grid;gap:6px';
-  const staticTitle = document.createElement('strong');
-  staticTitle.textContent = labels[0];
-  const select = document.createElement('select');
-  select.className = 'paje-input';
-  for (const w of WALLPAPERS) select.add(new Option(w.label, w.id));
-  select.value = desktopState.get('wallpaper');
-  select.onchange = () => {
-    if (WALLPAPERS.some(w => w.id === select.value)) desktopState.set('wallpaper', select.value);
+  // Galeria de Papéis de Parede Estáticos (Busca + Upload + Miniaturas + Paginação)
+  const galleryBox = document.createElement('div');
+  galleryBox.style.cssText = 'display:grid;gap:10px';
+  galleryBox.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+      <strong>${labels[0]}</strong>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <input type="search" data-wp-search class="paje-input" placeholder="Buscar papel de parede…" style="width:210px;min-height:34px;padding:4px 10px;font-size:13px;">
+        <label class="paje-btn paje-btn-primary" style="min-height:34px;padding:4px 12px;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          <span>Adicionar imagem</span>
+          <input type="file" data-wp-upload accept="image/*" hidden>
+        </label>
+      </div>
+    </div>
+    <div data-wp-grid style="display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px;"></div>
+    <div data-wp-pager style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--paje-color-text-muted);">
+      <button type="button" class="paje-btn" data-wp-prev style="min-height:30px;padding:3px 10px;font-size:12px;">← Anterior</button>
+      <span data-wp-page-info>Página 1 de 1</span>
+      <button type="button" class="paje-btn" data-wp-next style="min-height:30px;padding:3px 10px;font-size:12px;">Próxima →</button>
+    </div>
+  `;
+
+  const wpSearch = galleryBox.querySelector('[data-wp-search]');
+  const wpUpload = galleryBox.querySelector('[data-wp-upload]');
+  const wpGrid = galleryBox.querySelector('[data-wp-grid]');
+  const wpPrev = galleryBox.querySelector('[data-wp-prev]');
+  const wpNext = galleryBox.querySelector('[data-wp-next]');
+  const wpPageInfo = galleryBox.querySelector('[data-wp-page-info]');
+  let wpPage = 1;
+  let wpPages = 1;
+
+  const fallbackBuiltins = () => WALLPAPERS.map(w => ({
+    id: w.id,
+    label: w.label,
+    url: w.id === 'saci' ? '/desktop/wallpaper.png' : `/paje-branding/output/wallpapers/master/${w.file}`,
+    custom: false
+  }));
+
+  const loadWallpaperGallery = async (page = 1) => {
+    wpPage = page;
+    const q = (wpSearch.value || '').trim();
+    let data;
+    try {
+      const r = await fetch(`/api/paje/wallpapers?` + new URLSearchParams({ q, page: String(page), per_page: '12' }), { cache: 'no-store' });
+      if (!r.ok) throw Error();
+      data = await r.json();
+    } catch {
+      const all = fallbackBuiltins().filter(it => !q || it.label.toLowerCase().includes(q.toLowerCase()));
+      data = { items: all, total: all.length, page: 1, pages: 1 };
+    }
+    wpPage = data.page || 1;
+    wpPages = data.pages || 1;
+    wpPrev.disabled = wpPage <= 1;
+    wpNext.disabled = wpPage >= wpPages;
+    wpPageInfo.textContent = `Página ${wpPage} de ${wpPages} · ${data.total} imagem(ns)`;
+
+    const activeId = desktopState.get('wallpaper');
+    wpGrid.innerHTML = '';
+    if (!data.items?.length) {
+      wpGrid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--paje-color-text-muted);font-size:13px;">Nenhum papel de parede encontrado.</div>';
+      return;
+    }
+    for (const item of data.items) {
+      const card = document.createElement('div');
+      const isAct = activeId === item.id;
+      card.style.cssText = `position:relative;border-radius:10px;overflow:hidden;border:2px solid ${isAct ? 'var(--paje-color-primary,#e67e22)' : 'var(--paje-color-border,rgba(255,255,255,.14))'};background:var(--paje-color-surface-alt,#181d29);cursor:pointer;transition:transform .12s,border-color .12s;`;
+      card.innerHTML = `
+        <div style="aspect-ratio:16/10;background:#0d1117;overflow:hidden;">
+          <img src="${item.url}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;">
+        </div>
+        <div style="padding:6px 8px;display:flex;align-items:center;justify-content:space-between;gap:4px;">
+          <span style="font-size:12px;font-weight:${isAct ? '700' : '500'};overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+          ${item.custom ? '<button type="button" data-del title="Remover" style="border:0;background:transparent;color:#f87171;cursor:pointer;padding:2px;display:grid;place-items:center;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2m1 0v14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V6"/></svg></button>' : ''}
+        </div>
+      `;
+      card.querySelector('span').textContent = item.label;
+      card.onclick = (e) => {
+        if (e.target.closest('[data-del]')) return;
+        desktopState.set('wallpaper', item.id);
+        loadWallpaperGallery(wpPage);
+      };
+      const delBtn = card.querySelector('[data-del]');
+      if (delBtn) {
+        delBtn.onclick = async (e) => {
+          e.stopPropagation();
+          await fetch(`/api/paje/wallpapers/${encodeURIComponent(item.filename)}`, { method: 'DELETE' });
+          if (desktopState.get('wallpaper') === item.id) desktopState.set('wallpaper', 'saci');
+          loadWallpaperGallery(wpPage);
+        };
+      }
+      wpGrid.appendChild(card);
+    }
   };
-  staticField.append(staticTitle, select);
+
+  let searchDebounce = null;
+  wpSearch.oninput = () => {
+    clearTimeout(searchDebounce);
+    searchDebounce = setTimeout(() => loadWallpaperGallery(1), 180);
+  };
+  wpPrev.onclick = () => { if (wpPage > 1) loadWallpaperGallery(wpPage - 1); };
+  wpNext.onclick = () => { if (wpPage < wpPages) loadWallpaperGallery(wpPage + 1); };
+  wpUpload.onchange = async () => {
+    const f = wpUpload.files?.[0];
+    if (!f) return;
+    const fd = new FormData();
+    fd.append('file', f);
+    try {
+      const r = await fetch('/api/paje/wallpapers', { method: 'POST', body: fd });
+      if (r.ok) {
+        const d = await r.json();
+        if (d.item?.id) desktopState.set('wallpaper', d.item.id);
+        loadWallpaperGallery(1);
+      }
+    } catch {}
+    wpUpload.value = '';
+  };
+  loadWallpaperGallery(1);
+
+  const staticField = galleryBox;
 
   const animField = document.createElement('label');
   animField.style.cssText = 'display:grid;gap:6px';
