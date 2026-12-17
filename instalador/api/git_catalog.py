@@ -189,8 +189,8 @@ def unpack(ident, entry, dest):
             with ZipFile(package) as archive:
                 files = archive.infolist()
                 size = sum(item.file_size for item in files)
-                if size>1024**3 or size>shutil.disk_usage(dest).free:
-                    raise ValueError('Espaço insuficiente ou pacote maior que 1 GiB descompactado.')
+                if size>2*1024**3 or size>shutil.disk_usage(dest).free:
+                    raise ValueError('Espaço insuficiente ou pacote maior que 2 GiB descompactado.')
                 for item in files:
                     path=PurePosixPath(item.filename)
                     if path.is_absolute() or not path.parts or any(p.startswith('.') for p in path.parts) or stat.S_ISLNK(item.external_attr>>16):

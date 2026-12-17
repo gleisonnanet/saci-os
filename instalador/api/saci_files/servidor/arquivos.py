@@ -696,6 +696,44 @@ def edit_file(value:EditFile):
             except FileNotFoundError:pass
     return {'ok':True}
 
+
+class BinaryWrite(BaseModel):
+    path: str = ''
+    name: str
+    content_b64: str
+
+
+@router.post('/binario')
+def write_binary(value: BinaryWrite):
+    """Salva arquivo binário (até 64 MiB) exclusivamente dentro do Workspace do usuário."""
+    import base64
+    folder = normal_path(value.path) if value.path else []
+    name = filename(value.name)
+    if any(n.startswith('.') for n in (*folder, name)):
+        raise HTTPException(403, 'Arquivo protegido.')
+    try:
+        data = base64.b64decode(value.content_b64, validate=True)
+    except Exception:
+        raise HTTPException(400, 'Conteúdo base64 inválido.')
+    if len(data) > 64 * 1024 * 1024:
+        raise HTTPException(413, 'Arquivo excede o limite de 64 MiB.')
+    with directory(folder) as fd:
+        temp = '.saci-bin-' + uuid.uuid4().hex
+        try:
+            outfd = os.open(temp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600, dir_fd=fd)
+            with os.fdopen(outfd, 'wb') as stream:
+                stream.write(data)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(temp, name, src_dir_fd=fd, dst_dir_fd=fd)
+        finally:
+            try:
+                os.unlink(temp, dir_fd=fd)
+            except FileNotFoundError:
+                pass
+    saved = '/'.join(filter(None, (value.path.strip('/'), name)))
+    return {'ok': True, 'path': saved, 'size': len(data)}
+
 def import_demo_media():
     """Copy only the checksum-verified media fixture from the readonly VM share."""
     import hashlib

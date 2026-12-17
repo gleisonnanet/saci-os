@@ -236,6 +236,8 @@ def build(mode, job):
                     prepare_apps(CACHE/'tribo-git', verify)
                     args.extend(["-rm_r",runtime+"ui/loja","--",
                                  "-map",verify/"loja",runtime+"ui/loja",
+                                 "-map",REPO.parent/"tribo-os/loja/index.html",runtime+"ui/loja/index.html",
+                                 "-map",REPO.parent/"tribo-os/loja/catalogo.js",runtime+"ui/loja/catalogo.js",
                                  "-map",verify/"loja-origem.json",runtime+"loja-origem.json",
                                  "-map",verify/"webapps.tar","/usr/freebsd-dist/webapps.tar",
                                  "-rm_r","/paje/apps","--","-mkdir","/paje/apps","--"])

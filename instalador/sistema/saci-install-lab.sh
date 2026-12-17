@@ -105,16 +105,20 @@ if [ "$mode" = erase ]; then
     gpart add -a 1m -s 260m -i 4 -t efi -l triboefi "$disk"
     esp=yes
     disk_gb=$(diskinfo "/dev/$disk" | awk '{print int($3/1073741824)}')
-    if [ "$disk_gb" -ge 120 ]; then
-        root_gb=$((disk_gb * 25 / 100))
-        [ "$root_gb" -ge 48 ] || root_gb=48
-        [ "$root_gb" -le 120 ] || root_gb=120
+    # Reserva generosa para / e /usr/tribo (containers Podman, Java, Android Studio, SDKs e Loja)
+    if [ "$disk_gb" -ge 200 ]; then
+        root_gb=$((disk_gb * 55 / 100))
+        [ "$root_gb" -ge 120 ] || root_gb=120
+        [ "$root_gb" -le 450 ] || root_gb=450
+    elif [ "$disk_gb" -ge 100 ]; then
+        root_gb=$((disk_gb * 60 / 100))
+        [ "$root_gb" -ge 72 ] || root_gb=72
     elif [ "$disk_gb" -ge 40 ]; then
-        root_gb=$((disk_gb * 35 / 100))
-        [ "$root_gb" -ge 20 ] || root_gb=20
+        root_gb=$((disk_gb * 60 / 100))
+        [ "$root_gb" -ge 30 ] || root_gb=30
     else
-        root_gb=$((disk_gb / 2))
-        [ "$root_gb" -ge 12 ] || root_gb=12
+        root_gb=$((disk_gb * 60 / 100))
+        [ "$root_gb" -ge 16 ] || root_gb=16
     fi
     echo "Partição raiz (/ e /usr/tribo): ${root_gb} GiB de ${disk_gb} GiB"
     gpart add -a 1m -s "${root_gb}g" -i 2 -t freebsd-ufs -l saciroot "$disk"
