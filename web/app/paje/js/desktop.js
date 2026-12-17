@@ -245,7 +245,7 @@ export class PajeDesktop {
     document.querySelector('#paje-surface')?.addEventListener('contextmenu', event => {
       if (event.target.closest('.paje-desk-icon')) return;
       event.preventDefault();
-      this.cycleWallpaper();
+      this.showDesktopContextMenu(event.clientX, event.clientY);
     });
   }
 
@@ -270,6 +270,65 @@ export class PajeDesktop {
       });
     });
 
+  }
+
+  showDesktopContextMenu(x, y) {
+    let menu = document.getElementById('paje-desk-ctx');
+    if (menu) menu.remove();
+    menu = document.createElement('div');
+    menu.id = 'paje-desk-ctx';
+    menu.setAttribute('role', 'menu');
+    menu.style.cssText = 'position:fixed;z-index:2147483000;min-width:230px;padding:6px;border-radius:12px;background:var(--paje-color-surface,#141923);color:var(--paje-color-text,#f0f6fc);border:1px solid var(--paje-color-border,rgba(255,255,255,.16));box-shadow:0 18px 48px rgba(0,0,0,.6);display:grid;gap:2px;font-size:13px;';
+    const items = [
+      {
+        label: 'Atualizar área de trabalho (F5)',
+        svg: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>',
+        run: () => location.reload()
+      },
+      {
+        label: 'Alterar papel de parede',
+        svg: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>',
+        run: () => window.dispatchEvent(new CustomEvent('paje:open-settings', { detail: { section: 'wallpaper' } }))
+      },
+      {
+        label: 'Resolução de tela e monitores',
+        svg: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>',
+        run: () => window.dispatchEvent(new CustomEvent('paje:open-settings', { detail: { section: 'display' } }))
+      },
+      {
+        label: 'Cores, Temas & Dock 3D',
+        svg: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>',
+        run: () => window.dispatchEvent(new CustomEvent('paje:open-settings', { detail: { section: 'themes' } }))
+      }
+    ];
+    for (const it of items) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.setAttribute('role', 'menuitem');
+      btn.style.cssText = 'display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:0;border-radius:8px;background:transparent;color:inherit;cursor:pointer;text-align:left;font-size:13px;';
+      btn.innerHTML = `${it.svg}<span>${it.label}</span>`;
+      btn.onmouseenter = () => { btn.style.background = 'rgba(255,255,255,.08)'; };
+      btn.onmouseleave = () => { btn.style.background = 'transparent'; };
+      btn.onclick = () => {
+        menu.remove();
+        if (it.label.includes('Atualizar')) { it.run(); return; }
+        // Abre Configurações na seção desejada
+        const sec = it.label.includes('papel') ? 'wallpaper' : it.label.includes('tela') ? 'display' : 'themes';
+        windows.open({ id: 'configuracoes', title: 'Configurações do Sistema', url: `/app/configuracoes/index.html#${sec}`, width: 980, height: 660, accent: '#3b82f6' });
+      };
+      menu.appendChild(btn);
+    }
+    document.body.appendChild(menu);
+    const rect = menu.getBoundingClientRect();
+    menu.style.left = `${Math.min(x, window.innerWidth - rect.width - 10)}px`;
+    menu.style.top = `${Math.min(y, window.innerHeight - rect.height - 10)}px`;
+    const dismiss = (e) => {
+      if (!menu.contains(e.target)) {
+        menu.remove();
+        document.removeEventListener('pointerdown', dismiss, true);
+      }
+    };
+    setTimeout(() => document.addEventListener('pointerdown', dismiss, true), 10);
   }
 
   cycleWallpaper() {
