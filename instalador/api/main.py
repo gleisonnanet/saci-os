@@ -36,11 +36,22 @@ async def session_boundary(request, call_next):
             guest = True
         if guest and path != '/api/status':
             return JSONResponse({'detail':'guest_network_only'},status_code=403)
-    app_api = path == '/api/volumes' or path.startswith('/api/apps/')
+    app_api = (
+        path == '/api/volumes'
+        or path.startswith('/api/apps/')
+        or path.startswith('/api/system/podman')
+        or path.startswith('/api/paje/app-services')
+    )
+    origin_hdr = request.headers.get('origin')
     if (app_api and request.method == 'OPTIONS'
-            and request.headers.get('origin') == 'http://127.0.0.1:8001'
+            and origin_hdr == 'http://127.0.0.1:8001'
             and request.headers.get('access-control-request-method')):
-        return await call_next(request)
+        return JSONResponse({}, status_code=200, headers={
+            'Access-Control-Allow-Origin': origin_hdr,
+            'Access-Control-Allow-Credentials': 'true',
+            'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+            'Access-Control-Allow-Headers': request.headers.get('access-control-request-headers', 'Content-Type'),
+        })
 
     if Path('/etc/saci-desktop').is_file() and not authorized(request):
         public = {'/api/status','/api/boot/ready','/api/settings/accounts','/api/settings/login','/tribo-mark.svg',
@@ -58,7 +69,11 @@ async def session_boundary(request, call_next):
                 return await call_next(request)
         if path not in public and not path.startswith('/paje-ui/css/'):
             return JSONResponse({'detail':'login_required'},status_code=401)
-    return await call_next(request)
+    response = await call_next(request)
+    if app_api and origin_hdr == 'http://127.0.0.1:8001':
+        response.headers['Access-Control-Allow-Origin'] = origin_hdr
+        response.headers['Access-Control-Allow-Credentials'] = 'true'
+    return response
 
 @app.get('/docs', include_in_schema=False)
 def swagger():
