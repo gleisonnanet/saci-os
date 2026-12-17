@@ -170,8 +170,8 @@ export function generateDesignTokens(cfg) {
   const secondary = cfg.accentOverride || hslToHex(secH, secS, 46);
   const tertiary = hslToHex(tertH, tertS, 50);
 
-  // Neutros sutilmente tintados pelo matiz da cor semente (como no Material 3 / MaterialKolor)
-  const neutralS = Math.min(16, Math.max(5, Math.round(sat * 0.16)));
+  // Neutros limpos com toque ultra-sutil do matiz (evita tons amarronzados no dark)
+  const neutralS = Math.min(7, Math.max(3, Math.round(sat * 0.08)));
 
   const dark = {
     primary,

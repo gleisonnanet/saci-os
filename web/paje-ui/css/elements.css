@@ -10,8 +10,29 @@
 
 html {
   font-size: 16px;
-  color-scheme: dark light;
+  color-scheme: dark;
   -webkit-text-size-adjust: 100%;
+}
+html[data-theme="dark"] { color-scheme: dark; }
+html[data-theme="light"] { color-scheme: light; }
+
+/* Scrollbar global e de controles (select[multiple], textarea, pre) seguindo os tokens */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--paje-color-border) var(--paje-color-surface-alt);
+}
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-track {
+  background: var(--paje-color-surface-alt);
+  border-radius: 999px;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--paje-color-border);
+  border-radius: 999px;
+  border: 2px solid var(--paje-color-surface-alt);
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--paje-color-text-muted);
 }
 
 body {
@@ -237,10 +258,24 @@ select {
   cursor: pointer;
 }
 select[multiple] {
-  appearance: auto;
+  appearance: none;
+  -webkit-appearance: none;
   background-image: none;
-  padding: 0.4rem;
+  background-color: var(--paje-color-surface-alt);
+  color: var(--paje-color-text);
+  padding: 0.35rem;
   min-height: 112px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--paje-color-border) var(--paje-color-surface-alt);
+}
+select[multiple] option {
+  padding: 0.32rem 0.55rem;
+  border-radius: var(--paje-radius-sm, 4px);
+  margin-bottom: 2px;
+}
+select[multiple] option:checked {
+  background: var(--paje-color-primary);
+  color: var(--paje-color-on-primary, #ffffff);
 }
 select option, select optgroup {
   background-color: var(--paje-color-surface, #161b22);
