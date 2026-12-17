@@ -957,11 +957,7 @@ class TriboMonitor extends HTMLElement {
     this.test.disabled = !!data.teste || (!data.limites && this.screens.length === 1 && this.mode.disabled && this.orientation.disabled && this.rate.disabled);
     this.keep.hidden = !data.teste;
 
-    this.note.textContent = data.teste
-      ? this.t.confirmNote
-      : this.vmGuest && data.driver === 'scfb'
-        ? `Vídeo virtual (${this.vmGuest}) · ${(data.geometria || '').replace('x', ' × ')} · Resolução definida pelo framebuffer da VM`
-        : `${data.driver || data.saida} · ${(data.geometria || '').replace('x', ' × ')}${orientacoes.length <= 1 ? ' · ' + this.t.rotDriverNote : ''}`;
+    this.note.textContent = data.teste ? this.t.confirmNote : '';
 
     this.renderSvg();
   }
