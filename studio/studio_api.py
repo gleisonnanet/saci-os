@@ -258,7 +258,205 @@ def compile_design_system(req: CompileDesignSystemReq):
     else:
         new_text = tokens_text.rstrip() + "\n\n" + block + "\n"
     TOKENS_FILE.write_text(new_text, encoding="utf-8")
-    return {"ok": True, "tokens_file": str(TOKENS_FILE), "config_file": str(DS_CONFIG_JSON)}
+
+    # Gera também a compilação final autocontida (bundle único) para qualquer página/app
+    bundle_path = REPO / "web" / "paje-ui" / "css" / "tribo-design-system.css"
+    parts = [
+        "/* Tribo OS — Design System Compilado (Bundle Final Autocontido) */\n",
+        new_text.replace("@import url('fonts.css');", ""),
+        "\n\n/* === ELEMENTS === */\n",
+        ELEMENTS_CSS.read_text(encoding="utf-8") if ELEMENTS_CSS.is_file() else "",
+        "\n\n/* === COMPONENTS === */\n",
+        COMPONENTS_CSS.read_text(encoding="utf-8") if COMPONENTS_CSS.is_file() else "",
+    ]
+    bundle_text = "\n".join(parts)
+    bundle_path.write_text(bundle_text, encoding="utf-8")
+    return {
+        "ok": True,
+        "tokens_file": str(TOKENS_FILE),
+        "bundle_file": str(bundle_path),
+        "bundle_bytes": len(bundle_text.encode("utf-8")),
+        "config_file": str(DS_CONFIG_JSON),
+    }
+
+
+@app.get("/api/design-system/bundle.css")
+def download_design_system_bundle():
+    bundle_path = REPO / "web" / "paje-ui" / "css" / "tribo-design-system.css"
+    if not bundle_path.is_file():
+        raise HTTPException(404, "Compile o Design System primeiro para gerar tribo-design-system.css.")
+    return FileResponse(
+        bundle_path,
+        media_type="text/css",
+        filename="tribo-design-system.css",
+        headers={"Cache-Control": "no-store"},
+    )
+
+
+@app.post("/api/design-system/dock-bg")
+async def upload_dock_bg(file: UploadFile = File(...)):
+    raw = await file.read()
+    if len(raw) > 12 * 1024 * 1024:
+        raise HTTPException(413, "Imagem do Dock excede 12 MiB.")
+    ext = Path(file.filename or "dock-bg.png").suffix.lower()
+    if ext not in (".png", ".jpg", ".jpeg", ".webp", ".svg"):
+        ext = ".png"
+    assets_dir = REPO / "web" / "paje-ui" / "assets"
+    assets_dir.mkdir(parents=True, exist_ok=True)
+    target = assets_dir / f"dock-bg{ext}"
+    target.write_bytes(raw)
+    return {"ok": True, "url": f"/paje-ui/assets/dock-bg{ext}?t={int(time.time())}"}
+
+
+ICON_THEMES_DIR = REPO / "web" / "app" / "paje" / "icons" / "themes"
+
+
+@app.get("/api/studio/icons/search")
+def search_opendesktop_icons(q: str = "", page: int = 0):
+    """Busca pacotes de ícones na API OCS v1 do OpenDesktop (KDE Store / GNOME-Look, categoria 132)."""
+    import urllib.request
+    import urllib.parse
+    params = urllib.parse.urlencode({
+        "categories": "132",
+        "search": q.strip(),
+        "sortmode": "high" if not q.strip() else "new",
+        "pagesize": "12",
+        "page": str(max(0, page)),
+        "format": "json",
+    })
+    url = f"https://api.opendesktop.org/ocs/v1/content/data?{params}"
+    req = urllib.request.Request(url, headers={"User-Agent": "TriboOS-Studio/1.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            payload = json.loads(resp.read().decode("utf-8", errors="replace"))
+    except Exception as exc:
+        raise HTTPException(502, f"Falha ao consultar OpenDesktop/Pling: {exc}")
+    results = []
+    for item in payload.get("data") or []:
+        dl = item.get("downloadlink1") or item.get("downloadlink2") or ""
+        if not dl:
+            continue
+        results.append({
+            "id": str(item.get("id", "")),
+            "name": item.get("name", "Sem nome"),
+            "author": item.get("personid", ""),
+            "version": item.get("version", ""),
+            "license": item.get("license", ""),
+            "downloads": item.get("downloads", 0),
+            "preview": item.get("smallpreviewpic1") or item.get("previewpic1") or "",
+            "detail_url": item.get("detailpage", ""),
+            "download_url": dl,
+            "filename": item.get("downloadname1") or Path(urllib.parse.urlparse(dl).path).name,
+        })
+    return {"items": results}
+
+
+@app.get("/api/studio/icons/installed")
+def list_installed_icon_themes():
+    ICON_THEMES_DIR.mkdir(parents=True, exist_ok=True)
+    themes = []
+    for d in sorted(ICON_THEMES_DIR.iterdir()):
+        if d.is_dir():
+            meta_file = d / ".tribo-icon-meta.json"
+            meta = {}
+            if meta_file.is_file():
+                try:
+                    meta = json.loads(meta_file.read_text(encoding="utf-8"))
+                except Exception:
+                    pass
+            svg_count = sum(1 for _ in d.rglob("*.svg")) + sum(1 for _ in d.rglob("*.png"))
+            themes.append({
+                "slug": d.name,
+                "name": meta.get("name", d.name),
+                "author": meta.get("author", ""),
+                "preview": meta.get("preview", ""),
+                "files": svg_count,
+            })
+    active = "default"
+    if DS_CONFIG_JSON.is_file():
+        try:
+            active = json.loads(DS_CONFIG_JSON.read_text(encoding="utf-8")).get("iconTheme", "default")
+        except Exception:
+            pass
+    return {"themes": themes, "active": active}
+
+
+class InstallIconReq(BaseModel):
+    name: str
+    download_url: str
+    author: str = ""
+    preview: str = ""
+
+
+@app.post("/api/studio/icons/install")
+def install_opendesktop_icon_theme(req: InstallIconReq):
+    import urllib.request
+    import tarfile
+    import zipfile
+    import tempfile
+
+    slug = re.sub(r"[^a-z0-9_-]+", "-", req.name.lower()).strip("-") or "icon-theme"
+    dest = ICON_THEMES_DIR / slug
+    ICON_THEMES_DIR.mkdir(parents=True, exist_ok=True)
+
+    http_req = urllib.request.Request(req.download_url, headers={"User-Agent": "TriboOS-Studio/1.0"})
+    try:
+        with tempfile.NamedTemporaryFile(delete=False) as tmp:
+            tmp_path = Path(tmp.name)
+            with urllib.request.urlopen(http_req, timeout=60) as resp:
+                total = 0
+                while True:
+                    chunk = resp.read(65536)
+                    if not chunk:
+                        break
+                    total += len(chunk)
+                    if total > 150 * 1024 * 1024:
+                        raise HTTPException(413, "Pacote de ícones excede 150 MiB.")
+                    tmp.write(chunk)
+        if dest.exists():
+            shutil.rmtree(dest)
+        dest.mkdir(parents=True, exist_ok=True)
+
+        if zipfile.is_zipfile(tmp_path):
+            with zipfile.ZipFile(tmp_path) as zf:
+                for member in zf.infolist():
+                    if ".." in Path(member.filename).parts or member.filename.startswith("/"):
+                        continue
+                    zf.extract(member, dest)
+        else:
+            with tarfile.open(tmp_path, "r:*") as tf:
+                for member in tf.getmembers():
+                    if ".." in Path(member.name).parts or member.name.startswith("/") or member.issym() or member.islnk():
+                        continue
+                    tf.extract(member, dest)
+        tmp_path.unlink(missing_ok=True)
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(500, f"Erro ao baixar/extrair tema de ícones: {exc}")
+
+    (dest / ".tribo-icon-meta.json").write_text(
+        json.dumps({"name": req.name, "author": req.author, "preview": req.preview, "source": req.download_url}, indent=2, ensure_ascii=False),
+        encoding="utf-8",
+    )
+    return {"ok": True, "slug": slug, "dest": str(dest)}
+
+
+class ActivateIconReq(BaseModel):
+    slug: str
+
+
+@app.post("/api/studio/icons/activate")
+def activate_icon_theme(req: ActivateIconReq):
+    cfg = {}
+    if DS_CONFIG_JSON.is_file():
+        try:
+            cfg = json.loads(DS_CONFIG_JSON.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    cfg["iconTheme"] = req.slug
+    DS_CONFIG_JSON.write_text(json.dumps(cfg, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return {"ok": True, "active": req.slug}
 
 
 class ElementsCssReq(BaseModel):

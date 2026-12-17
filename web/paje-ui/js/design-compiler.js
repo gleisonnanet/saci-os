@@ -143,6 +143,18 @@ export function generateDesignTokens(cfg) {
   const sansObj = GOOGLE_FONTS_SANS.find(f => f.name === sansName) || GOOGLE_FONTS_SANS[0];
   const monoObj = GOOGLE_FONTS_MONO.find(f => f.name === monoName) || GOOGLE_FONTS_MONO[0];
 
+  const dockAngle = Number(cfg.dockAngle ?? 135);
+  const dockC1 = cfg.dockC1 || '';
+  const dockC2 = cfg.dockC2 || '';
+  const dockOpacity = Number(cfg.dockOpacity ?? 0.78);
+  const dockBlur = Number(cfg.dockBlur ?? 18);
+  const dockRadius = Number(cfg.dockRadius ?? 18);
+  const dockBgImage = (cfg.dockBgImage || '').trim();
+  const cursorStyle = cfg.cursorStyle || 'system';
+  const cursorColor = cfg.cursorColor || seedHex;
+  const cursorSize = Number(cfg.cursorSize ?? 32);
+  const iconTheme = cfg.iconTheme || 'default';
+
   const { h, s, l } = hexToHsl(seedHex);
   const sat = Math.max(28, Math.min(92, s));
   const primaryL = Math.max(38, Math.min(58, l));
@@ -224,6 +236,16 @@ export function generateDesignTokens(cfg) {
     lightSurfaceText: contrastRatio(light.surface, light.text),
   };
 
+  const finalDockC1 = dockC1 || dark.surface;
+  const finalDockC2 = dockC2 || dark.surfaceElevated;
+  const dockAlpha = Math.max(0.15, Math.min(1, dockOpacity));
+  const rgbaHex = (hex, a) => {
+    const { r, g, b } = hexToRgb(hex);
+    return `rgba(${r}, ${g}, ${b}, ${a})`;
+  };
+  const dockGrad = `linear-gradient(${dockAngle}deg, ${rgbaHex(finalDockC1, dockAlpha)}, ${rgbaHex(finalDockC2, dockAlpha)})`;
+  const dockBgCss = dockBgImage ? `${dockGrad}, url('${dockBgImage}') center/cover no-repeat` : dockGrad;
+
   const cssBlock = `/* === TRIBO DESIGN SYSTEM COMPILED BEGIN === */
 @import url('${googleFontsImport}');
 
@@ -252,6 +274,20 @@ export function generateDesignTokens(cfg) {
   --paje-radius-md: ${radius}px;
   --paje-radius-lg: ${Math.round(radius * 1.4)}px;
   --paje-radius-xl: ${Math.round(radius * 1.8)}px;
+  /* Dock Customizado (Gradiente Angular + Background + Blur) */
+  --tribo-dock-angle: ${dockAngle}deg;
+  --tribo-dock-c1: ${finalDockC1};
+  --tribo-dock-c2: ${finalDockC2};
+  --tribo-dock-opacity: ${dockAlpha};
+  --tribo-dock-blur: ${dockBlur}px;
+  --tribo-dock-radius: ${dockRadius}px;
+  --tribo-dock-bg-image: ${dockBgImage ? `url('${dockBgImage}')` : 'none'};
+  --tribo-dock-background: ${dockBgCss};
+  /* Ponteiro / Mouse & Pacote de Ícones */
+  --tribo-cursor-style: '${cursorStyle}';
+  --tribo-cursor-color: ${cursorColor};
+  --tribo-cursor-size: ${cursorSize}px;
+  --tribo-icon-theme: '${iconTheme}';
 }
 
 :root[data-theme="light"] {
@@ -277,7 +313,25 @@ export function generateDesignTokens(cfg) {
 /* === TRIBO DESIGN SYSTEM COMPILED END === */`;
 
   return {
-    config: { seed: seedHex, harmony, radius, fontSans: sansName, fontMono: monoName, accentOverride: cfg.accentOverride || '' },
+    config: {
+      seed: seedHex,
+      harmony,
+      radius,
+      fontSans: sansName,
+      fontMono: monoName,
+      accentOverride: cfg.accentOverride || '',
+      dockAngle,
+      dockC1: finalDockC1,
+      dockC2: finalDockC2,
+      dockOpacity: dockAlpha,
+      dockBlur,
+      dockRadius,
+      dockBgImage,
+      cursorStyle,
+      cursorColor,
+      cursorSize,
+      iconTheme,
+    },
     dark,
     light,
     sansObj,

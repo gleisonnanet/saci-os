@@ -4,8 +4,10 @@ import re
 from pathlib import Path
 from typing import Any
 
-from fastapi import APIRouter
+from fastapi import APIRouter, File, HTTPException, UploadFile
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
+import time
 
 router = APIRouter(prefix="/api/design-system")
 
@@ -65,4 +67,39 @@ def compile_ds(req: CompileReq):
     else:
         new_text = tokens_text.rstrip() + "\n\n" + block + "\n"
     tokens_file.write_text(new_text, encoding="utf-8")
-    return {"ok": True, "tokens_file": str(tokens_file)}
+    elements_file = css_dir / "elements.css"
+    components_file = css_dir / "components.css"
+    bundle_file = css_dir / "tribo-design-system.css"
+    bundle_text = "\n".join([
+        "/* Tribo OS — Design System Compilado (Bundle Final Autocontido) */\n",
+        new_text.replace("@import url('fonts.css');", ""),
+        "\n\n/* === ELEMENTS === */\n",
+        elements_file.read_text(encoding="utf-8") if elements_file.is_file() else "",
+        "\n\n/* === COMPONENTS === */\n",
+        components_file.read_text(encoding="utf-8") if components_file.is_file() else "",
+    ])
+    bundle_file.write_text(bundle_text, encoding="utf-8")
+    return {"ok": True, "tokens_file": str(tokens_file), "bundle_file": str(bundle_file), "bundle_bytes": len(bundle_text.encode("utf-8"))}
+
+
+@router.get("/bundle.css")
+def download_bundle():
+    bundle_file = _css_dir() / "tribo-design-system.css"
+    if not bundle_file.is_file():
+        raise HTTPException(404, "Compile o Design System primeiro.")
+    return FileResponse(bundle_file, media_type="text/css", filename="tribo-design-system.css", headers={"Cache-Control": "no-store"})
+
+
+@router.post("/dock-bg")
+async def upload_dock_bg(file: UploadFile = File(...)):
+    raw = await file.read()
+    if len(raw) > 12 * 1024 * 1024:
+        raise HTTPException(413, "Imagem do Dock excede 12 MiB.")
+    ext = Path(file.filename or "dock-bg.png").suffix.lower()
+    if ext not in (".png", ".jpg", ".jpeg", ".webp", ".svg"):
+        ext = ".png"
+    assets_dir = _css_dir().parent / "assets"
+    assets_dir.mkdir(parents=True, exist_ok=True)
+    target = assets_dir / f"dock-bg{ext}"
+    target.write_bytes(raw)
+    return {"ok": True, "url": f"/paje-ui/assets/dock-bg{ext}?t={int(time.time())}"}

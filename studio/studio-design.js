@@ -24,6 +24,17 @@ const state = {
   fontMono: 'JetBrains Mono',
   accentOverride: '',
   theme: 'dark',
+  dockAngle: 135,
+  dockC1: '#1e2433',
+  dockC2: '#2a3347',
+  dockOpacity: 0.78,
+  dockBlur: 18,
+  dockRadius: 18,
+  dockBgImage: '',
+  cursorStyle: 'system',
+  cursorColor: '#E67E22',
+  cursorSize: 32,
+  iconTheme: 'default',
 };
 
 const dsFrame = document.getElementById('datasheet-frame');
@@ -158,6 +169,133 @@ function syncAndPreview() {
       theme: state.theme,
     }, '*');
   }
+  updateDockAndCursorPreview();
+}
+
+function updateDockAndCursorPreview() {
+  const dockPrev = document.getElementById('ds-dock-preview');
+  const c1 = document.getElementById('ds-dock-c1');
+  const c2 = document.getElementById('ds-dock-c2');
+  const ang = document.getElementById('ds-dock-angle');
+  const op = document.getElementById('ds-dock-opacity');
+  const bl = document.getElementById('ds-dock-blur');
+  const rd = document.getElementById('ds-dock-radius');
+  if (dockPrev && c1) {
+    c1.value = state.dockC1 || '#1e2433';
+    c2.value = state.dockC2 || '#2a3347';
+    ang.value = state.dockAngle;
+    op.value = Math.round((state.dockOpacity ?? 0.78) * 100);
+    bl.value = state.dockBlur;
+    rd.value = state.dockRadius;
+    document.getElementById('ds-dock-angle-val').textContent = `${state.dockAngle}°`;
+    document.getElementById('ds-dock-op-val').textContent = `${op.value}%`;
+    document.getElementById('ds-dock-blur-val').textContent = `${state.dockBlur}px`;
+    document.getElementById('ds-dock-rad-val').textContent = `${state.dockRadius}px`;
+
+    const hexToRgba = (h, a) => {
+      const m = h.replace('#', '');
+      const n = parseInt(m.length === 3 ? m.split('').map(x => x + x).join('') : m, 16);
+      return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+    };
+    const grad = `linear-gradient(${state.dockAngle}deg, ${hexToRgba(c1.value, state.dockOpacity)}, ${hexToRgba(c2.value, state.dockOpacity)})`;
+    dockPrev.style.background = state.dockBgImage ? `${grad}, url('${state.dockBgImage}') center/cover no-repeat` : grad;
+    dockPrev.style.backdropFilter = `blur(${state.dockBlur}px)`;
+    dockPrev.style.borderRadius = `${state.dockRadius}px`;
+  }
+
+  const curPrev = document.getElementById('ds-cursor-preview');
+  const curStyle = document.getElementById('ds-cursor-style');
+  const curColor = document.getElementById('ds-cursor-color');
+  const curSize = document.getElementById('ds-cursor-size');
+  if (curPrev && curStyle) {
+    const presetMap = { system: '#f8fafc', graphite: '#334155', snow: '#ffffff', lagoon: '#06b6d4', amber: '#f59e0b' };
+    curStyle.value = state.cursorStyle;
+    const fill = state.cursorStyle === 'custom' ? state.cursorColor : (presetMap[state.cursorStyle] || '#f8fafc');
+    curColor.value = fill;
+    curSize.value = state.cursorSize;
+    document.getElementById('ds-cursor-size-val').textContent = `${state.cursorSize}px`;
+    const sz = Math.min(36, Math.max(18, Math.round(state.cursorSize * 0.85)));
+    curPrev.innerHTML = `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24"><path d="M4 2 L4 20 L9 15 L13 22 L16 20.5 L12 13.5 L19 13.5 Z" fill="${fill}" stroke="#0f172a" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+  }
+}
+
+async function loadInstalledIcons() {
+  const box = document.getElementById('ds-icon-installed');
+  if (!box) return;
+  try {
+    const r = await fetch('/api/studio/icons/installed');
+    if (!r.ok) return;
+    const d = await r.json();
+    if (!d.themes.length) {
+      box.innerHTML = 'Nenhum pacote externo baixado ainda (usando ícones padrão do Tribo OS).';
+      return;
+    }
+    box.innerHTML = `<strong>Baixados na ISO:</strong> ` + d.themes.map(t => {
+      const act = t.slug === d.active;
+      return `<button type="button" data-act-icon="${t.slug}" style="margin:3px 4px 0 0;padding:2px 8px;border-radius:999px;font-size:11px;border:1px solid ${act ? '#38bdf8' : '#334155'};background:${act ? 'rgba(56,189,248,.2)' : '#0f172a'};color:#e2e8f0;cursor:pointer;min-height:0;">${act ? '★ ' : ''}${t.name} (${t.files})</button>`;
+    }).join('');
+    box.querySelectorAll('[data-act-icon]').forEach(btn => {
+      btn.onclick = async () => {
+        const slug = btn.dataset.actIcon;
+        await fetch('/api/studio/icons/activate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug }) });
+        state.iconTheme = slug;
+        showToast(`Tema de ícones "${slug}" definido como padrão na ISO!`);
+        loadInstalledIcons();
+      };
+    });
+  } catch {}
+}
+
+async function searchOpenDesktopIcons(query) {
+  const box = document.getElementById('ds-icon-results');
+  if (!box) return;
+  box.innerHTML = '<small class="st-muted">Buscando no OpenDesktop (KDE Store / GNOME-Look)…</small>';
+  try {
+    const r = await fetch('/api/studio/icons/search?q=' + encodeURIComponent(query || ''));
+    const d = await r.json();
+    if (!r.ok) throw Error(d.detail || 'Erro na busca');
+    if (!d.items.length) {
+      box.innerHTML = '<small class="st-muted">Nenhum tema encontrado para esta busca.</small>';
+      return;
+    }
+    box.innerHTML = '';
+    for (const item of d.items) {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;gap:8px;align-items:center;padding:6px;border:1px solid #1e293b;border-radius:8px;background:#0f172a;';
+      row.innerHTML = `
+        <img src="${item.preview}" alt="" style="width:44px;height:36px;object-fit:cover;border-radius:5px;background:#1e293b;flex-shrink:0;" onerror="this.style.display='none'">
+        <div style="flex:1;min-width:0;font-size:11px;">
+          <strong style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f1f5f9;">${item.name}</strong>
+          <small style="color:#94a3b8;">${item.author || 'OpenDesktop'} · ${item.downloads} dl</small>
+        </div>
+        <button type="button" class="st-btn primary" style="font-size:10px;padding:4px 8px;min-height:0;">Baixar</button>
+      `;
+      const btn = row.querySelector('button');
+      btn.onclick = async () => {
+        btn.disabled = true;
+        btn.textContent = 'Baixando…';
+        try {
+          const ir = await fetch('/api/studio/icons/install', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: item.name, download_url: item.download_url, author: item.author, preview: item.preview }),
+          });
+          const idata = await ir.json();
+          if (!ir.ok) throw Error(idata.detail || 'Falha');
+          btn.textContent = '✓ Na ISO';
+          showToast(`Tema "${item.name}" baixado e pronto para o build da ISO!`);
+          loadInstalledIcons();
+        } catch (err) {
+          btn.disabled = false;
+          btn.textContent = 'Baixar';
+          showToast('Erro: ' + err.message);
+        }
+      };
+      box.append(row);
+    }
+  } catch (err) {
+    box.innerHTML = `<small style="color:#f87171;">${err.message}</small>`;
+  }
 }
 
 async function loadSelectedCssFile() {
@@ -240,6 +378,58 @@ async function init() {
   };
 
   dsFrame.addEventListener('load', () => syncAndPreview());
+
+  // Eventos do Dock (Gradiente Angular + Blur + Background)
+  const dockC1 = document.getElementById('ds-dock-c1');
+  const dockC2 = document.getElementById('ds-dock-c2');
+  const dockAng = document.getElementById('ds-dock-angle');
+  const dockOp = document.getElementById('ds-dock-opacity');
+  const dockBl = document.getElementById('ds-dock-blur');
+  const dockRd = document.getElementById('ds-dock-radius');
+  const dockBgFile = document.getElementById('ds-dock-bg-file');
+  const dockBgClear = document.getElementById('ds-dock-bg-clear');
+  if (dockC1) {
+    dockC1.oninput = () => { state.dockC1 = dockC1.value; syncAndPreview(); };
+    dockC2.oninput = () => { state.dockC2 = dockC2.value; syncAndPreview(); };
+    dockAng.oninput = () => { state.dockAngle = Number(dockAng.value); syncAndPreview(); };
+    dockOp.oninput = () => { state.dockOpacity = Number(dockOp.value) / 100; syncAndPreview(); };
+    dockBl.oninput = () => { state.dockBlur = Number(dockBl.value); syncAndPreview(); };
+    dockRd.oninput = () => { state.dockRadius = Number(dockRd.value); syncAndPreview(); };
+    dockBgFile.onchange = async () => {
+      const f = dockBgFile.files[0];
+      if (!f) return;
+      const fd = new FormData();
+      fd.append('file', f);
+      const r = await fetch('/api/design-system/dock-bg', { method: 'POST', body: fd });
+      if (r.ok) {
+        const d = await r.json();
+        state.dockBgImage = d.url;
+        showToast('Imagem de fundo do Dock carregada!');
+        syncAndPreview();
+      }
+    };
+    dockBgClear.onclick = () => { state.dockBgImage = ''; syncAndPreview(); };
+  }
+
+  // Eventos do Mouse / Ponteiro
+  const curStyle = document.getElementById('ds-cursor-style');
+  const curColor = document.getElementById('ds-cursor-color');
+  const curSize = document.getElementById('ds-cursor-size');
+  if (curStyle) {
+    curStyle.onchange = () => { state.cursorStyle = curStyle.value; syncAndPreview(); };
+    curColor.oninput = () => { state.cursorStyle = 'custom'; state.cursorColor = curColor.value; syncAndPreview(); };
+    curSize.oninput = () => { state.cursorSize = Number(curSize.value); syncAndPreview(); };
+  }
+
+  // Eventos dos Ícones OpenDesktop
+  const iconSearchInp = document.getElementById('ds-icon-search');
+  const btnIconSearch = document.getElementById('btn-icon-search');
+  if (btnIconSearch) {
+    btnIconSearch.onclick = () => searchOpenDesktopIcons(iconSearchInp.value);
+    iconSearchInp.onkeydown = (e) => { if (e.key === 'Enter') searchOpenDesktopIcons(iconSearchInp.value); };
+    loadInstalledIcons();
+  }
+
   syncAndPreview();
 }
 

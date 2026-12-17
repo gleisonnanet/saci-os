@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tribo OS — Compilador de Design System</title>
+  <link rel="stylesheet" href="/paje-ui/css/paje.css">
+  <style>
+    html, body { height: 100%; margin: 0; overflow: hidden; }
+    .app-shell { display: flex; flex-direction: column; height: 100%; background: var(--paje-color-bg); }
+    .app-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding: 10px 16px; border-bottom: 1px solid var(--paje-color-border); background: var(--paje-color-surface);
+    }
+    .app-body { display: grid; grid-template-columns: 380px 1fr; flex: 1; min-height: 0; }
+    .app-side {
+      overflow-y: auto; padding: 14px; display: grid; gap: 12px; align-content: start;
+      border-right: 1px solid var(--paje-color-border); background: var(--paje-color-surface);
+    }
+    .app-main { display: flex; flex-direction: column; align-items: center; background: #080a0f; min-height: 0; }
+    .app-main iframe { width: 100%; flex: 1; border: 0; transition: width .2s ease; }
+    .card { padding: 12px; border: 1px solid var(--paje-color-border); border-radius: var(--paje-radius-md); background: var(--paje-color-surface-alt); display: grid; gap: 8px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .lbl { font-size: 12px; font-weight: 600; color: var(--paje-color-text-muted); display: grid; gap: 4px; }
+    @media (max-width: 900px) {
+      html, body { overflow: auto; }
+      .app-body { grid-template-columns: 1fr; }
+      .app-main iframe { min-height: 680px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-top">
+      <div>
+        <strong style="font-size:15px;">Tribo OS — Compilador de Design System</strong>
+        <small style="display:block;color:var(--paje-color-text-muted);">Teoria das Cores · Google Fonts · Dock · Ponteiro · Exportação CSS Final</small>
+      </div>
+      <div class="row">
+        <button type="button" class="tribo-btn tribo-btn-sm vp-btn tribo-btn-primary" data-vp="100%">Desktop</button>
+        <button type="button" class="tribo-btn tribo-btn-sm vp-btn" data-vp="768px">Tablet</button>
+        <button type="button" class="tribo-btn tribo-btn-sm vp-btn" data-vp="390px">Celular</button>
+        <button type="button" class="tribo-btn tribo-btn-sm" id="btnTheme">Dark / Light</button>
+        <button type="button" class="tribo-btn tribo-btn-sm tribo-btn-positive" id="btnCompile">Compilar &amp; Aplicar</button>
+        <a class="tribo-btn tribo-btn-sm tribo-btn-primary" href="/api/design-system/bundle.css" download="tribo-design-system.css">Baixar CSS Final</a>
+      </div>
+    </header>
+
+    <div class="app-body">
+      <aside class="app-side">
+        <div class="row" style="justify-content:space-between;">
+          <strong style="font-size:13px;">Parâmetros Globais</strong>
+          <span id="wcagBadge" class="tribo-badge tribo-badge-success">WCAG AA</span>
+        </div>
+
+        <div class="card">
+          <strong style="font-size:13px;">1. Cor Semente (Seed Color)</strong>
+          <div class="row">
+            <input id="seedColor" type="color" value="#E67E22" style="width:44px;height:34px;">
+            <input id="seedHex" type="text" value="#E67E22" style="flex:1;font-family:var(--paje-font-mono);">
+          </div>
+          <div id="seedPresets" class="row"></div>
+        </div>
+
+        <div class="card">
+          <strong style="font-size:13px;">2. Teoria das Cores (Harmonia)</strong>
+          <select id="harmonySel"></select>
+          <small id="harmonyDesc"></small>
+          <small>Cor Secundária (cores fora da harmonia ficam desabilitadas):</small>
+          <div id="accentPresets" class="row"></div>
+          <div id="genPalette" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;"></div>
+        </div>
+
+        <div class="card">
+          <strong style="font-size:13px;">3. Google Fonts &amp; Bordas</strong>
+          <label class="lbl"><span>Fonte Principal (Sans)</span><select id="fontSans"></select></label>
+          <label class="lbl"><span>Fonte Código (Mono)</span><select id="fontMono"></select></label>
+          <label class="lbl"><span>Arredondamento: <strong id="radiusVal">10px</strong></span><input id="radiusSlider" type="range" min="0" max="18" value="10"></label>
+        </div>
+
+        <div class="card">
+          <strong style="font-size:13px;">4. Dock — Gradiente Angular &amp; Background</strong>
+          <div id="dockPreview" style="height:44px;border-radius:16px;border:1px solid rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;gap:8px;">
+            <span style="width:24px;height:24px;border-radius:6px;background:rgba(255,255,255,.22)"></span>
+            <span style="width:24px;height:24px;border-radius:6px;background:rgba(255,255,255,.22)"></span>
+            <span style="width:24px;height:24px;border-radius:6px;background:rgba(255,255,255,.22)"></span>
+          </div>
+          <div class="grid2">
+            <label class="lbl"><span>Cor Inicial</span><input id="dockC1" type="color" value="#1e2433" style="width:100%;height:30px;"></label>
+            <label class="lbl"><span>Cor Final</span><input id="dockC2" type="color" value="#2a3347" style="width:100%;height:30px;"></label>
+          </div>
+          <label class="lbl"><span>Ângulo: <strong id="dockAngleVal">135°</strong></span><input id="dockAngle" type="range" min="0" max="360" step="5" value="135"></label>
+          <div class="grid2">
+            <label class="lbl"><span>Opacidade: <strong id="dockOpVal">78%</strong></span><input id="dockOp" type="range" min="15" max="100" value="78"></label>
+            <label class="lbl"><span>Blur: <strong id="dockBlurVal">18px</strong></span><input id="dockBlur" type="range" min="0" max="32" value="18"></label>
+          </div>
+          <label class="lbl"><span>Raio do Dock: <strong id="dockRadVal">18px</strong></span><input id="dockRad" type="range" min="0" max="28" value="18"></label>
+          <div class="row">
+            <label class="tribo-btn tribo-btn-sm" style="flex:1;">Imagem de Fundo<input id="dockBgFile" type="file" accept="image/*" hidden></label>
+            <button type="button" class="tribo-btn tribo-btn-sm" id="dockBgClear">Limpar</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <strong style="font-size:13px;">5. Mouse / Ponteiro</strong>
+          <div class="row">
+            <div id="cursorPreview" style="width:44px;height:44px;border-radius:8px;border:1px solid var(--paje-color-border);display:grid;place-items:center;"></div>
+            <div style="flex:1;display:grid;gap:6px;">
+              <select id="cursorStyle">
+                <option value="system">Sistema (Padrão)</option>
+                <option value="graphite">Grafite</option>
+                <option value="snow">Neve</option>
+                <option value="lagoon">Lagoa</option>
+                <option value="amber">Âmbar</option>
+                <option value="custom">Personalizado</option>
+              </select>
+              <div class="row">
+                <input id="cursorColor" type="color" value="#E67E22" style="width:36px;height:28px;">
+                <input id="cursorSize" type="range" min="24" max="48" step="4" value="32" style="flex:1;">
+                <small id="cursorSizeVal">32px</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <output id="statusOut" style="font-size:12px;color:var(--paje-color-primary);"></output>
+      </aside>
+
+      <main class="app-main">
+        <iframe id="dsFrame" src="./datasheet.html"></iframe>
+      </main>
+    </div>
+  </div>
+
+  <script type="module">
+    import {
+      GOOGLE_FONTS_SANS, GOOGLE_FONTS_MONO, HARMONY_MODES, SEED_PRESETS,
+      isHarmoniousAccent, generateDesignTokens
+    } from '/paje-ui/js/design-compiler.js';
+
+    const state = {
+      seed: '#E67E22', harmony: 'tonal_spot', radius: 10, fontSans: 'Inter', fontMono: 'JetBrains Mono',
+      accentOverride: '', theme: 'dark', dockAngle: 135, dockC1: '#1e2433', dockC2: '#2a3347',
+      dockOpacity: 0.78, dockBlur: 18, dockRadius: 18, dockBgImage: '',
+      cursorStyle: 'system', cursorColor: '#E67E22', cursorSize: 32, iconTheme: 'default'
+    };
+
+    const $ = id => document.getElementById(id);
+    const frame = $('dsFrame');
+
+    HARMONY_MODES.forEach(m => $('harmonySel').add(new Option(m.label, m.id)));
+    GOOGLE_FONTS_SANS.forEach(f => $('fontSans').add(new Option(f.name, f.name)));
+    GOOGLE_FONTS_MONO.forEach(f => $('fontMono').add(new Option(f.name, f.name)));
+    SEED_PRESETS.forEach(p => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.title = p.name;
+      b.style.cssText = `width:24px;height:24px;min-height:0;padding:0;border-radius:50%;background:${p.hex};border:2px solid rgba(255,255,255,.25);`;
+      b.onclick = () => { state.seed = p.hex; state.accentOverride = ''; sync(); };
+      $('seedPresets').append(b);
+    });
+
+    function sync() {
+      $('seedColor').value = state.seed;
+      $('seedHex').value = state.seed;
+      $('harmonySel').value = state.harmony;
+      $('fontSans').value = state.fontSans;
+      $('fontMono').value = state.fontMono;
+      $('radiusSlider').value = state.radius;
+      $('radiusVal').textContent = `${state.radius}px`;
+      $('harmonyDesc').textContent = HARMONY_MODES.find(m => m.id === state.harmony)?.desc || '';
+
+      $('accentPresets').innerHTML = '';
+      const autoB = document.createElement('button');
+      autoB.type = 'button'; autoB.textContent = 'Auto';
+      autoB.className = `tribo-btn tribo-btn-xs ${!state.accentOverride ? 'tribo-btn-primary' : ''}`;
+      autoB.onclick = () => { state.accentOverride = ''; sync(); };
+      $('accentPresets').append(autoB);
+      for (const p of SEED_PRESETS) {
+        const ok = isHarmoniousAccent(state.seed, p.hex, state.harmony);
+        const b = document.createElement('button');
+        b.type = 'button'; b.disabled = !ok;
+        b.title = ok ? p.name : `${p.name} — desabilitado pela harmonia`;
+        b.style.cssText = `width:24px;height:24px;min-height:0;padding:0;border-radius:6px;background:${p.hex};opacity:${ok ? 1 : .18};border:2px solid ${state.accentOverride === p.hex ? '#fff' : 'rgba(255,255,255,.2)'};`;
+        if (ok) b.onclick = () => { state.accentOverride = p.hex; sync(); };
+        $('accentPresets').append(b);
+      }
+
+      const compiled = generateDesignTokens(state);
+      window._compiled = compiled;
+      const pal = state.theme === 'light' ? compiled.light : compiled.dark;
+      $('genPalette').innerHTML = [['Primária', pal.primary], ['Secundária', pal.secondary], ['Terciária', pal.tertiary], ['Superfície', pal.surface]]
+        .map(([l, h]) => `<div style="text-align:center;font-size:10px;"><div style="height:20px;border-radius:5px;background:${h};border:1px solid rgba(255,255,255,.15);margin-bottom:2px;"></div>${l}</div>`).join('');
+
+      const minR = Math.min(compiled.wcag.darkPrimaryText, compiled.wcag.lightPrimaryText);
+      $('wcagBadge').textContent = `WCAG ${minR >= 7 ? 'AAA' : 'AA'} (${minR}:1)`;
+
+      // Dock preview
+      $('dockC1').value = state.dockC1;
+      $('dockC2').value = state.dockC2;
+      $('dockAngle').value = state.dockAngle;
+      $('dockOp').value = Math.round(state.dockOpacity * 100);
+      $('dockBlur').value = state.dockBlur;
+      $('dockRad').value = state.dockRadius;
+      $('dockAngleVal').textContent = `${state.dockAngle}°`;
+      $('dockOpVal').textContent = `${Math.round(state.dockOpacity * 100)}%`;
+      $('dockBlurVal').textContent = `${state.dockBlur}px`;
+      $('dockRadVal').textContent = `${state.dockRadius}px`;
+      const h2r = (h, a) => { const n = parseInt(h.replace('#', ''), 16); return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`; };
+      const g = `linear-gradient(${state.dockAngle}deg, ${h2r(state.dockC1, state.dockOpacity)}, ${h2r(state.dockC2, state.dockOpacity)})`;
+      $('dockPreview').style.background = state.dockBgImage ? `${g}, url('${state.dockBgImage}') center/cover no-repeat` : g;
+      $('dockPreview').style.backdropFilter = `blur(${state.dockBlur}px)`;
+      $('dockPreview').style.borderRadius = `${state.dockRadius}px`;
+
+      // Cursor preview
+      const cmap = { system: '#f8fafc', graphite: '#334155', snow: '#ffffff', lagoon: '#06b6d4', amber: '#f59e0b' };
+      $('cursorStyle').value = state.cursorStyle;
+      const fill = state.cursorStyle === 'custom' ? state.cursorColor : (cmap[state.cursorStyle] || '#f8fafc');
+      $('cursorColor').value = fill;
+      $('cursorSize').value = state.cursorSize;
+      $('cursorSizeVal').textContent = `${state.cursorSize}px`;
+      const sz = Math.min(34, Math.max(18, Math.round(state.cursorSize * 0.85)));
+      $('cursorPreview').innerHTML = `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24"><path d="M4 2 L4 20 L9 15 L13 22 L16 20.5 L12 13.5 L19 13.5 Z" fill="${fill}" stroke="#0f172a" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+
+      if (frame.contentWindow) {
+        frame.contentWindow.postMessage({ type: 'tribo-ds-preview', googleFontsImport: compiled.googleFontsImport, cssBlock: compiled.cssBlock, theme: state.theme }, '*');
+      }
+    }
+
+    fetch('/api/design-system/config').then(r => r.ok ? r.json() : null).then(d => { if (d?.config) Object.assign(state, d.config); sync(); }).catch(() => sync());
+
+    $('seedColor').oninput = () => { state.seed = $('seedColor').value.toUpperCase(); state.accentOverride = ''; sync(); };
+    $('seedHex').onchange = () => { if (/^#[0-9a-fA-F]{6}$/.test($('seedHex').value.trim())) { state.seed = $('seedHex').value.trim().toUpperCase(); state.accentOverride = ''; sync(); } };
+    $('harmonySel').onchange = () => { state.harmony = $('harmonySel').value; state.accentOverride = ''; sync(); };
+    $('fontSans').onchange = () => { state.fontSans = $('fontSans').value; sync(); };
+    $('fontMono').onchange = () => { state.fontMono = $('fontMono').value; sync(); };
+    $('radiusSlider').oninput = () => { state.radius = Number($('radiusSlider').value); sync(); };
+    $('dockC1').oninput = () => { state.dockC1 = $('dockC1').value; sync(); };
+    $('dockC2').oninput = () => { state.dockC2 = $('dockC2').value; sync(); };
+    $('dockAngle').oninput = () => { state.dockAngle = Number($('dockAngle').value); sync(); };
+    $('dockOp').oninput = () => { state.dockOpacity = Number($('dockOp').value) / 100; sync(); };
+    $('dockBlur').oninput = () => { state.dockBlur = Number($('dockBlur').value); sync(); };
+    $('dockRad').oninput = () => { state.dockRadius = Number($('dockRad').value); sync(); };
+    $('dockBgClear').onclick = () => { state.dockBgImage = ''; sync(); };
+    $('dockBgFile').onchange = async () => {
+      const f = $('dockBgFile').files[0]; if (!f) return;
+      const fd = new FormData(); fd.append('file', f);
+      const r = await fetch('/api/design-system/dock-bg', { method: 'POST', body: fd });
+      if (r.ok) { const d = await r.json(); state.dockBgImage = d.url; sync(); }
+    };
+    $('cursorStyle').onchange = () => { state.cursorStyle = $('cursorStyle').value; sync(); };
+    $('cursorColor').oninput = () => { state.cursorStyle = 'custom'; state.cursorColor = $('cursorColor').value; sync(); };
+    $('cursorSize').oninput = () => { state.cursorSize = Number($('cursorSize').value); sync(); };
+    $('btnTheme').onclick = () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; sync(); };
+    document.querySelectorAll('.vp-btn').forEach(b => {
+      b.onclick = () => {
+        document.querySelectorAll('.vp-btn').forEach(x => x.classList.toggle('tribo-btn-primary', x === b));
+        frame.style.width = b.dataset.vp;
+      };
+    });
+    $('btnCompile').onclick = async () => {
+      const c = window._compiled || generateDesignTokens(state);
+      $('statusOut').textContent = 'Compilando bundle final…';
+      const r = await fetch('/api/design-system/compile', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ config: c.config, css_block: c.cssBlock })
+      });
+      $('statusOut').textContent = r.ok ? 'Compilado! tokens.css e tribo-design-system.css atualizados.' : 'Erro ao compilar.';
+    };
+    frame.addEventListener('load', sync);
+  </script>
+</body>
+</html>

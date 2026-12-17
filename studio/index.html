@@ -77,6 +77,7 @@
             <button class="st-btn vp-btn" data-vp="390px" type="button">Celular</button>
             <button id="btn-ds-theme" class="st-btn" type="button">Dark / Light</button>
             <button id="btn-compile-ds" class="st-btn success" type="button">Compilar &amp; Aplicar no OS</button>
+            <a id="btn-download-ds" class="st-btn primary" href="/api/design-system/bundle.css" download="tribo-design-system.css" style="text-decoration:none;">Baixar CSS Final</a>
           </div>
         </header>
         <div class="st-split" style="grid-template-columns: 390px 1fr;">
@@ -128,6 +129,71 @@
                   <span>Arredondamento de Bordas: <strong id="ds-radius-val">10px</strong></span>
                   <input id="ds-radius" type="range" min="0" max="18" step="1" value="10">
                 </label>
+              </div>
+
+              <!-- 5. DOCK: GRADIENTE ANGULAR + IMAGEM DE BACKGROUND -->
+              <div class="st-card" style="padding:12px;">
+                <strong style="display:block;margin-bottom:8px;font-size:13px;">5. Dock — Gradiente Angular &amp; Background</strong>
+                <div id="ds-dock-preview" style="height:48px;border-radius:16px;border:1px solid rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:10px;">
+                  <span style="width:26px;height:26px;border-radius:7px;background:rgba(255,255,255,.22);display:inline-block;"></span>
+                  <span style="width:26px;height:26px;border-radius:7px;background:rgba(255,255,255,.22);display:inline-block;"></span>
+                  <span style="width:26px;height:26px;border-radius:7px;background:rgba(255,255,255,.22);display:inline-block;"></span>
+                  <span style="width:26px;height:26px;border-radius:7px;background:rgba(255,255,255,.22);display:inline-block;"></span>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+                  <label class="st-field"><span>Cor Inicial</span><input id="ds-dock-c1" type="color" value="#1e2433" style="width:100%;height:30px;padding:2px;"></label>
+                  <label class="st-field"><span>Cor Final</span><input id="ds-dock-c2" type="color" value="#2a3347" style="width:100%;height:30px;padding:2px;"></label>
+                </div>
+                <label class="st-field" style="margin-bottom:6px;">
+                  <span>Ângulo do Gradiente: <strong id="ds-dock-angle-val">135°</strong></span>
+                  <input id="ds-dock-angle" type="range" min="0" max="360" step="5" value="135">
+                </label>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+                  <label class="st-field"><span>Opacidade: <strong id="ds-dock-op-val">78%</strong></span><input id="ds-dock-opacity" type="range" min="15" max="100" value="78"></label>
+                  <label class="st-field"><span>Blur: <strong id="ds-dock-blur-val">18px</strong></span><input id="ds-dock-blur" type="range" min="0" max="32" value="18"></label>
+                </div>
+                <label class="st-field" style="margin-bottom:8px;">
+                  <span>Raio do Dock: <strong id="ds-dock-rad-val">18px</strong></span>
+                  <input id="ds-dock-radius" type="range" min="0" max="28" value="18">
+                </label>
+                <div class="st-row" style="gap:6px;">
+                  <label class="st-btn" style="font-size:11px;flex:1;text-align:center;">Imagem de Fundo do Dock<input id="ds-dock-bg-file" type="file" accept="image/*" hidden></label>
+                  <button id="ds-dock-bg-clear" class="st-btn" type="button" style="font-size:11px;">Limpar</button>
+                </div>
+              </div>
+
+              <!-- 6. MOUSE / PONTEIRO -->
+              <div class="st-card" style="padding:12px;">
+                <strong style="display:block;margin-bottom:8px;font-size:13px;">6. Mouse / Ponteiro</strong>
+                <div class="st-row" style="margin-bottom:8px;align-items:center;">
+                  <div id="ds-cursor-preview" style="width:46px;height:46px;border-radius:8px;border:1px solid #334155;display:grid;place-items:center;background:#0f172a;"></div>
+                  <div style="flex:1;display:grid;gap:6px;">
+                    <select id="ds-cursor-style" class="st-select">
+                      <option value="system">Sistema (Padrão)</option>
+                      <option value="graphite">Grafite</option>
+                      <option value="snow">Neve</option>
+                      <option value="lagoon">Lagoa</option>
+                      <option value="amber">Âmbar</option>
+                      <option value="custom">Cor Personalizada</option>
+                    </select>
+                    <div class="st-row" style="gap:6px;">
+                      <input id="ds-cursor-color" type="color" value="#E67E22" style="width:36px;height:28px;padding:2px;">
+                      <input id="ds-cursor-size" type="range" min="24" max="48" step="4" value="32" style="flex:1;">
+                      <small id="ds-cursor-size-val">32px</small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 7. PACOTES DE ÍCONES (OPENDESKTOP / KDE STORE / GNOME-LOOK) -->
+              <div class="st-card" style="padding:12px;">
+                <strong style="display:block;margin-bottom:6px;font-size:13px;">7. Ícones (OpenDesktop / KDE / GNOME-Look)</strong>
+                <div class="st-row" style="margin-bottom:8px;">
+                  <input id="ds-icon-search" type="search" class="st-input" placeholder="Ex: papirus, tela, whitesur, breeze..." style="flex:1;">
+                  <button id="btn-icon-search" class="st-btn primary" type="button">Buscar</button>
+                </div>
+                <div id="ds-icon-installed" style="margin-bottom:8px;font-size:11px;color:#94a3b8;"></div>
+                <div id="ds-icon-results" style="display:grid;gap:8px;max-height:260px;overflow-y:auto;"></div>
               </div>
             </div>
 

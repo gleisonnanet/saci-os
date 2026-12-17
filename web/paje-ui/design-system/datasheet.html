@@ -1,0 +1,803 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tribo OS — Datasheet Completo do Design System</title>
+  <link rel="stylesheet" href="/paje-ui/css/paje.css">
+  <link id="live-gfonts" rel="stylesheet" href="">
+  <style id="live-compiled-tokens"></style>
+  <style>
+    body { padding: 20px; max-width: 1140px; margin: 0 auto; }
+    .ds-head {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px; margin-bottom: 14px;
+      padding-bottom: 12px; border-bottom: 1px solid var(--paje-color-border);
+    }
+    .ds-nav { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+    .ds-nav a {
+      font-size: 0.78rem; padding: 4px 10px; border-radius: 999px;
+      background: var(--paje-color-surface-alt); border: 1px solid var(--paje-color-border);
+      color: var(--paje-color-text); font-weight: 600;
+    }
+    .ds-nav a:hover { border-color: var(--paje-color-primary); text-decoration: none; }
+    .ds-cat {
+      font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--paje-color-primary); margin: 22px 0 8px;
+    }
+    .ds-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+    .ds-grid-2 { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+    .ds-grid-3 { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+    .ds-field { display: grid; gap: 5px; align-content: start; }
+    .ds-tag { font-family: var(--paje-font-mono); font-size: 0.72rem; color: var(--paje-color-primary); }
+    .ds-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .ds-swatches { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); }
+    .ds-swatch {
+      border: 1px solid var(--paje-color-border); border-radius: var(--paje-radius-md);
+      padding: 8px; background: var(--paje-color-surface-alt); font-size: 0.72rem;
+    }
+    .ds-swatch-box { height: 28px; border-radius: 6px; margin-bottom: 6px; border: 1px solid rgba(255,255,255,.12); }
+    .ds-toast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 60;
+      min-width: 260px; max-width: 360px; display: none;
+      box-shadow: 0 18px 42px rgba(0,0,0,.45);
+    }
+    .ds-drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,.55); backdrop-filter: blur(4px);
+      display: none; z-index: 55; justify-content: flex-end;
+    }
+    .ds-drawer-backdrop.open { display: flex; }
+    .ds-drawer {
+      width: min(340px, 90vw); height: 100%; background: var(--paje-color-surface);
+      border-left: 1px solid var(--paje-color-border); padding: 1.25rem;
+      display: flex; flex-direction: column; gap: 1rem; overflow-y: auto;
+    }
+    .ds-grid-demo { display: grid; grid-template-columns: repeat(12, 1fr); gap: 8px; }
+    .ds-col-cell {
+      padding: 8px; text-align: center; font-size: 0.75rem; font-weight: 700;
+      background: color-mix(in srgb, var(--paje-color-primary) 16%, var(--paje-color-surface-alt));
+      border: 1px solid color-mix(in srgb, var(--paje-color-primary) 40%, transparent);
+      border-radius: var(--paje-radius-sm);
+    }
+    @media (max-width: 640px) {
+      body { padding: 12px; }
+      .ds-grid, .ds-grid-2, .ds-grid-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="ds-head">
+    <div>
+      <h1 style="margin:0">Tribo OS — Design System Datasheet</h1>
+      <small>Catálogo completo (Elements · Collections · Views · Modules) sincronizado com <code>tokens.css</code> + <code>elements.css</code> + <code>components.css</code></small>
+    </div>
+    <div class="ds-row">
+      <button type="button" class="tribo-btn" id="toggleThemeBtn">Alternar Dark / Light</button>
+    </div>
+  </header>
+
+  <nav class="ds-nav" aria-label="Navegação do Datasheet">
+    <a href="#s-colors">Cores</a>
+    <a href="#s-typo">Tipografia</a>
+    <a href="#s-buttons">Botões</a>
+    <a href="#s-inputs-comp">Inputs Compostos</a>
+    <a href="#s-inputs-all">Inputs HTML5 (24)</a>
+    <a href="#s-labels">Badges &amp; Avatares</a>
+    <a href="#s-segments">Segments &amp; Steps</a>
+    <a href="#s-loaders">Loaders &amp; Skeleton</a>
+    <a href="#s-forms">Formulário &amp; Switch</a>
+    <a href="#s-nav">Menu, Breadcrumb &amp; Paginação</a>
+    <a href="#s-messages">Alerts &amp; Toast</a>
+    <a href="#s-table">Tabela</a>
+    <a href="#s-cards">Cards, Feed &amp; KPIs</a>
+    <a href="#s-toaster">Toaster</a>
+    <a href="#s-tabs-hv">Tabs (H &amp; V)</a>
+    <a href="#s-timeline">Timeline (V &amp; H)</a>
+    <a href="#s-blueprint">Blueprint Nodes</a>
+    <a href="#s-modules">Modals, Accordion, Rating &amp; Drawer</a>
+  </nav>
+
+  <!-- ==================== I. ELEMENTS ==================== -->
+  <div class="ds-cat">I. Elements (Elementos Base)</div>
+
+  <fieldset id="s-colors">
+    <legend>Paleta Compilada (Teoria das Cores)</legend>
+    <div class="ds-swatches">
+      <div class="ds-swatch"><div class="ds-swatch-box" style="background:var(--paje-color-primary)"></div><code>primary</code></div>
+      <div class="ds-swatch"><div class="ds-swatch-box" style="background:var(--paje-color-secondary)"></div><code>secondary</code></div>
+      <div class="ds-swatch"><div class="ds-swatch-box" style="background:var(--paje-color-tertiary, var(--paje-color-accent))"></div><code>tertiary</code></div>
+      <div class="ds-swatch"><div class="ds-swatch-box" style="background:var(--paje-color-bg)"></div><code>bg</code></div>
+      <div class="ds-swatch"><div class="ds-swatch-box" style="background:var(--paje-color-surface)"></div><code>surface</code></div>
+      <div class="ds-swatch"><div class="ds-swatch-box" style="background:var(--paje-color-surface-alt)"></div><code>surface-alt</code></div>
+      <div class="ds-swatch"><div class="ds-swatch-box" style="background:var(--paje-color-border)"></div><code>border</code></div>
+      <div class="ds-swatch"><div class="ds-swatch-box" style="background:var(--paje-color-text)"></div><code>text</code></div>
+    </div>
+  </fieldset>
+
+  <fieldset id="s-typo">
+    <legend>Header, Tipografia &amp; Divider (h1–h6)</legend>
+    <h1>H1 · Título Principal</h1>
+    <h2>H2 · Título de Seção</h2>
+    <h3>H3 · Subtítulo</h3>
+    <h4>H4 · Cabeçalho de Card</h4>
+    <h5>H5 · Rótulo</h5>
+    <h6>H6 · Categoria / Sobretítulo</h6>
+    <div class="tribo-divider">Divisor com Texto (OU)</div>
+    <p>
+      Texto com <strong>negrito</strong>, <em>itálico</em>, <mark>destaque</mark>, <del>removido</del>, <ins>inserido</ins>,
+      atalho <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>, código <code>xrandr --pos</code>,
+      <abbr title="Sistema Operacional Web">Tribo OS</abbr> e <a href="#s-typo">link interativo</a>.
+    </p>
+    <blockquote>
+      "Teoria das cores aplicada automaticamente garante contraste legível em Dark e Light."
+      <cite>— Compilador Tribo OS</cite>
+    </blockquote>
+  </fieldset>
+
+  <fieldset id="s-buttons">
+    <legend>Botões, Variantes, Tamanhos, Labeled &amp; Grupos</legend>
+    <div class="ds-row" style="margin-bottom:12px">
+      <button type="button" class="tribo-btn tribo-btn-primary">Primário</button>
+      <button type="button" class="tribo-btn tribo-btn-secondary">Secundário</button>
+      <button type="button" class="tribo-btn tribo-btn-tertiary">Terciário</button>
+      <button type="button" class="tribo-btn tribo-btn-outline">Outline</button>
+      <button type="button" class="tribo-btn tribo-btn-ghost">Ghost</button>
+      <button type="button" class="tribo-btn tribo-btn-positive">Positivo</button>
+      <button type="button" class="tribo-btn tribo-btn-warning">Aviso</button>
+      <button type="button" class="tribo-btn tribo-btn-negative">Negativo</button>
+      <button type="button" class="tribo-btn tribo-btn-primary is-loading">Carregando</button>
+      <button type="button" class="tribo-btn" disabled>Desabilitado</button>
+    </div>
+    <div class="ds-row" style="margin-bottom:12px">
+      <button type="button" class="tribo-btn tribo-btn-primary tribo-btn-xs">XS</button>
+      <button type="button" class="tribo-btn tribo-btn-primary tribo-btn-sm">SM</button>
+      <button type="button" class="tribo-btn tribo-btn-primary">MD (Padrão)</button>
+      <button type="button" class="tribo-btn tribo-btn-primary tribo-btn-lg">LG (Grande)</button>
+      <button type="button" class="tribo-btn tribo-btn-primary tribo-btn-icon tribo-btn-circular" data-tooltip="Adicionar novo">+</button>
+      <div class="tribo-labeled-btn">
+        <button type="button" class="tribo-btn tribo-btn-primary">★ Favoritar</button>
+        <span class="tribo-btn-count">2.048</span>
+      </div>
+      <div class="tribo-btn-group">
+        <button type="button" class="tribo-btn">Esquerda</button>
+        <button type="button" class="tribo-btn tribo-btn-primary">Centro</button>
+        <button type="button" class="tribo-btn">Direita</button>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset id="s-inputs-comp">
+    <legend>Inputs Compostos (Ícones Laterais, Prefixos/Sufixos, Botão Acoplado, Select Acoplado)</legend>
+    <div class="ds-grid-2">
+      <div class="ds-field">
+        <span class="ds-tag">Ícone à esquerda (E-mail)</span>
+        <div class="tribo-input-icon left">
+          <span class="t-ico left"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></span>
+          <input type="email" placeholder="seu@email.com">
+        </div>
+      </div>
+
+      <div class="ds-field">
+        <span class="ds-tag">Ícone à esquerda + ação à direita (Senha)</span>
+        <div class="tribo-input-icon both">
+          <span class="t-ico left"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+          <input type="password" id="demoPwd" value="tribo2026">
+          <button type="button" class="t-ico right clickable" onclick="const i=document.getElementById('demoPwd');i.type=i.type==='password'?'text':'password'" title="Mostrar/ocultar">👁</button>
+        </div>
+      </div>
+
+      <div class="ds-field">
+        <span class="ds-tag">Labeled à esquerda (Prefixo URL)</span>
+        <div class="tribo-input-group">
+          <span class="tribo-input-addon">https://</span>
+          <input type="text" placeholder="meusite.tribo.os" value="painel.tribo.os">
+        </div>
+      </div>
+
+      <div class="ds-field">
+        <span class="ds-tag">Labeled nos dois lados (Moeda)</span>
+        <div class="tribo-input-group">
+          <span class="tribo-input-addon">R$</span>
+          <input type="number" value="149">
+          <span class="tribo-input-addon">,00</span>
+        </div>
+      </div>
+
+      <div class="ds-field">
+        <span class="ds-tag">Action Input (Botão acoplado)</span>
+        <div class="tribo-input-group">
+          <input type="text" value="https://tribo.os/convite/9a8b7c" readonly>
+          <button type="button" class="tribo-btn tribo-btn-primary" onclick="showToast('Link copiado para a área de transferência!')">Copiar</button>
+        </div>
+      </div>
+
+      <div class="ds-field">
+        <span class="ds-tag">Select acoplado na lateral (Telefone / DDI)</span>
+        <div class="tribo-input-group">
+          <select class="tribo-input-select-addon" aria-label="DDI">
+            <option>+55 BR</option><option>+1 US</option><option>+351 PT</option>
+          </select>
+          <input type="tel" placeholder="(11) 99999-0000">
+        </div>
+      </div>
+
+      <div class="ds-field tribo-field-error">
+        <span class="ds-tag">Estado de Erro</span>
+        <input type="text" value="porta-invalida">
+        <span class="tribo-field-hint error">A porta precisa estar entre 1024 e 65535.</span>
+      </div>
+
+      <div class="ds-field tribo-field-success">
+        <span class="ds-tag">Estado de Sucesso</span>
+        <input type="text" value="tribo-workstation">
+        <span class="tribo-field-hint success">Hostname disponível na rede local.</span>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset id="s-inputs-all">
+    <legend>Todos os Tipos de &lt;input&gt; HTML5 Nativos + Select &amp; Textarea</legend>
+    <div class="ds-grid">
+      <label class="ds-field"><span class="ds-tag">text</span><input type="text" value="Tribo OS"></label>
+      <label class="ds-field"><span class="ds-tag">search</span><input type="search" placeholder="Buscar aplicativos..."></label>
+      <label class="ds-field"><span class="ds-tag">number</span><input type="number" value="144"></label>
+      <label class="ds-field"><span class="ds-tag">url</span><input type="url" value="https://tribo.os"></label>
+      <label class="ds-field"><span class="ds-tag">date</span><input type="date" value="2026-12-17"></label>
+      <label class="ds-field"><span class="ds-tag">time</span><input type="time" value="14:30"></label>
+      <label class="ds-field"><span class="ds-tag">datetime-local</span><input type="datetime-local" value="2026-12-17T14:30"></label>
+      <label class="ds-field"><span class="ds-tag">month</span><input type="month" value="2026-12"></label>
+      <label class="ds-field"><span class="ds-tag">week</span><input type="week" value="2026-W51"></label>
+      <label class="ds-field"><span class="ds-tag">color</span><div class="ds-row"><input type="color" value="#E67E22" oninput="this.nextElementSibling.textContent=this.value"><output>#E67E22</output></div></label>
+      <label class="ds-field"><span class="ds-tag">range</span><div class="ds-row"><input type="range" min="0" max="100" value="70" oninput="this.nextElementSibling.textContent=this.value+'%'"><output>70%</output></div></label>
+      <label class="ds-field"><span class="ds-tag">file</span><input type="file"></label>
+      <label class="ds-field"><span class="ds-tag">select + optgroup</span><select><optgroup label="KMS"><option>3840 × 2160</option><option selected>2560 × 1440</option></optgroup><optgroup label="HD"><option>1920 × 1080</option></optgroup></select></label>
+      <label class="ds-field"><span class="ds-tag">datalist</span><input list="dl-fs" placeholder="Sistema de arquivos"><datalist id="dl-fs"><option value="ZFS"><option value="UFS"><option value="ext4"></datalist></label>
+      <label class="ds-field"><span class="ds-tag">readonly</span><input type="text" value="/usr/tribo" readonly></label>
+      <label class="ds-field"><span class="ds-tag">disabled</span><input type="text" value="Bloqueado" disabled></label>
+    </div>
+    <div class="ds-grid-2" style="margin-top:12px">
+      <label class="ds-field"><span class="ds-tag">select[multiple]</span><select multiple><option selected>HDMI-1</option><option selected>DP-1</option><option>eDP-1</option></select></label>
+      <label class="ds-field"><span class="ds-tag">textarea</span><textarea placeholder="Script ou descrição..."># /usr/tribo/apps</textarea></label>
+    </div>
+  </fieldset>
+
+  <fieldset id="s-labels">
+    <legend>Badges, Tags Removíveis &amp; Avatares com Status</legend>
+    <div class="ds-row" style="margin-bottom:12px">
+      <span class="tribo-badge">Padrão</span>
+      <span class="tribo-badge tribo-badge-primary">Primária</span>
+      <span class="tribo-badge tribo-badge-secondary">Secundária</span>
+      <span class="tribo-badge tribo-badge-success tribo-badge-pill">● Online</span>
+      <span class="tribo-badge tribo-badge-warning tribo-badge-pill">Pendente</span>
+      <span class="tribo-badge tribo-badge-danger tribo-badge-pill">Erro 500</span>
+      <span class="tribo-badge tribo-badge-primary">FreeBSD <span class="t-close" onclick="this.parentElement.remove()">×</span></span>
+      <span class="tribo-badge">WASM <span class="t-close" onclick="this.parentElement.remove()">×</span></span>
+    </div>
+    <div class="ds-row">
+      <div class="tribo-avatar">GL<span class="t-status"></span></div>
+      <div class="tribo-avatar square">TR<span class="t-status away"></span></div>
+      <div class="tribo-avatar">OS<span class="t-status busy"></span></div>
+    </div>
+  </fieldset>
+
+  <fieldset id="s-segments">
+    <legend>Segments, Placeholder &amp; Steps (Wizard)</legend>
+    <div class="tribo-steps" style="margin-bottom:14px">
+      <div class="tribo-step completed"><span class="tribo-step-num">✓</span><div><strong>Disco ZFS</strong><small>Partições definidas</small></div></div>
+      <div class="tribo-step active"><span class="tribo-step-num">2</span><div><strong>Aparência &amp; Cores</strong><small>Personalizando tokens</small></div></div>
+      <div class="tribo-step"><span class="tribo-step-num">3</span><div><strong>Compilar ISO</strong><small>Aguardando</small></div></div>
+    </div>
+    <div class="ds-grid-2">
+      <div class="tribo-segment tribo-segment-raised tribo-segment-accent">
+        <h4 style="margin-top:0">Segment Elevado com Accent</h4>
+        <p style="margin:0;font-size:.86rem">Ideal para destacar resumos, status de hardware ou painéis principais.</p>
+      </div>
+      <div class="tribo-segment tribo-segment-placeholder">
+        <strong>Nenhum dispositivo Bluetooth pareado</strong>
+        <small>Clique abaixo para procurar dispositivos próximos.</small>
+        <button type="button" class="tribo-btn tribo-btn-primary tribo-btn-sm">Procurar agora</button>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset id="s-loaders">
+    <legend>Loaders, Progress, Meter &amp; Skeleton</legend>
+    <div class="ds-grid-2">
+      <div class="ds-field">
+        <span class="ds-tag">Spinners (sm / md / lg)</span>
+        <div class="ds-row"><span class="tribo-spinner sm"></span><span class="tribo-spinner"></span><span class="tribo-spinner lg"></span></div>
+        <span class="ds-tag" style="margin-top:8px">Progress &amp; Meter</span>
+        <progress value="68" max="100"></progress>
+        <meter min="0" max="100" low="30" high="80" optimum="20" value="44"></meter>
+      </div>
+      <div class="tribo-segment">
+        <span class="ds-tag">Skeleton Shimmer</span>
+        <div style="display:grid;gap:8px;margin-top:8px">
+          <div class="tribo-skeleton" style="width:55%;height:18px"></div>
+          <div class="tribo-skeleton" style="width:100%"></div>
+          <div class="tribo-skeleton" style="width:82%"></div>
+        </div>
+      </div>
+    </div>
+  </fieldset>
+
+  <!-- ==================== II. COLLECTIONS ==================== -->
+  <div class="ds-cat">II. Collections (Coleções)</div>
+
+  <fieldset id="s-forms">
+    <legend>Checkbox, Radio, Toggle Switch &amp; Grid Responsivo (12 colunas)</legend>
+    <div class="ds-row" style="margin-bottom:14px">
+      <label class="tribo-switch"><input type="checkbox" checked> Aceleração KMS</label>
+      <label class="tribo-switch"><input type="checkbox"> Modo Econômico</label>
+      <label class="ds-row"><input type="checkbox" checked> Checkbox</label>
+      <label class="ds-row"><input type="radio" name="g1" checked> Opção A</label>
+      <label class="ds-row"><input type="radio" name="g1"> Opção B</label>
+    </div>
+    <div class="ds-grid-demo">
+      <div class="ds-col-cell" style="grid-column:span 4">4 cols</div>
+      <div class="ds-col-cell" style="grid-column:span 4">4 cols</div>
+      <div class="ds-col-cell" style="grid-column:span 4">4 cols</div>
+      <div class="ds-col-cell" style="grid-column:span 8">8 cols</div>
+      <div class="ds-col-cell" style="grid-column:span 4">4 cols</div>
+    </div>
+  </fieldset>
+
+  <fieldset id="s-nav">
+    <legend>Breadcrumb, Menu &amp; Paginação</legend>
+    <div class="tribo-breadcrumb" style="margin-bottom:12px">
+      <a href="#s-nav">Sistema</a><span class="sep">›</span>
+      <a href="#s-nav">Configurações</a><span class="sep">›</span>
+      <span class="current">Tela e Monitores</span>
+    </div>
+    <div class="ds-row" style="justify-content:space-between">
+      <div class="tribo-menu">
+        <button type="button" class="tribo-menu-item active">Visão Geral</button>
+        <button type="button" class="tribo-menu-item">Serviços</button>
+        <button type="button" class="tribo-menu-item">Logs</button>
+      </div>
+      <div class="tribo-pagination">
+        <button type="button">«</button>
+        <button type="button" class="active">1</button>
+        <button type="button">2</button>
+        <button type="button">3</button>
+        <button type="button">»</button>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset id="s-messages">
+    <legend>Messages / Alerts &amp; Toast Flutuante</legend>
+    <div class="ds-grid-2">
+      <div class="tribo-message info"><div><strong>Informação</strong>Nova versão do catálogo Tribo disponível.</div></div>
+      <div class="tribo-message success"><div><strong>Sucesso</strong>Tokens compilados e sincronizados no sistema.</div></div>
+      <div class="tribo-message warning"><div><strong>Atenção</strong>Reinicie a sessão gráfica para aplicar o driver KMS.</div></div>
+      <div class="tribo-message danger"><div><strong>Erro</strong>Não foi possível montar o volume remoto.</div></div>
+    </div>
+    <div style="margin-top:10px">
+      <button type="button" class="tribo-btn tribo-btn-secondary tribo-btn-sm" onclick="showToast('Notificação Toast do Tribo OS!')">Disparar Toast ao vivo</button>
+    </div>
+  </fieldset>
+
+  <fieldset id="s-table">
+    <legend>Tabela Completa</legend>
+    <table>
+      <caption>Serviços ativos do Tribo OS</caption>
+      <thead><tr><th>Serviço</th><th>Porta</th><th>Status</th><th>Memória</th></tr></thead>
+      <tbody>
+        <tr><td><code>tribo_web</code></td><td>8000</td><td><span class="tribo-badge tribo-badge-success">Ativo</span></td><td>68 MB</td></tr>
+        <tr><td><code>tribo_code</code></td><td>17964</td><td><span class="tribo-badge tribo-badge-success">Ativo</span></td><td>142 MB</td></tr>
+        <tr><td><code>tribo_dbgate</code></td><td>17966</td><td><span class="tribo-badge tribo-badge-warning">Standby</span></td><td>0 MB</td></tr>
+      </tbody>
+      <tfoot><tr><td colspan="3">Total em execução</td><td>210 MB</td></tr></tfoot>
+    </table>
+  </fieldset>
+
+  <!-- ==================== III. VIEWS ==================== -->
+  <div class="ds-cat">III. Views (Visualizações)</div>
+
+  <fieldset id="s-cards">
+    <legend>Cards, Lista Rica &amp; Statistics (KPIs)</legend>
+    <div class="ds-grid-3" style="margin-bottom:14px">
+      <div class="tribo-stat"><div class="tribo-stat-val">144 Hz</div><div class="tribo-stat-lbl">Taxa de Atualização</div></div>
+      <div class="tribo-stat"><div class="tribo-stat-val">24.8 GB</div><div class="tribo-stat-lbl">Livre em /usr/tribo</div></div>
+      <div class="tribo-stat"><div class="tribo-stat-val">99.9%</div><div class="tribo-stat-lbl">Uptime Local</div></div>
+    </div>
+    <div class="ds-grid-2">
+      <article class="tribo-card">
+        <span class="tribo-card-ribbon">Destaque</span>
+        <div class="tribo-card-cover">Tribo VectorCraft</div>
+        <div class="tribo-card-body">
+          <h4 style="margin:0">Editor Vetorial WASM</h4>
+          <span class="tribo-card-meta">v0.25.3 · Offline · Workspace Saci</span>
+          <p style="margin:0;font-size:.84rem">Ilustração vetorial profissional rodando direto no navegador do Tribo OS.</p>
+        </div>
+        <div class="tribo-card-footer">
+          <span class="tribo-badge tribo-badge-primary">Design</span>
+          <button type="button" class="tribo-btn tribo-btn-primary tribo-btn-sm">Abrir</button>
+        </div>
+      </article>
+
+      <div class="tribo-list">
+        <div class="tribo-list-item">
+          <div class="tribo-avatar">GL<span class="t-status"></span></div>
+          <div style="flex:1"><strong>Gleison</strong><br><small>Atualizou o tema para Material Tonal Spot · há 2 min</small></div>
+          <button type="button" class="tribo-btn tribo-btn-ghost tribo-btn-sm">Ver</button>
+        </div>
+        <div class="tribo-list-item">
+          <div class="tribo-avatar square">OS</div>
+          <div style="flex:1"><strong>Sistema FreeBSD</strong><br><small>2 monitores detectados (HDMI-1 + DP-1) · há 5 min</small></div>
+          <span class="tribo-badge tribo-badge-success">OK</span>
+        </div>
+        <div class="tribo-list-item">
+          <div class="tribo-avatar">ST</div>
+          <div style="flex:1"><strong>Loja Tribo</strong><br><small>Catálogo assinado verificado · há 12 min</small></div>
+          <span class="tribo-badge">Ed25519</span>
+        </div>
+      </div>
+    </div>
+  </fieldset>
+
+  <!-- ==================== IV. MODULES (INTERATIVOS) ==================== -->
+  <div class="ds-cat">IV. Modules (Módulos Interativos ao Vivo)</div>
+
+  <!-- TOASTER COMPLETO -->
+  <fieldset id="s-toaster">
+    <legend>Toaster — Notificações Empilháveis (Info, Sucesso, Aviso, Erro)</legend>
+    <div class="ds-row" style="margin-bottom:14px">
+      <button type="button" class="tribo-btn tribo-btn-primary tribo-btn-sm" onclick="pushToast('info','Sincronização','Catálogo da loja atualizado.')">Disparar Info</button>
+      <button type="button" class="tribo-btn tribo-btn-positive tribo-btn-sm" onclick="pushToast('success','ISO Compilada','saci.iso verificada com SHA-256.')">Disparar Sucesso</button>
+      <button type="button" class="tribo-btn tribo-btn-warning tribo-btn-sm" onclick="pushToast('warning','Espaço em Disco','Partição /usr atingiu 82% de uso.')">Disparar Aviso</button>
+      <button type="button" class="tribo-btn tribo-btn-negative tribo-btn-sm" onclick="pushToast('danger','Falha no Serviço','Porta 17966 não respondeu a tempo.')">Disparar Erro</button>
+    </div>
+    <div class="ds-grid-2">
+      <div class="tribo-toast info" style="position:relative;animation:none"><div class="tribo-toast-body"><strong>Informação</strong><small>Exemplo visual estático de toast informativo.</small></div></div>
+      <div class="tribo-toast success" style="position:relative;animation:none"><div class="tribo-toast-body"><strong>Processo concluído</strong><small>Todos os tokens foram compilados com sucesso.</small></div></div>
+      <div class="tribo-toast warning" style="position:relative;animation:none"><div class="tribo-toast-body"><strong>Atenção</strong><small>Reinicialização pendente para driver UEFI.</small></div></div>
+      <div class="tribo-toast danger" style="position:relative;animation:none"><div class="tribo-toast-body"><strong>Erro crítico</strong><small>Falha ao gravar no dispositivo USB.</small></div></div>
+    </div>
+  </fieldset>
+
+  <!-- TABS HORIZONTAIS & VERTICAIS -->
+  <fieldset id="s-tabs-hv">
+    <legend>Tabs Horizontais &amp; Tabs Verticais</legend>
+    <div class="ds-grid-2">
+      <div>
+        <span class="ds-tag" style="display:block;margin-bottom:6px">Tabs Horizontais</span>
+        <div class="tribo-tabs-bar" data-tab-group="h-demo">
+          <button type="button" class="tribo-tab-btn active" data-tab="h1">Geral</button>
+          <button type="button" class="tribo-tab-btn" data-tab="h2">Rede</button>
+          <button type="button" class="tribo-tab-btn" data-tab="h3">Segurança</button>
+        </div>
+        <div data-pane-group="h-demo" data-pane="h1" class="tribo-segment">Painel horizontal <strong>Geral</strong>: nome do host, idioma e fuso horário.</div>
+        <div data-pane-group="h-demo" data-pane="h2" class="tribo-segment" hidden>Painel horizontal <strong>Rede</strong>: Wi-Fi, Ethernet e VPN local.</div>
+        <div data-pane-group="h-demo" data-pane="h3" class="tribo-segment" hidden>Painel horizontal <strong>Segurança</strong>: permissões <code>sudo</code> e chaves Ed25519.</div>
+      </div>
+
+      <div>
+        <span class="ds-tag" style="display:block;margin-bottom:6px">Tabs Verticais (Responsivas em Mobile)</span>
+        <div class="tribo-tabs-vertical">
+          <div class="tribo-tabs-vertical-bar" data-tab-group="v-demo">
+            <button type="button" class="tribo-tab-btn active" data-tab="v1">Monitor &amp; Vídeo</button>
+            <button type="button" class="tribo-tab-btn" data-tab="v2">Áudio &amp; Mixer</button>
+            <button type="button" class="tribo-tab-btn" data-tab="v3">Armazenamento</button>
+            <button type="button" class="tribo-tab-btn" data-tab="v4">Serviços rc.d</button>
+          </div>
+          <div>
+            <div data-pane-group="v-demo" data-pane="v1" class="tribo-segment"><strong>Monitor &amp; Vídeo</strong><br><small>Resolução 4K, KMS e disposição multi-monitor SVG.</small></div>
+            <div data-pane-group="v-demo" data-pane="v2" class="tribo-segment" hidden><strong>Áudio &amp; Mixer</strong><br><small>Saídas HDMI, DisplayPort e microfone integrados.</small></div>
+            <div data-pane-group="v-demo" data-pane="v3" class="tribo-segment" hidden><strong>Armazenamento</strong><br><small>Pool ZFS com /usr/tribo dimensionado pelo slider.</small></div>
+            <div data-pane-group="v-demo" data-pane="v4" class="tribo-segment" hidden><strong>Serviços rc.d</strong><br><small>Inicialização automática do Tribo Web, Code e DB.</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </fieldset>
+
+  <!-- TIMELINE VERTICAL & HORIZONTAL -->
+  <fieldset id="s-timeline">
+    <legend>Timeline de Processos (Horizontal &amp; Vertical)</legend>
+    <span class="ds-tag" style="display:block;margin-bottom:8px">Timeline Horizontal (Pipeline de Build)</span>
+    <div class="tribo-timeline-h" style="margin-bottom:18px">
+      <div class="tribo-tlh-step done"><div class="tribo-tlh-node">✓</div><strong>1. Compilar</strong><small>Concluído · 07:02</small></div>
+      <div class="tribo-tlh-step done"><div class="tribo-tlh-node">✓</div><strong>2. Assinar Ed25519</strong><small>Concluído · 07:04</small></div>
+      <div class="tribo-tlh-step active"><div class="tribo-tlh-node">3</div><strong>3. Gerar ISO</strong><small>Em andamento…</small></div>
+      <div class="tribo-tlh-step"><div class="tribo-tlh-node">4</div><strong>4. Gravar USB</strong><small>Aguardando</small></div>
+    </div>
+
+    <span class="ds-tag" style="display:block;margin-bottom:8px">Timeline Vertical (Histórico de Processos)</span>
+    <div class="tribo-timeline">
+      <div class="tribo-tl-item done">
+        <span class="tribo-tl-dot"></span>
+        <div class="tribo-tl-head"><strong>Design System compilado em tokens.css</strong><span class="tribo-tl-time">07:17:25</span></div>
+        <small>Paleta Dark/Light gerada pela Teoria das Cores com contraste WCAG AA.</small>
+      </div>
+      <div class="tribo-tl-item done">
+        <span class="tribo-tl-dot"></span>
+        <div class="tribo-tl-head"><strong>Publicação na Loja Tribo concluída</strong><span class="tribo-tl-time">07:05:10</span></div>
+        <small>Pacote ZIP validado (&lt; 100 MiB) e assinatura verificada.</small>
+      </div>
+      <div class="tribo-tl-item active">
+        <span class="tribo-tl-dot"></span>
+        <div class="tribo-tl-head"><strong>Build da suíte WASM em execução</strong><span class="tribo-tl-time">Agora</span></div>
+        <small>Compilando módulos restantes em segundo plano.</small>
+      </div>
+      <div class="tribo-tl-item error">
+        <span class="tribo-tl-dot"></span>
+        <div class="tribo-tl-head"><strong>Falha detectada no teste de porta 3000</strong><span class="tribo-tl-time">06:41:02</span></div>
+        <small>Porta migrada automaticamente para a faixa reservada 17966.</small>
+      </div>
+    </div>
+  </fieldset>
+
+  <!-- GRAFO DE NODES BLUEPRINT (ESTILO UNREAL) -->
+  <fieldset id="s-blueprint">
+    <legend>Grafo de Nodes — Blueprint Interativo (Arraste as caixas! Cabos Vermelho / Verde / Azul)</legend>
+    <p style="margin:0 0 10px;font-size:.82rem;color:var(--paje-color-text-muted)">
+      Referência visual estilo Unreal Blueprint com pinos de entrada/saída coloridos:
+      <strong style="color:#ef4444">● Vermelho (Execução/Evento)</strong> ·
+      <strong style="color:#22c55e">● Verde (Dados/Condição)</strong> ·
+      <strong style="color:#3b82f6">● Azul (Objeto/Stream)</strong>.
+      Arraste qualquer caixa abaixo para ver os cabos Bézier se recalcularem em tempo real.
+    </p>
+    <div class="tribo-blueprint" id="bpCanvas">
+      <svg class="tribo-bp-wires" id="bpWires"></svg>
+
+      <div class="tribo-bp-node red" data-node="n1" style="left:22px;top:36px">
+        <div class="tribo-bp-head"><span>Evento · OnBoot</span><span>⚡</span></div>
+        <div class="tribo-bp-body">
+          <div class="tribo-bp-row"><span></span><span class="tribo-bp-pin-wrap">Exec <span class="tribo-bp-pin red connected" data-pin="n1:exec_out"></span></span></div>
+          <div class="tribo-bp-row"><span></span><span class="tribo-bp-pin-wrap">Config <span class="tribo-bp-pin blue connected" data-pin="n1:cfg_out"></span></span></div>
+          <div class="tribo-bp-row"><span></span><span class="tribo-bp-pin-wrap">KMS Ativo <span class="tribo-bp-pin green connected" data-pin="n1:bool_out"></span></span></div>
+        </div>
+      </div>
+
+      <div class="tribo-bp-node green" data-node="n2" style="left:275px;top:175px">
+        <div class="tribo-bp-head"><span>Filtro · Branch</span><span>⎇</span></div>
+        <div class="tribo-bp-body">
+          <div class="tribo-bp-row"><span class="tribo-bp-pin-wrap"><span class="tribo-bp-pin green connected" data-pin="n2:cond_in"></span> Condição</span><span class="tribo-bp-pin-wrap">True <span class="tribo-bp-pin green connected" data-pin="n2:true_out"></span></span></div>
+          <div class="tribo-bp-row"><span class="tribo-bp-pin-wrap"><span class="tribo-bp-pin blue connected" data-pin="n2:obj_in"></span> Perfil</span><span class="tribo-bp-pin-wrap">Stream <span class="tribo-bp-pin blue connected" data-pin="n2:obj_out"></span></span></div>
+        </div>
+      </div>
+
+      <div class="tribo-bp-node blue" data-node="n3" style="left:285px;top:24px">
+        <div class="tribo-bp-head"><span>Função · Aplicar KMS</span><span>⚙</span></div>
+        <div class="tribo-bp-body">
+          <div class="tribo-bp-row"><span class="tribo-bp-pin-wrap"><span class="tribo-bp-pin red connected" data-pin="n3:exec_in"></span> Exec</span><span class="tribo-bp-pin-wrap">Pronto <span class="tribo-bp-pin red connected" data-pin="n3:exec_out"></span></span></div>
+          <div class="tribo-bp-row"><span class="tribo-bp-pin-wrap"><span class="tribo-bp-pin blue connected" data-pin="n3:cfg_in"></span> Config</span><span class="tribo-bp-pin-wrap">Display <span class="tribo-bp-pin blue connected" data-pin="n3:disp_out"></span></span></div>
+        </div>
+      </div>
+
+      <div class="tribo-bp-node amber" data-node="n4" style="left:555px;top:92px">
+        <div class="tribo-bp-head"><span>Saída · Desktop</span><span>▣</span></div>
+        <div class="tribo-bp-body">
+          <div class="tribo-bp-row"><span class="tribo-bp-pin-wrap"><span class="tribo-bp-pin red connected" data-pin="n4:exec_in"></span> Iniciar</span><span></span></div>
+          <div class="tribo-bp-row"><span class="tribo-bp-pin-wrap"><span class="tribo-bp-pin blue connected" data-pin="n4:disp_in"></span> Display</span><span></span></div>
+          <div class="tribo-bp-row"><span class="tribo-bp-pin-wrap"><span class="tribo-bp-pin green connected" data-pin="n4:ok_in"></span> Validado</span><span></span></div>
+        </div>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset id="s-modules">
+    <legend>Modals, Drawer Lateral, Accordion, Rating &amp; Tooltip</legend>
+    <div class="ds-row" style="margin-bottom:14px">
+      <button type="button" class="tribo-btn tribo-btn-primary" onclick="document.getElementById('modalBasic').showModal()">Abrir Modal Padrão</button>
+      <button type="button" class="tribo-btn tribo-btn-negative" onclick="document.getElementById('modalDanger').showModal()">Modal de Confirmação</button>
+      <button type="button" class="tribo-btn tribo-btn-secondary" onclick="document.getElementById('modalForm').showModal()">Modal com Formulário</button>
+      <button type="button" class="tribo-btn" onclick="document.getElementById('demoDrawer').classList.add('open')">Abrir Drawer Lateral</button>
+      <button type="button" class="tribo-btn tribo-btn-ghost" data-tooltip="Tooltip em CSS puro!">Passe o mouse (Tooltip)</button>
+    </div>
+
+    <div class="ds-grid-2">
+      <div>
+        <div class="tribo-tabs-bar" id="demoTabs">
+          <button type="button" class="tribo-tab-btn active" data-tab="t1">Geral</button>
+          <button type="button" class="tribo-tab-btn" data-tab="t2">Avançado</button>
+          <button type="button" class="tribo-tab-btn" data-tab="t3">Avaliação</button>
+        </div>
+        <div data-pane="t1" class="tribo-segment">Conteúdo da aba <strong>Geral</strong> — alternância imediata sem recarregar.</div>
+        <div data-pane="t2" class="tribo-segment" hidden>Conteúdo da aba <strong>Avançado</strong> — parâmetros do kernel e serviços <code>rc.d</code>.</div>
+        <div data-pane="t3" class="tribo-segment" hidden>
+          <div style="margin-bottom:6px">Avalie este aplicativo:</div>
+          <div class="tribo-rating" id="demoRating">
+            <button type="button" class="filled" data-v="1">★</button>
+            <button type="button" class="filled" data-v="2">★</button>
+            <button type="button" class="filled" data-v="3">★</button>
+            <button type="button" class="filled" data-v="4">★</button>
+            <button type="button" data-v="5">★</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tribo-accordion">
+        <details open>
+          <summary>Accordion 1 · Como funciona a Teoria das Cores?</summary>
+          <p style="margin:0;font-size:.86rem">A partir de uma cor semente, o compilador calcula tons harmônicos (primária, secundária, terciária e superfícies) respeitando contraste WCAG AA/AAA.</p>
+        </details>
+        <details>
+          <summary>Accordion 2 · Onde os tokens compilados são salvos?</summary>
+          <p style="margin:0;font-size:.86rem">Em <code>paje-ui/css/tokens.css</code>, aplicados automaticamente em Configurações, Loja, Instalador e novos apps.</p>
+        </details>
+      </div>
+    </div>
+  </fieldset>
+
+  <!-- MODALS NATIVOS -->
+  <dialog id="modalBasic">
+    <h3>Modal Padrão do Tribo OS</h3>
+    <p>Este é um <code>&lt;dialog&gt;</code> nativo estilizado pelo Design System com foco acessível e backdrop desfocado.</p>
+    <div class="ds-row" style="justify-content:flex-end">
+      <button type="button" class="tribo-btn" onclick="this.closest('dialog').close()">Cancelar</button>
+      <button type="button" class="tribo-btn tribo-btn-primary" onclick="this.closest('dialog').close()">Confirmar</button>
+    </div>
+  </dialog>
+
+  <dialog id="modalDanger">
+    <h3>Apagar partição selecionada?</h3>
+    <p>Esta ação removerá todos os dados do disco <code>ada0</code>. Deseja realmente continuar?</p>
+    <div class="ds-row" style="justify-content:flex-end">
+      <button type="button" class="tribo-btn" onclick="this.closest('dialog').close()">Voltar</button>
+      <button type="button" class="tribo-btn tribo-btn-negative" onclick="this.closest('dialog').close();showToast('Ação confirmada no preview.')">Sim, apagar</button>
+    </div>
+  </dialog>
+
+  <dialog id="modalForm">
+    <h3>Novo Serviço Local</h3>
+    <div style="display:grid;gap:10px;margin-bottom:14px">
+      <label class="ds-field"><span class="ds-tag">Nome do serviço</span><input type="text" placeholder="meu-app"></label>
+      <label class="ds-field"><span class="ds-tag">Endereço local</span>
+        <div class="tribo-input-group">
+          <span class="tribo-input-addon">http://127.0.0.1:</span>
+          <input type="number" value="17972">
+        </div>
+      </label>
+    </div>
+    <div class="ds-row" style="justify-content:flex-end">
+      <button type="button" class="tribo-btn" onclick="this.closest('dialog').close()">Fechar</button>
+      <button type="button" class="tribo-btn tribo-btn-primary" onclick="this.closest('dialog').close();showToast('Serviço salvo!')">Salvar</button>
+    </div>
+  </dialog>
+
+  <!-- DRAWER LATERAL -->
+  <div class="ds-drawer-backdrop" id="demoDrawer" onclick="if(event.target===this)this.classList.remove('open')">
+    <aside class="ds-drawer">
+      <div class="ds-row" style="justify-content:space-between">
+        <h3 style="margin:0">Drawer Lateral</h3>
+        <button type="button" class="tribo-btn tribo-btn-ghost tribo-btn-sm" onclick="document.getElementById('demoDrawer').classList.remove('open')">✕</button>
+      </div>
+      <p style="font-size:.86rem">Painel deslizante para filtros, detalhes de pacotes ou menu mobile.</p>
+      <label class="tribo-switch"><input type="checkbox" checked> Mostrar apenas instalados</label>
+      <label class="tribo-switch"><input type="checkbox"> Incluir apps beta</label>
+    </aside>
+  </div>
+
+  <!-- TOASTER CONTAINER EMPILHÁVEL -->
+  <div class="tribo-toaster" id="triboToaster" aria-live="polite"></div>
+
+  <script>
+    document.getElementById('toggleThemeBtn').onclick = () => {
+      const h = document.documentElement;
+      h.dataset.theme = h.dataset.theme === 'dark' ? 'light' : 'dark';
+    };
+
+    window.pushToast = (kind, title, desc) => {
+      const box = document.getElementById('triboToaster');
+      const el = document.createElement('div');
+      el.className = `tribo-toast ${kind || 'info'}`;
+      el.innerHTML = `<div class="tribo-toast-body"><strong>${title}</strong><small>${desc || ''}</small></div>
+        <button type="button" class="tribo-toast-close" aria-label="Fechar">×</button>
+        <div class="tribo-toast-bar"></div>`;
+      el.querySelector('.tribo-toast-close').onclick = () => el.remove();
+      box.append(el);
+      setTimeout(() => { if (el.isConnected) el.remove(); }, 4100);
+    };
+    window.showToast = (msg) => window.pushToast('info', 'Tribo OS', msg);
+
+    // Tabs genéricas (Horizontais e Verticais)
+    document.querySelectorAll('[data-tab-group]').forEach(bar => {
+      const grp = bar.dataset.tabGroup;
+      bar.querySelectorAll('.tribo-tab-btn').forEach(btn => {
+        btn.onclick = () => {
+          bar.querySelectorAll('.tribo-tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+          document.querySelectorAll(`[data-pane-group="${grp}"]`).forEach(p => { p.hidden = p.dataset.pane !== btn.dataset.tab; });
+        };
+      });
+    });
+
+    document.querySelectorAll('#demoTabs .tribo-tab-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('#demoTabs .tribo-tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('[data-pane]').forEach(p => {
+          if (!p.dataset.paneGroup) p.hidden = p.dataset.pane !== btn.dataset.tab;
+        });
+      };
+    });
+
+    document.querySelectorAll('#demoRating button').forEach(btn => {
+      btn.onclick = () => {
+        const val = Number(btn.dataset.v);
+        document.querySelectorAll('#demoRating button').forEach(b => b.classList.toggle('filled', Number(b.dataset.v) <= val));
+      };
+    });
+
+    // Blueprint Node Graph (Drag & Drop + Cabos SVG Bézier Vermelho/Verde/Azul)
+    (function initBlueprint() {
+      const canvas = document.getElementById('bpCanvas');
+      const svg = document.getElementById('bpWires');
+      if (!canvas || !svg) return;
+      const connections = [
+        ['n1:exec_out', 'n3:exec_in', '#ef4444'],
+        ['n3:exec_out', 'n4:exec_in', '#ef4444'],
+        ['n1:cfg_out', 'n3:cfg_in', '#3b82f6'],
+        ['n1:cfg_out', 'n2:obj_in', '#3b82f6'],
+        ['n3:disp_out', 'n4:disp_in', '#3b82f6'],
+        ['n1:bool_out', 'n2:cond_in', '#22c55e'],
+        ['n2:true_out', 'n4:ok_in', '#22c55e'],
+      ];
+
+      function drawWires() {
+        const cr = canvas.getBoundingClientRect();
+        svg.setAttribute('viewBox', `0 0 ${cr.width} ${cr.height}`);
+        svg.innerHTML = '';
+        for (const [fromId, toId, color] of connections) {
+          const a = canvas.querySelector(`[data-pin="${fromId}"]`);
+          const b = canvas.querySelector(`[data-pin="${toId}"]`);
+          if (!a || !b) continue;
+          const ar = a.getBoundingClientRect();
+          const br = b.getBoundingClientRect();
+          const x1 = ar.left + ar.width / 2 - cr.left;
+          const y1 = ar.top + ar.height / 2 - cr.top;
+          const x2 = br.left + br.width / 2 - cr.left;
+          const y2 = br.top + br.height / 2 - cr.top;
+          const dx = Math.max(55, Math.abs(x2 - x1) * 0.55);
+          const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          path.setAttribute('d', `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`);
+          path.setAttribute('fill', 'none');
+          path.setAttribute('stroke', color);
+          path.setAttribute('stroke-width', '2.6');
+          path.setAttribute('stroke-linecap', 'round');
+          svg.append(path);
+        }
+      }
+
+      let drag = null;
+      canvas.querySelectorAll('.tribo-bp-node').forEach(node => {
+        node.addEventListener('pointerdown', (e) => {
+          drag = { node, sx: e.clientX, sy: e.clientY, ox: node.offsetLeft, oy: node.offsetTop };
+          node.setPointerCapture(e.pointerId);
+          node.style.zIndex = 10;
+        });
+        node.addEventListener('pointermove', (e) => {
+          if (!drag || drag.node !== node) return;
+          const nx = Math.max(8, Math.min(canvas.clientWidth - node.offsetWidth - 8, drag.ox + (e.clientX - drag.sx)));
+          const ny = Math.max(8, Math.min(canvas.clientHeight - node.offsetHeight - 8, drag.oy + (e.clientY - drag.sy)));
+          node.style.left = nx + 'px';
+          node.style.top = ny + 'px';
+          drawWires();
+        });
+        const stop = () => { if (drag && drag.node === node) { node.style.zIndex = ''; drag = null; } };
+        node.addEventListener('pointerup', stop);
+        node.addEventListener('pointercancel', stop);
+      });
+
+      window.addEventListener('resize', drawWires);
+      requestAnimationFrame(drawWires);
+    })();
+
+    // Recebe tokens compilados ao vivo do Compilador de Design System (Studio ou Configurações)
+    window.addEventListener('message', (ev) => {
+      if (!ev.data || ev.data.type !== 'tribo-ds-preview') return;
+      if (ev.data.googleFontsImport) {
+        document.getElementById('live-gfonts').href = ev.data.googleFontsImport;
+      }
+      if (ev.data.cssBlock) {
+        const cleaned = ev.data.cssBlock.replace(/@import[^;]+;/g, '');
+        document.getElementById('live-compiled-tokens').textContent = cleaned;
+      }
+      if (ev.data.theme) {
+        document.documentElement.dataset.theme = ev.data.theme;
+      }
+    });
+  </script>
+</body>
+</html>
