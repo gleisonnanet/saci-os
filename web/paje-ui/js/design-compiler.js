@@ -144,18 +144,20 @@ export function generateDesignTokens(cfg) {
   const monoObj = GOOGLE_FONTS_MONO.find(f => f.name === monoName) || GOOGLE_FONTS_MONO[0];
 
   const dockShape = cfg.dockShape || 'perspective';
-  const dockTilt = Number(cfg.dockTilt ?? 28);
+  const dockTilt = Math.max(0, Math.min(58, Number(cfg.dockTilt ?? 28)));
   const dockThickness = Number(cfg.dockThickness ?? 8);
   const dockWidth = Number(cfg.dockWidth ?? 82);
   const dockAnim = cfg.dockAnim || 'none';
+  const dockGradType = cfg.dockGradType || 'linear';
   const dockAngle = Number(cfg.dockAngle ?? 135);
   const dockC1 = cfg.dockC1 || '';
   const dockC2 = cfg.dockC2 || '';
+  const dockC3 = cfg.dockC3 || '';
   const dockOpacity = Number(cfg.dockOpacity ?? 0.78);
   const dockBlur = Number(cfg.dockBlur ?? 18);
   const dockRadius = Number(cfg.dockRadius ?? 18);
   const dockBgImage = (cfg.dockBgImage || '').trim();
-  const cursorStyle = cfg.cursorStyle || 'system';
+  const cursorStyle = cfg.cursorStyle || 'graphite';
   const cursorColor = cfg.cursorColor || seedHex;
   const cursorSize = Number(cfg.cursorSize ?? 32);
   const iconTheme = cfg.iconTheme || 'default';
@@ -248,7 +250,15 @@ export function generateDesignTokens(cfg) {
     const { r, g, b } = hexToRgb(hex);
     return `rgba(${r}, ${g}, ${b}, ${a})`;
   };
-  const dockGrad = `linear-gradient(${dockAngle}deg, ${rgbaHex(finalDockC1, dockAlpha)}, ${rgbaHex(finalDockC2, dockAlpha)})`;
+  const tintAlpha = dockBgImage ? Math.min(0.45, dockAlpha * 0.45) : dockAlpha;
+  const stops = dockC3
+    ? `${rgbaHex(finalDockC1, tintAlpha)}, ${rgbaHex(dockC3, tintAlpha)}, ${rgbaHex(finalDockC2, tintAlpha)}`
+    : `${rgbaHex(finalDockC1, tintAlpha)}, ${rgbaHex(finalDockC2, tintAlpha)}`;
+  const dockGrad = dockGradType === 'radial'
+    ? `radial-gradient(circle at center, ${stops})`
+    : dockGradType === 'conic'
+      ? `conic-gradient(from ${dockAngle}deg at 50% 50%, ${stops}, ${rgbaHex(finalDockC1, tintAlpha)})`
+      : `linear-gradient(${dockAngle}deg, ${stops})`;
   const dockBgCss = dockBgImage ? `${dockGrad}, url('${dockBgImage}') center/cover no-repeat` : dockGrad;
 
   const cssBlock = `/* === TRIBO DESIGN SYSTEM COMPILED BEGIN === */
@@ -335,9 +345,11 @@ export function generateDesignTokens(cfg) {
       dockThickness,
       dockWidth,
       dockAnim,
+      dockGradType,
       dockAngle,
       dockC1: finalDockC1,
       dockC2: finalDockC2,
+      dockC3,
       dockOpacity: dockAlpha,
       dockBlur,
       dockRadius,

@@ -508,10 +508,10 @@ async def set_appearance(request:Request,settings:Appearance):
         state=config()
         previous=state.get('appearance',{})
         def apply_pointer(p):
-            run(sys.executable,'-I',str(HERE/'tribo_cursor_theme.py'),p.get('cursor','system'),
+            run(sys.executable,'-I',str(HERE/'tribo_cursor_theme.py'),p.get('cursor','graphite'),
                 str(p.get('size',32)),p.get('cursorColor','#a477ff'),graphical=True)
         def pointer_key(p):
-            style=p.get('cursor','system')
+            style=p.get('cursor','graphite')
             return style,p.get('size',32),p.get('cursorColor') if style=='custom' else None
         if pointer_key(previous)!=pointer_key(data):
             apply_pointer(data)

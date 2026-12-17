@@ -20,6 +20,8 @@
  * armazenamento local.
  */
 
+import '../components/TriboFilePicker.js';
+
 /** Vazio é a própria origem — o caso normal, servido pelo backend. */
 const CANDIDATES = ['', 'http://localhost:8000', 'http://localhost:8777'];
 const KEY = 'paje_api';

@@ -74,21 +74,35 @@
 
         <div class="card">
           <strong style="font-size:13px;">3. Google Fonts &amp; Bordas</strong>
-          <label class="lbl"><span>Fonte Principal (Sans)</span><select id="fontSans"></select></label>
-          <label class="lbl"><span>Fonte Código (Mono)</span><select id="fontMono"></select></label>
+          <div class="lbl"><span>Fonte Principal (Sans)</span><tribo-font-picker id="fontSans"></tribo-font-picker></div>
+          <div class="lbl"><span>Fonte Código (Mono)</span><tribo-font-picker id="fontMono"></tribo-font-picker></div>
           <label class="lbl"><span>Arredondamento: <strong id="radiusVal">10px</strong></span><input id="radiusSlider" type="range" min="0" max="18" value="10"></label>
         </div>
 
         <div class="card">
-          <strong style="font-size:13px;">4. Dock — Gradiente Angular &amp; Background</strong>
-          <div id="dockPreview" style="height:44px;border-radius:16px;border:1px solid rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;gap:8px;">
-            <span style="width:24px;height:24px;border-radius:6px;background:rgba(255,255,255,.22)"></span>
-            <span style="width:24px;height:24px;border-radius:6px;background:rgba(255,255,255,.22)"></span>
-            <span style="width:24px;height:24px;border-radius:6px;background:rgba(255,255,255,.22)"></span>
+          <strong style="font-size:13px;">4. Dock — Degradê (Linear/Radial/Cônico) &amp; Background</strong>
+          <div style="position:relative;min-height:76px;display:flex;align-items:flex-end;justify-content:center;perspective:460px;padding:12px 6px 10px;">
+            <div style="position:relative;width:92%;display:flex;align-items:flex-end;justify-content:center;">
+              <div id="dockPreview" style="position:absolute;inset:auto 0 0 0;height:42px;border-radius:16px;border:1px solid rgba(255,255,255,.18);transform-origin:bottom center;transform:rotateX(28deg);z-index:1;"></div>
+              <div style="position:relative;z-index:3;display:flex;align-items:center;justify-content:center;gap:10px;padding:4px 10px 10px;">
+                <span style="width:28px;height:28px;border-radius:8px;background:rgba(15,23,42,.78);border:1px solid rgba(255,255,255,.22);display:grid;place-items:center;font-size:13px;">▣</span>
+                <span style="width:28px;height:28px;border-radius:8px;background:rgba(15,23,42,.78);border:1px solid rgba(255,255,255,.22);display:grid;place-items:center;font-size:13px;">⚙</span>
+                <span style="width:28px;height:28px;border-radius:8px;background:rgba(15,23,42,.78);border:1px solid rgba(255,255,255,.22);display:grid;place-items:center;font-size:13px;">▤</span>
+                <span style="width:28px;height:28px;border-radius:8px;background:rgba(15,23,42,.78);border:1px solid rgba(255,255,255,.22);display:grid;place-items:center;font-size:13px;">⚡</span>
+              </div>
+            </div>
           </div>
-          <div class="grid2">
-            <label class="lbl"><span>Cor Inicial</span><input id="dockC1" type="color" value="#1e2433" style="width:100%;height:30px;"></label>
-            <label class="lbl"><span>Cor Final</span><input id="dockC2" type="color" value="#2a3347" style="width:100%;height:30px;"></label>
+          <label class="lbl"><span>Tipo de Degradê</span>
+            <select id="dockGradType">
+              <option value="linear">Linear (Horizontal / Vertical / Angular)</option>
+              <option value="radial">Radial / Circular</option>
+              <option value="conic">Cônico / Radiano (360°)</option>
+            </select>
+          </label>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
+            <label class="lbl"><span>Cor 1</span><input id="dockC1" type="color" value="#1e2433" style="width:100%;height:30px;"></label>
+            <label class="lbl"><span>Cor 2</span><input id="dockC2" type="color" value="#2a3347" style="width:100%;height:30px;"></label>
+            <label class="lbl"><span><input id="dockC3On" type="checkbox" style="width:13px;height:13px;vertical-align:middle;margin-right:3px;">Cor 3</span><input id="dockC3" type="color" value="#3b82f6" style="width:100%;height:30px;"></label>
           </div>
           <label class="lbl"><span>Ângulo: <strong id="dockAngleVal">135°</strong></span><input id="dockAngle" type="range" min="0" max="360" step="5" value="135"></label>
           <div class="grid2">
@@ -108,11 +122,11 @@
             <div id="cursorPreview" style="width:44px;height:44px;border-radius:8px;border:1px solid var(--paje-color-border);display:grid;place-items:center;"></div>
             <div style="flex:1;display:grid;gap:6px;">
               <select id="cursorStyle">
-                <option value="system">Sistema (Padrão)</option>
-                <option value="graphite">Grafite</option>
+                <option value="graphite" selected>Grafite (Padrão Tribo OS)</option>
                 <option value="snow">Neve</option>
                 <option value="lagoon">Lagoa</option>
                 <option value="amber">Âmbar</option>
+                <option value="system">Sistema (Xorg)</option>
                 <option value="custom">Personalizado</option>
               </select>
               <div class="row">
@@ -138,20 +152,22 @@
       GOOGLE_FONTS_SANS, GOOGLE_FONTS_MONO, HARMONY_MODES, SEED_PRESETS,
       isHarmoniousAccent, generateDesignTokens
     } from '/paje-ui/js/design-compiler.js';
+    import '/paje-ui/js/components/TriboFontPicker.js';
+    import '/paje-ui/js/components/TriboFilePicker.js';
 
     const state = {
       seed: '#E67E22', harmony: 'tonal_spot', radius: 10, fontSans: 'Inter', fontMono: 'JetBrains Mono',
-      accentOverride: '', theme: 'dark', dockAngle: 135, dockC1: '#1e2433', dockC2: '#2a3347',
+      accentOverride: '', theme: 'dark', dockGradType: 'linear', dockAngle: 135, dockC1: '#1e2433', dockC2: '#2a3347', dockC3: '',
       dockOpacity: 0.78, dockBlur: 18, dockRadius: 18, dockBgImage: '',
-      cursorStyle: 'system', cursorColor: '#E67E22', cursorSize: 32, iconTheme: 'default'
+      cursorStyle: 'graphite', cursorColor: '#E67E22', cursorSize: 32, iconTheme: 'default'
     };
 
     const $ = id => document.getElementById(id);
     const frame = $('dsFrame');
 
     HARMONY_MODES.forEach(m => $('harmonySel').add(new Option(m.label, m.id)));
-    GOOGLE_FONTS_SANS.forEach(f => $('fontSans').add(new Option(f.name, f.name)));
-    GOOGLE_FONTS_MONO.forEach(f => $('fontMono').add(new Option(f.name, f.name)));
+    if ($('fontSans').setFonts) $('fontSans').setFonts(GOOGLE_FONTS_SANS);
+    if ($('fontMono').setFonts) $('fontMono').setFonts(GOOGLE_FONTS_MONO);
     SEED_PRESETS.forEach(p => {
       const b = document.createElement('button');
       b.type = 'button'; b.title = p.name;
@@ -196,8 +212,11 @@
       $('wcagBadge').textContent = `WCAG ${minR >= 7 ? 'AAA' : 'AA'} (${minR}:1)`;
 
       // Dock preview
+      $('dockGradType').value = state.dockGradType || 'linear';
       $('dockC1').value = state.dockC1;
       $('dockC2').value = state.dockC2;
+      $('dockC3On').checked = !!state.dockC3;
+      if (state.dockC3) $('dockC3').value = state.dockC3;
       $('dockAngle').value = state.dockAngle;
       $('dockOp').value = Math.round(state.dockOpacity * 100);
       $('dockBlur').value = state.dockBlur;
@@ -207,7 +226,15 @@
       $('dockBlurVal').textContent = `${state.dockBlur}px`;
       $('dockRadVal').textContent = `${state.dockRadius}px`;
       const h2r = (h, a) => { const n = parseInt(h.replace('#', ''), 16); return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`; };
-      const g = `linear-gradient(${state.dockAngle}deg, ${h2r(state.dockC1, state.dockOpacity)}, ${h2r(state.dockC2, state.dockOpacity)})`;
+      const ta = state.dockBgImage ? Math.min(0.45, state.dockOpacity * 0.45) : state.dockOpacity;
+      const st = state.dockC3
+        ? `${h2r(state.dockC1, ta)}, ${h2r(state.dockC3, ta)}, ${h2r(state.dockC2, ta)}`
+        : `${h2r(state.dockC1, ta)}, ${h2r(state.dockC2, ta)}`;
+      const g = state.dockGradType === 'radial'
+        ? `radial-gradient(circle at center, ${st})`
+        : state.dockGradType === 'conic'
+          ? `conic-gradient(from ${state.dockAngle}deg at 50% 50%, ${st}, ${h2r(state.dockC1, ta)})`
+          : `linear-gradient(${state.dockAngle}deg, ${st})`;
       $('dockPreview').style.background = state.dockBgImage ? `${g}, url('${state.dockBgImage}') center/cover no-repeat` : g;
       $('dockPreview').style.backdropFilter = `blur(${state.dockBlur}px)`;
       $('dockPreview').style.borderRadius = `${state.dockRadius}px`;
@@ -235,8 +262,11 @@
     $('fontSans').onchange = () => { state.fontSans = $('fontSans').value; sync(); };
     $('fontMono').onchange = () => { state.fontMono = $('fontMono').value; sync(); };
     $('radiusSlider').oninput = () => { state.radius = Number($('radiusSlider').value); sync(); };
+    $('dockGradType').onchange = () => { state.dockGradType = $('dockGradType').value; sync(); };
     $('dockC1').oninput = () => { state.dockC1 = $('dockC1').value; sync(); };
     $('dockC2').oninput = () => { state.dockC2 = $('dockC2').value; sync(); };
+    $('dockC3On').onchange = () => { state.dockC3 = $('dockC3On').checked ? $('dockC3').value : ''; sync(); };
+    $('dockC3').oninput = () => { $('dockC3On').checked = true; state.dockC3 = $('dockC3').value; sync(); };
     $('dockAngle').oninput = () => { state.dockAngle = Number($('dockAngle').value); sync(); };
     $('dockOp').oninput = () => { state.dockOpacity = Number($('dockOp').value) / 100; sync(); };
     $('dockBlur').oninput = () => { state.dockBlur = Number($('dockBlur').value); sync(); };
@@ -244,9 +274,14 @@
     $('dockBgClear').onclick = () => { state.dockBgImage = ''; sync(); };
     $('dockBgFile').onchange = async () => {
       const f = $('dockBgFile').files[0]; if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => { state.dockBgImage = String(reader.result || ''); sync(); };
+      reader.readAsDataURL(f);
       const fd = new FormData(); fd.append('file', f);
-      const r = await fetch('/api/design-system/dock-bg', { method: 'POST', body: fd });
-      if (r.ok) { const d = await r.json(); state.dockBgImage = d.url; sync(); }
+      try {
+        const r = await fetch('/api/design-system/dock-bg', { method: 'POST', body: fd });
+        if (r.ok) { const d = await r.json(); state.dockBgImage = `${d.url}?t=${Date.now()}`; sync(); }
+      } catch {}
     };
     $('cursorStyle').onchange = () => { state.cursorStyle = $('cursorStyle').value; sync(); };
     $('cursorColor').oninput = () => { state.cursorStyle = 'custom'; state.cursorColor = $('cursorColor').value; sync(); };

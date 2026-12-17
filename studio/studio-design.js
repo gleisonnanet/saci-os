@@ -6,6 +6,8 @@ import {
   isHarmoniousAccent,
   generateDesignTokens,
 } from '/paje-ui/js/design-compiler.js';
+import '/paje-ui/js/components/TriboFontPicker.js';
+import '/paje-ui/js/components/TriboFilePicker.js';
 
 const toastEl = document.getElementById('st-toast');
 function showToast(msg) {
@@ -29,14 +31,16 @@ const state = {
   dockThickness: 8,
   dockWidth: 82,
   dockAnim: 'none',
+  dockGradType: 'linear',
   dockAngle: 135,
   dockC1: '#1e2433',
   dockC2: '#2a3347',
+  dockC3: '',
   dockOpacity: 0.78,
   dockBlur: 18,
   dockRadius: 18,
   dockBgImage: '',
-  cursorStyle: 'system',
+  cursorStyle: 'graphite',
   cursorColor: '#E67E22',
   cursorSize: 32,
   iconTheme: 'default',
@@ -71,11 +75,8 @@ function populateSelects() {
   harmonySel.innerHTML = '';
   for (const m of HARMONY_MODES) harmonySel.add(new Option(m.label, m.id));
 
-  fontSansSel.innerHTML = '';
-  for (const f of GOOGLE_FONTS_SANS) fontSansSel.add(new Option(f.name, f.name));
-
-  fontMonoSel.innerHTML = '';
-  for (const f of GOOGLE_FONTS_MONO) fontMonoSel.add(new Option(f.name, f.name));
+  if (fontSansSel?.setFonts) fontSansSel.setFonts(GOOGLE_FONTS_SANS);
+  if (fontMonoSel?.setFonts) fontMonoSel.setFonts(GOOGLE_FONTS_MONO);
 
   seedPresetsBox.innerHTML = '';
   for (const p of SEED_PRESETS) {
@@ -234,18 +235,36 @@ function updateDockAndCursorPreview() {
     setTxt('ds-dock-blur-val', `${state.dockBlur}px`);
     setTxt('ds-dock-rad-val', `${state.dockRadius}px`);
 
+    const dockWrap = document.getElementById('ds-dock-wrap');
+    const gradTypeEl = document.getElementById('ds-dock-grad-type');
+    const c3El = document.getElementById('ds-dock-c3');
+    const c3OnEl = document.getElementById('ds-dock-c3-on');
+    if (gradTypeEl) gradTypeEl.value = state.dockGradType || 'linear';
+    if (c3OnEl) c3OnEl.checked = !!state.dockC3;
+    if (c3El && state.dockC3) c3El.value = state.dockC3;
+
     const hexToRgba = (h, a) => {
       const m = h.replace('#', '');
       const n = parseInt(m.length === 3 ? m.split('').map(x => x + x).join('') : m, 16);
       return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
     };
-    const grad = `linear-gradient(${state.dockAngle}deg, ${hexToRgba(c1.value, state.dockOpacity)}, ${hexToRgba(c2.value, state.dockOpacity)})`;
+    const tintAlpha = state.dockBgImage ? Math.min(0.45, state.dockOpacity * 0.45) : state.dockOpacity;
+    const stops = state.dockC3
+      ? `${hexToRgba(c1.value, tintAlpha)}, ${hexToRgba(state.dockC3, tintAlpha)}, ${hexToRgba(c2.value, tintAlpha)}`
+      : `${hexToRgba(c1.value, tintAlpha)}, ${hexToRgba(c2.value, tintAlpha)}`;
+    const grad = state.dockGradType === 'radial'
+      ? `radial-gradient(circle at center, ${stops})`
+      : state.dockGradType === 'conic'
+        ? `conic-gradient(from ${state.dockAngle}deg at 50% 50%, ${stops}, ${hexToRgba(c1.value, tintAlpha)})`
+        : `linear-gradient(${state.dockAngle}deg, ${stops})`;
     dockPrev.style.background = state.dockBgImage ? `${grad}, url('${state.dockBgImage}') center/cover no-repeat` : grad;
     dockPrev.style.backdropFilter = `blur(${state.dockBlur}px)`;
-    dockPrev.style.width = state.dockShape === 'full' ? '100%' : `${state.dockWidth}%`;
+    if (dockWrap) dockWrap.style.width = state.dockShape === 'full' ? '100%' : `${state.dockWidth}%`;
+    dockPrev.style.width = '100%';
     dockPrev.style.borderRadius = state.dockShape === 'pill' ? '999px' : state.dockShape === 'full' ? '4px' : `${state.dockRadius}px`;
-    dockPrev.style.transform = state.dockShape === 'perspective' ? `rotateX(${state.dockTilt}deg)` : 'none';
-    dockPrev.style.paddingBottom = `${8 + (state.dockShape === 'perspective' ? state.dockThickness : 0)}px`;
+    const safeTilt = Math.max(0, Math.min(55, Number(state.dockTilt || 0)));
+    dockPrev.style.transform = state.dockShape === 'perspective' ? `rotateX(${safeTilt}deg)` : 'none';
+    dockPrev.style.height = `${40 + (state.dockShape === 'perspective' ? state.dockThickness : 0)}px`;
     if (dockLip) {
       dockLip.style.height = state.dockShape === 'perspective' ? `${state.dockThickness}px` : '0px';
       dockLip.style.display = state.dockShape === 'perspective' && state.dockThickness > 0 ? 'block' : 'none';
@@ -435,8 +454,11 @@ async function init() {
   const dockTilt = document.getElementById('ds-dock-tilt');
   const dockThick = document.getElementById('ds-dock-thickness');
   const dockWidth = document.getElementById('ds-dock-width');
+  const dockGradType = document.getElementById('ds-dock-grad-type');
   const dockC1 = document.getElementById('ds-dock-c1');
   const dockC2 = document.getElementById('ds-dock-c2');
+  const dockC3 = document.getElementById('ds-dock-c3');
+  const dockC3On = document.getElementById('ds-dock-c3-on');
   const dockAng = document.getElementById('ds-dock-angle');
   const dockOp = document.getElementById('ds-dock-opacity');
   const dockBl = document.getElementById('ds-dock-blur');
@@ -446,11 +468,14 @@ async function init() {
   if (dockC1) {
     if (dockShape) dockShape.onchange = () => { state.dockShape = dockShape.value; syncAndPreview(); };
     if (dockAnim) dockAnim.onchange = () => { state.dockAnim = dockAnim.value; syncAndPreview(); };
+    if (dockGradType) dockGradType.onchange = () => { state.dockGradType = dockGradType.value; syncAndPreview(); };
     if (dockTilt) dockTilt.oninput = () => { state.dockTilt = Number(dockTilt.value); syncAndPreview(); };
     if (dockThick) dockThick.oninput = () => { state.dockThickness = Number(dockThick.value); syncAndPreview(); };
     if (dockWidth) dockWidth.oninput = () => { state.dockWidth = Number(dockWidth.value); syncAndPreview(); };
     dockC1.oninput = () => { state.dockC1 = dockC1.value; syncAndPreview(); };
     dockC2.oninput = () => { state.dockC2 = dockC2.value; syncAndPreview(); };
+    if (dockC3On) dockC3On.onchange = () => { state.dockC3 = dockC3On.checked ? (dockC3?.value || '#3b82f6') : ''; syncAndPreview(); };
+    if (dockC3) dockC3.oninput = () => { if (dockC3On) dockC3On.checked = true; state.dockC3 = dockC3.value; syncAndPreview(); };
     dockAng.oninput = () => { state.dockAngle = Number(dockAng.value); syncAndPreview(); };
     dockOp.oninput = () => { state.dockOpacity = Number(dockOp.value) / 100; syncAndPreview(); };
     dockBl.oninput = () => { state.dockBlur = Number(dockBl.value); syncAndPreview(); };
@@ -458,15 +483,21 @@ async function init() {
     dockBgFile.onchange = async () => {
       const f = dockBgFile.files[0];
       if (!f) return;
+      // Prévia imediata via DataURL + upload persistente com cache-bust
+      const reader = new FileReader();
+      reader.onload = () => { state.dockBgImage = String(reader.result || ''); syncAndPreview(); };
+      reader.readAsDataURL(f);
       const fd = new FormData();
       fd.append('file', f);
-      const r = await fetch('/api/design-system/dock-bg', { method: 'POST', body: fd });
-      if (r.ok) {
-        const d = await r.json();
-        state.dockBgImage = d.url;
-        showToast('Imagem de fundo do Dock carregada!');
-        syncAndPreview();
-      }
+      try {
+        const r = await fetch('/api/design-system/dock-bg', { method: 'POST', body: fd });
+        if (r.ok) {
+          const d = await r.json();
+          state.dockBgImage = `${d.url}?t=${Date.now()}`;
+          showToast('Imagem de fundo do Dock aplicada!');
+          syncAndPreview();
+        }
+      } catch {}
     };
     dockBgClear.onclick = () => { state.dockBgImage = ''; syncAndPreview(); };
   }

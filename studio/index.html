@@ -141,14 +141,14 @@
 
               <div class="st-card" style="padding:12px;">
                 <strong style="display:block;margin-bottom:6px;font-size:13px;">4. Tipografia (Google Fonts) &amp; Geometria</strong>
-                <label class="st-field" style="margin-bottom:8px;">
+                <div class="st-field" style="margin-bottom:8px;">
                   <span>Fonte Principal (Sans)</span>
-                  <select id="ds-font-sans" class="st-select"></select>
-                </label>
-                <label class="st-field" style="margin-bottom:8px;">
+                  <tribo-font-picker id="ds-font-sans"></tribo-font-picker>
+                </div>
+                <div class="st-field" style="margin-bottom:8px;">
                   <span>Fonte Código (Mono)</span>
-                  <select id="ds-font-mono" class="st-select"></select>
-                </label>
+                  <tribo-font-picker id="ds-font-mono"></tribo-font-picker>
+                </div>
                 <label class="st-field">
                   <span>Arredondamento de Bordas: <strong id="ds-radius-val">10px</strong></span>
                   <input id="ds-radius" type="range" min="0" max="18" step="1" value="10">
@@ -158,16 +158,18 @@
               <!-- 5. DOCK: PERSPECTIVA 3D + ESPESSURA + LARGURA + GRADIENTE + ANIMAÇÃO INTERNA -->
               <div class="st-card" style="padding:12px;">
                 <strong style="display:block;margin-bottom:8px;font-size:13px;">5. Dock — Perspectiva 3D, Formato &amp; Animação Interna</strong>
-                <div class="tribo-dock-stage" style="margin-bottom:10px;">
-                  <div id="ds-dock-preview" class="tribo-dock-bar">
-                    <div id="ds-dock-anim-layer" class="dock-anim-layer"></div>
-                    <div class="dock-icons">
-                      <span class="dock-ico">▣</span>
-                      <span class="dock-ico">⚙</span>
-                      <span class="dock-ico">▤</span>
-                      <span class="dock-ico">⚡</span>
+                <div class="tribo-dock-stage" style="margin-bottom:10px;position:relative;min-height:86px;display:flex;align-items:flex-end;justify-content:center;perspective:480px;overflow:visible;padding:18px 8px 14px;">
+                  <div id="ds-dock-wrap" style="position:relative;width:82%;display:flex;align-items:flex-end;justify-content:center;">
+                    <div id="ds-dock-preview" class="tribo-dock-bar" style="position:absolute;inset:auto 0 0 0;height:44px;transform-origin:bottom center;overflow:hidden;border:1px solid rgba(255,255,255,.18);z-index:1;">
+                      <div id="ds-dock-anim-layer" class="dock-anim-layer"></div>
+                      <div id="ds-dock-lip" class="dock-front-lip"></div>
                     </div>
-                    <div id="ds-dock-lip" class="dock-front-lip"></div>
+                    <div class="dock-icons" style="position:relative;z-index:3;display:flex;align-items:center;justify-content:center;gap:12px;padding:6px 14px 12px;transform:none !important;">
+                      <span class="dock-ico" style="width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:rgba(15,23,42,.78);border:1px solid rgba(255,255,255,.22);box-shadow:0 6px 14px rgba(0,0,0,.45);font-size:16px;">▣</span>
+                      <span class="dock-ico" style="width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:rgba(15,23,42,.78);border:1px solid rgba(255,255,255,.22);box-shadow:0 6px 14px rgba(0,0,0,.45);font-size:16px;">⚙</span>
+                      <span class="dock-ico" style="width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:rgba(15,23,42,.78);border:1px solid rgba(255,255,255,.22);box-shadow:0 6px 14px rgba(0,0,0,.45);font-size:16px;">▤</span>
+                      <span class="dock-ico" style="width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:rgba(15,23,42,.78);border:1px solid rgba(255,255,255,.22);box-shadow:0 6px 14px rgba(0,0,0,.45);font-size:16px;">⚡</span>
+                    </div>
                   </div>
                 </div>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
@@ -192,19 +194,28 @@
                   </label>
                 </div>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-                  <label class="st-field"><span>Inclinação 3D: <strong id="ds-dock-tilt-val">28°</strong></span><input id="ds-dock-tilt" type="range" min="0" max="60" value="28"></label>
+                  <label class="st-field"><span>Inclinação 3D: <strong id="ds-dock-tilt-val">28°</strong></span><input id="ds-dock-tilt" type="range" min="0" max="55" value="28"></label>
                   <label class="st-field"><span>Espessura Base: <strong id="ds-dock-thick-val">8px</strong></span><input id="ds-dock-thickness" type="range" min="0" max="24" value="8"></label>
                 </div>
                 <label class="st-field" style="margin-bottom:8px;">
                   <span>Largura da Barra: <strong id="ds-dock-width-val">82%</strong></span>
                   <input id="ds-dock-width" type="range" min="45" max="100" value="82">
                 </label>
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-                  <label class="st-field"><span>Cor Inicial</span><input id="ds-dock-c1" type="color" value="#1e2433" style="width:100%;height:30px;padding:2px;"></label>
-                  <label class="st-field"><span>Cor Final</span><input id="ds-dock-c2" type="color" value="#2a3347" style="width:100%;height:30px;padding:2px;"></label>
+                <label class="st-field" style="margin-bottom:8px;">
+                  <span>Tipo de Degradê (Estilo Inkscape)</span>
+                  <select id="ds-dock-grad-type" class="st-select">
+                    <option value="linear">Linear (Horizontal / Vertical / Angular)</option>
+                    <option value="radial">Radial / Circular</option>
+                    <option value="conic">Cônico / Radiano (360°)</option>
+                  </select>
+                </label>
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px;">
+                  <label class="st-field"><span>Cor 1</span><input id="ds-dock-c1" type="color" value="#1e2433" style="width:100%;height:30px;padding:2px;"></label>
+                  <label class="st-field"><span>Cor 2</span><input id="ds-dock-c2" type="color" value="#2a3347" style="width:100%;height:30px;padding:2px;"></label>
+                  <label class="st-field"><span><input id="ds-dock-c3-on" type="checkbox" style="width:13px;height:13px;vertical-align:middle;margin-right:3px;">Cor 3</span><input id="ds-dock-c3" type="color" value="#3b82f6" style="width:100%;height:30px;padding:2px;"></label>
                 </div>
                 <label class="st-field" style="margin-bottom:6px;">
-                  <span>Ângulo do Gradiente: <strong id="ds-dock-angle-val">135°</strong></span>
+                  <span>Ângulo / Rotação: <strong id="ds-dock-angle-val">135°</strong></span>
                   <input id="ds-dock-angle" type="range" min="0" max="360" step="5" value="135">
                 </label>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
@@ -228,11 +239,11 @@
                   <div id="ds-cursor-preview" style="width:46px;height:46px;border-radius:8px;border:1px solid #334155;display:grid;place-items:center;background:#0f172a;"></div>
                   <div style="flex:1;display:grid;gap:6px;">
                     <select id="ds-cursor-style" class="st-select">
-                      <option value="system">Sistema (Padrão)</option>
-                      <option value="graphite">Grafite</option>
+                      <option value="graphite" selected>Grafite (Padrão Tribo OS)</option>
                       <option value="snow">Neve</option>
                       <option value="lagoon">Lagoa</option>
                       <option value="amber">Âmbar</option>
+                      <option value="system">Sistema (Xorg)</option>
                       <option value="custom">Cor Personalizada</option>
                     </select>
                     <div class="st-row" style="gap:6px;">

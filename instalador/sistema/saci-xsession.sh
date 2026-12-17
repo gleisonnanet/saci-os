@@ -141,6 +141,8 @@ set -- /usr/bin/env \
     XDG_DATA_HOME="$session_home/.local/share" \
     XDG_STATE_HOME="$session_home/.local/state" \
     WORKSPACE="$workspace" \
+    XCURSOR_THEME=Tribo-graphite \
+    XCURSOR_SIZE=32 \
     FONTCONFIG_FILE=/usr/local/etc/fonts/fonts.conf \
     FONTCONFIG_PATH=/usr/local/etc/fonts
 [ -n "${DISPLAY:-}" ] && set -- "$@" "DISPLAY=$DISPLAY"

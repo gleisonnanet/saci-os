@@ -1362,3 +1362,65 @@ def vm_reset_disk():
         VM_OVMF_VARS.unlink(missing_ok=True)
         _ensure_vm_disk(80)
     return {"ok": True, "disk_path": str(VM_DISK), "size_gb": 80}
+
+
+def _studio_workspace_root() -> Path:
+    ws = Path.home() / "Workspace"
+    return ws if ws.is_dir() else Path.home()
+
+
+def _studio_workspace_resolve(rel: str) -> Path:
+    root = _studio_workspace_root().resolve()
+    clean = str(rel or "").strip().lstrip("/")
+    target = (root / clean).resolve() if clean else root
+    if target != root and root not in target.parents:
+        raise HTTPException(403, "Caminho fora do Workspace.")
+    return target
+
+
+@app.get("/api/studio/workspace/pastas")
+def studio_workspace_list(path: str = ""):
+    target = _studio_workspace_resolve(path)
+    if not target.is_dir():
+        target = _studio_workspace_root().resolve()
+    root = _studio_workspace_root().resolve()
+    rows = []
+    try:
+        for child in sorted(target.iterdir(), key=lambda p: (not p.is_dir(), p.name.lower())):
+            if child.name.startswith("."):
+                continue
+            try:
+                st = child.stat()
+            except OSError:
+                continue
+            rel = str(child.resolve().relative_to(root)).replace("\\", "/")
+            rows.append({
+                "name": child.name,
+                "path": rel,
+                "type": "dir" if child.is_dir() else "file",
+                "size": 0 if child.is_dir() else st.st_size,
+                "mtime": "",
+            })
+    except OSError as exc:
+        raise HTTPException(500, str(exc))
+    return rows
+
+
+@app.get("/api/studio/workspace/conteudo")
+def studio_workspace_content(path: str):
+    import base64
+    import mimetypes
+    target = _studio_workspace_resolve(path)
+    if not target.is_file():
+        raise HTTPException(404, "Arquivo não encontrado.")
+    if target.stat().st_size > 8 * 1024 * 1024:
+        raise HTTPException(413, "Arquivo excede 8 MiB.")
+    raw = target.read_bytes()
+    mime, _ = mimetypes.guess_type(target.name)
+    if mime and (mime.startswith("image/") or mime.startswith("video/") or mime.startswith("audio/") or mime == "application/pdf"):
+        return {"src": f"data:{mime};base64,{base64.b64encode(raw).decode('ascii')}", "content": ""}
+    try:
+        return {"content": raw.decode("utf-8"), "src": None}
+    except UnicodeDecodeError:
+        m = mime or "application/octet-stream"
+        return {"src": f"data:{m};base64,{base64.b64encode(raw).decode('ascii')}", "content": ""}

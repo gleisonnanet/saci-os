@@ -1,4 +1,4 @@
-export const defaults=()=>({theme:'dark',palettes:{},icons:'original',iconSize:48,cursor:'system',size:32,radius:'native',spacing:'native'})
+export const defaults=()=>({theme:'dark',palettes:{},icons:'original',iconSize:48,cursor:'graphite',size:32,radius:'native',spacing:'native'})
 export const pointers={graphite:['#242424','#ffffff'],snow:['#ffffff','#152032'],lagoon:['#37dfcc','#082438'],amber:['#ffad42','#321611']}
 export const cursorAliases={
  default:'left_ptr arrow top_left_arrow',pointer:'hand1 hand2 hand link',grab:'openhand open_hand',grabbing:'closedhand closed_hand',

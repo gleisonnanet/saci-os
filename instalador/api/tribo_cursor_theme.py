@@ -43,10 +43,10 @@ def install(home, style, size, resources, color=None):
         raise ValueError('cursor color')
     config=home/'.config/gtk-3.0/settings.ini'
     if not config.exists():
-        raise ValueError('missing GTK profile')
+        write(config, b'[Settings]\n')
     text=config.read_text()
     if '[Settings]' not in text:
-        raise ValueError('missing GTK settings')
+        text = '[Settings]\n' + text
     theme='Tribo-'+style
     settings=''
     if style!='system':
@@ -62,6 +62,13 @@ def install(home, style, size, resources, color=None):
             for name in group:
                 write(folder/'cursors'/name,data)
         write(folder/'index.theme',f'[Icon Theme]\nName={theme}\nInherits=Adwaita\n'.encode())
+        # Propaga o tema para TODO o X11 (apps nativos, Qt, Electron, terminal e janela raiz)
+        write(home/'.icons/default/index.theme',f'[Icon Theme]\nInherits={theme}\n'.encode())
+        xres = home/'.Xresources'
+        old_xres = xres.read_text() if xres.is_file() else ''
+        kept = [ln for ln in old_xres.splitlines() if not ln.strip().startswith(('Xcursor.theme:', 'Xcursor.size:'))]
+        kept.extend([f'Xcursor.theme: {theme}', f'Xcursor.size: {size}'])
+        write(xres, ('\n'.join(kept).strip() + '\n').encode())
         settings=f'gtk-cursor-theme-name={theme}\ngtk-cursor-theme-size={size}\n'
     backup=home/'.config/tribo/previous-cursor'
     lines=text.splitlines(keepends=True)
