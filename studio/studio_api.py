@@ -1300,9 +1300,11 @@ class VmStartReq(BaseModel):
 @app.post("/api/studio/vm/start")
 def vm_start(req: VmStartReq):
     global VM_PROC
-    iso = BUILDER_DIR / "saidas" / "saci.iso"
+    iso = BUILDER_DIR / "saidas" / "tribo-os.iso"
+    if not iso.is_file():
+        iso = BUILDER_DIR / "saidas" / "saci.iso"
     if req.mode == "iso" and not iso.is_file():
-        raise HTTPException(404, "saci.iso ainda não foi gerada. Gere a ISO primeiro.")
+        raise HTTPException(404, "tribo-os.iso ainda não foi gerada. Gere a ISO primeiro.")
     with VM_LOCK:
         if VM_PROC is not None and VM_PROC.poll() is None:
             raise HTTPException(409, "A VM QEMU já está em execução.")
