@@ -1319,7 +1319,7 @@ def vm_start(req: VmStartReq):
             "-vga", "virtio",
             "-display", "gtk,gl=off",
             "-drive", f"file={VM_DISK},if=virtio,format=qcow2",
-            "-netdev", "user,id=net0,hostfwd=tcp:127.0.0.1:18000-:8000",
+            "-netdev", "user,id=net0,hostfwd=tcp:127.0.0.1:18000-:8000,hostfwd=tcp:127.0.0.1:18443-:8443,hostfwd=tcp:127.0.0.1:18022-:22",
             "-device", "virtio-net-pci,netdev=net0",
             "-usb", "-device", "usb-tablet",
         ]
