@@ -6,7 +6,7 @@
 import { Store } from '../../../../paje-ui/js/core/Store.js';
 
 const PREFS_KEY = 'paje_desktop_prefs';
-const PERSISTED = ['wallpaper', 'animatedWallpaper', 'animatedWallpaperMode', 'animatedWallpaperIdleSec', 'theme','dockPosition','dockAlign','dockStyle','dockCustom','dockScale','dockCompact','dockAutohide','dockMagnify','dockPinned','dockPinnedVersion'];
+const PERSISTED = ['wallpaper', 'animatedWallpaper', 'animatedWallpaperMode', 'animatedWallpaperIdleSec', 'theme','dockPosition','dockAlign','dockStyle','dockCustom','dockPresets','dockScale','dockCompact','dockAutohide','dockMagnify','dockPinned','dockPinnedVersion'];
 
 export const WALLPAPERS = [
   { id: 'saci', label: 'Tribo OS', file: 'wallpaper.png' },
@@ -26,7 +26,8 @@ const DEFAULTS = {
   animatedWallpaperIdleSec: 60,
   theme: 'dark',
   dockPosition:'bottom', dockAlign:'center', dockStyle:'glass',
-  dockCustom: { gradType: 'linear', c1: '#1e2433', c2: '#2a3347', c3: '', angle: 135, opacity: 0.78, blur: 18, radius: 18, tilt: 0, bgImage: '' },
+  dockCustom: { gradType: 'linear', c1: '#1e2433', c2: '#2a3347', c3: '', angle: 135, opacity: 0.78, blur: 18, radius: 18, tilt: 0, thickness: 6, bgImage: '' },
+  dockPresets: [],
   dockScale:48, dockCompact:true, dockAutohide:false, dockMagnify:true,
   dockPinned:['web-saci','terminal','externo-firefox','web-discos','loja'], dockPinnedVersion:1,
   launcherOpen: false,
@@ -58,6 +59,17 @@ class DesktopStateStore extends Store {
   constructor() {
     super(loadPrefs());
     this.subscribe(() => this.persist());
+    if (typeof window !== 'undefined') {
+      window.addEventListener('storage', (evt) => {
+        if (evt.key !== PREFS_KEY || !evt.newValue) return;
+        const fresh = loadPrefs();
+        for (const key of PERSISTED) {
+          if (JSON.stringify(this.state[key]) !== JSON.stringify(fresh[key])) {
+            this.state[key] = fresh[key];
+          }
+        }
+      });
+    }
   }
 
   get(key) {

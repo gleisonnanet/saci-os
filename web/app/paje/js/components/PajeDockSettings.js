@@ -41,6 +41,11 @@ class PajeDockSettings extends HTMLElement {
               <label class="paje-btn" style="flex:1;cursor:pointer;text-align:center;font-size:12px;">Imagem de Fundo (Workspace)<input type="file" accept="image/*" data-dc-bg hidden></label>
               <button type="button" class="paje-btn" data-dc-bg-clear style="font-size:12px;">Limpar</button>
             </div>
+            <div style="display:flex;gap:8px;align-items:center;padding-top:6px;border-top:1px solid var(--paje-color-border,rgba(255,255,255,.1));">
+              <input type="text" class="paje-input" data-dc-preset-name placeholder="Nome do novo estilo de Dock…" style="flex:1;min-height:34px;font-size:12.5px;">
+              <button type="button" class="paje-btn paje-btn-primary" data-dc-save-preset style="min-height:34px;font-size:12px;">+ Salvar novo Dock</button>
+            </div>
+            <div data-dc-presets style="display:flex;flex-wrap:wrap;gap:6px;"></div>
           </div>
         </fieldset>
         <fieldset><legend>Posição</legend><div class="dock-settings-segment">${positions.map(([id,label])=>`<button type="button" data-position="${id}">${label}</button>`).join('')}</div></fieldset>
@@ -87,7 +92,43 @@ class PajeDockSettings extends HTMLElement {
     };
     const bgClr = this.querySelector('[data-dc-bg-clear]');
     if (bgClr) bgClr.onclick = () => updateCustom({ bgImage: '' });
+    const savePresetBtn = this.querySelector('[data-dc-save-preset]');
+    const presetNameInput = this.querySelector('[data-dc-preset-name]');
+    const renderPresets = () => {
+      const box = this.querySelector('[data-dc-presets]');
+      if (!box) return;
+      const list = Array.isArray(desktopState.get('dockPresets')) ? desktopState.get('dockPresets') : [];
+      box.innerHTML = '';
+      for (const [idx, pr] of list.entries()) {
+        const chip = document.createElement('div');
+        chip.style.cssText = 'display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:999px;border:1px solid var(--paje-color-border,rgba(255,255,255,.16));background:var(--paje-color-surface-alt,#181d29);font-size:12px;';
+        chip.innerHTML = `<button type="button" data-use style="border:0;background:transparent;color:inherit;cursor:pointer;padding:0;font-weight:600;"></button><button type="button" data-del title="Remover" style="border:0;background:transparent;color:#f87171;cursor:pointer;padding:0 2px;font-size:13px;">×</button>`;
+        chip.querySelector('[data-use]').textContent = pr.name;
+        chip.querySelector('[data-use]').onclick = () => {
+          desktopState.set('dockStyle', 'custom');
+          desktopState.set('dockCustom', { ...pr.config });
+        };
+        chip.querySelector('[data-del]').onclick = () => {
+          const next = list.filter((_, i) => i !== idx);
+          desktopState.set('dockPresets', next);
+        };
+        box.appendChild(chip);
+      }
+    };
+    if (savePresetBtn) {
+      savePresetBtn.onclick = () => {
+        const name = (presetNameInput?.value || '').trim() || `Meu Dock ${(desktopState.get('dockPresets')?.length || 0) + 1}`;
+        const cur = { ...(desktopState.get('dockCustom') || {}) };
+        const list = Array.isArray(desktopState.get('dockPresets')) ? [...desktopState.get('dockPresets')] : [];
+        list.push({ name, config: cur });
+        desktopState.set('dockPresets', list);
+        if (presetNameInput) presetNameInput.value = '';
+        renderPresets();
+      };
+    }
+    desktopState.subscribe('dockPresets', renderPresets);
     desktopState.subscribe('dockCustom', () => this.sync());
+    renderPresets();
 
     this.querySelector('[data-reset]').onclick=()=>{for(const [key,val] of Object.entries({dockCompact:true,dockStyle:'glass',dockCustom:{gradType:'linear',c1:'#1e2433',c2:'#2a3347',c3:'',angle:135,opacity:0.78,blur:18,radius:18,tilt:0,bgImage:''},dockPosition:'bottom',dockAlign:'center',dockScale:48,dockAutohide:false,dockMagnify:true,dockPinned:[...defaultPins]}))desktopState.set(key,val);};
     this.sync();this.drawPins();

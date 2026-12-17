@@ -30,6 +30,8 @@ def _fit_kiosk_to_root():
         x11.XQueryTree.restype = ctypes.c_int
         x11.XMoveResizeWindow.argtypes = [ctypes.c_void_p, ctypes.c_ulong, ctypes.c_int, ctypes.c_int, ctypes.c_uint, ctypes.c_uint]
         x11.XMoveResizeWindow.restype = ctypes.c_int
+        x11.XGetTransientForHint.argtypes = [ctypes.c_void_p, ctypes.c_ulong, ctypes.c_void_p]
+        x11.XGetTransientForHint.restype = ctypes.c_int
         x11.XFree.argtypes = [ctypes.c_void_p]
         x11.XSync.argtypes = [ctypes.c_void_p, ctypes.c_int]
         x11.XCloseDisplay.argtypes = [ctypes.c_void_p]
@@ -69,7 +71,11 @@ def _fit_kiosk_to_root():
                         w = children_ptr[i]
                         wa = XWindowAttributes()
                         if x11.XGetWindowAttributes(dpy, w, ctypes.byref(wa)) and wa.map_state == 2 and wa.override_redirect == 0:
-                            if wa.width >= 400 and wa.height >= 300 and (wa.width != ra.width or wa.height != ra.height or wa.x != 0 or wa.y != 0):
+                            # Nunca redimensiona diálogos/popups GTK (ex.: seletor de cores <input type="color">)
+                            transient = ctypes.c_ulong(0)
+                            if x11.XGetTransientForHint(dpy, w, ctypes.byref(transient)) and transient.value != 0:
+                                continue
+                            if wa.width >= 960 and wa.height >= 540 and (wa.width != ra.width or wa.height != ra.height or wa.x != 0 or wa.y != 0):
                                 x11.XMoveResizeWindow(dpy, w, 0, 0, ra.width, ra.height)
                 finally:
                     if children_ptr:
