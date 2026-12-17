@@ -207,11 +207,80 @@ async def upload_boot_video(file: UploadFile = File(...)):
 
 
 ELEMENTS_CSS = REPO / "web" / "paje-ui" / "css" / "elements.css"
+COMPONENTS_CSS = REPO / "web" / "paje-ui" / "css" / "components.css"
+DS_CONFIG_JSON = REPO / "web" / "paje-ui" / "css" / "design-system.json"
+DS_BLOCK_RE = re.compile(
+    r"/\* === TRIBO DESIGN SYSTEM COMPILED BEGIN === \*/.*?/\* === TRIBO DESIGN SYSTEM COMPILED END === \*/",
+    re.DOTALL,
+)
 
 
 @app.get("/datasheet")
 def serve_datasheet():
     return FileResponse(STUDIO_DIR / "datasheet.html", headers={"Cache-Control": "no-store"})
+
+
+@app.get("/studio-design.js")
+def serve_studio_design_js():
+    return FileResponse(STUDIO_DIR / "studio-design.js", media_type="application/javascript", headers={"Cache-Control": "no-store"})
+
+
+@app.get("/api/design-system/config")
+def get_design_system_config():
+    default_cfg = {
+        "seed": "#E67E22",
+        "harmony": "tonal_spot",
+        "radius": 10,
+        "fontSans": "Inter",
+        "fontMono": "JetBrains Mono",
+        "accentOverride": "",
+    }
+    if DS_CONFIG_JSON.is_file():
+        try:
+            default_cfg.update(json.loads(DS_CONFIG_JSON.read_text(encoding="utf-8")))
+        except Exception:
+            pass
+    return {"config": default_cfg}
+
+
+class CompileDesignSystemReq(BaseModel):
+    config: dict[str, Any]
+    css_block: str
+
+
+@app.post("/api/design-system/compile")
+def compile_design_system(req: CompileDesignSystemReq):
+    DS_CONFIG_JSON.write_text(json.dumps(req.config, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    tokens_text = TOKENS_FILE.read_text(encoding="utf-8") if TOKENS_FILE.is_file() else ""
+    block = req.css_block.strip()
+    if DS_BLOCK_RE.search(tokens_text):
+        new_text = DS_BLOCK_RE.sub(lambda _m: block, tokens_text)
+    else:
+        new_text = tokens_text.rstrip() + "\n\n" + block + "\n"
+    TOKENS_FILE.write_text(new_text, encoding="utf-8")
+    return {"ok": True, "tokens_file": str(TOKENS_FILE), "config_file": str(DS_CONFIG_JSON)}
+
+
+class ElementsCssReq(BaseModel):
+    content: str
+
+
+@app.get("/api/studio/ds-css/{filename}")
+def get_ds_css(filename: str):
+    allowed = {"tokens.css": TOKENS_FILE, "elements.css": ELEMENTS_CSS, "components.css": COMPONENTS_CSS}
+    if filename not in allowed:
+        raise HTTPException(404, "Arquivo CSS não permitido.")
+    p = allowed[filename]
+    return {"file": filename, "content": p.read_text(encoding="utf-8") if p.is_file() else ""}
+
+
+@app.post("/api/studio/ds-css/{filename}")
+def save_ds_css(filename: str, req: ElementsCssReq):
+    allowed = {"tokens.css": TOKENS_FILE, "elements.css": ELEMENTS_CSS, "components.css": COMPONENTS_CSS}
+    if filename not in allowed:
+        raise HTTPException(404, "Arquivo CSS não permitido.")
+    allowed[filename].write_text(req.content, encoding="utf-8")
+    return {"ok": True, "file": filename, "bytes": len(req.content.encode("utf-8"))}
 
 
 @app.get("/api/studio/elements-css")
@@ -220,10 +289,6 @@ def get_elements_css():
         "file": str(ELEMENTS_CSS),
         "content": ELEMENTS_CSS.read_text(encoding="utf-8") if ELEMENTS_CSS.is_file() else "",
     }
-
-
-class ElementsCssReq(BaseModel):
-    content: str
 
 
 @app.post("/api/studio/elements-css")
