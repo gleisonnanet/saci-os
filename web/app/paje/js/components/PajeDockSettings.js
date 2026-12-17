@@ -3,7 +3,7 @@ import { appById, nativeById } from '../services/AppRegistry.js';
 import { windows } from '../services/WindowManager.js';
 import { globalEventBus } from '../../../../paje-ui/js/core/EventBus.js';
 
-const styles=[['glass','Vidro arredondado'],['shelf','Base em perspectiva'],['flat','Plano escuro'],['metal','Metálico clássico']];
+const styles=[['glass','Vidro arredondado'],['shelf','Base em perspectiva'],['flat','Plano escuro'],['metal','Metálico clássico'],['custom','Personalizado (3D / Degradê)']];
 const positions=[['bottom','Inferior'],['top','Superior'],['left','Esquerda'],['right','Direita']];
 const aligns=[['start','Início'],['center','Centro'],['end','Final']];
 const defaultPins=['web-saci','terminal','externo-firefox','web-discos','loja'];
@@ -18,6 +18,31 @@ class PajeDockSettings extends HTMLElement {
       <div class="dock-settings-body">
         <fieldset><legend>Formato</legend><div class="dock-settings-format"><button type="button" data-format="true">Compacto</button><button type="button" data-format="false">Painel expandido</button></div></fieldset>
         <fieldset data-styles><legend>Estilo</legend><div class="dock-style-grid">${styles.map(([id,label])=>`<button type="button" data-style="${id}"><span class="dock-style-preview style-${id}"><i></i><i></i><i></i><i></i></span><small>${label}</small></button>`).join('')}</div></fieldset>
+        <fieldset data-custom-dock-box><legend>Personalização Visual do Dock (Tempo Real)</legend>
+          <div style="display:grid;gap:10px;">
+            <label style="display:grid;gap:4px;font-size:12px;"><span>Tipo de Degradê</span>
+              <select class="paje-input" data-dc="gradType">
+                <option value="linear">Linear (Horizontal / Vertical / Angular)</option>
+                <option value="radial">Radial / Circular</option>
+                <option value="conic">Cônico / Radiano (360°)</option>
+              </select>
+            </label>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+              <label style="display:grid;gap:4px;font-size:12px;"><span>Cor 1</span><input type="color" data-dc="c1" style="width:100%;height:32px;"></label>
+              <label style="display:grid;gap:4px;font-size:12px;"><span>Cor 2</span><input type="color" data-dc="c2" style="width:100%;height:32px;"></label>
+              <label style="display:grid;gap:4px;font-size:12px;"><span><input type="checkbox" data-dc-c3on style="width:13px;height:13px;margin-right:4px;vertical-align:middle;">Cor 3</span><input type="color" data-dc="c3" style="width:100%;height:32px;"></label>
+            </div>
+            <label class="dock-settings-slider"><span>Ângulo / Rotação <output data-dc-val="angle"></output></span><input type="range" min="0" max="360" step="5" data-dc="angle"></label>
+            <label class="dock-settings-slider"><span>Perspectiva 3D (Trapézio) <output data-dc-val="tilt"></output></span><input type="range" min="0" max="55" step="1" data-dc="tilt"></label>
+            <label class="dock-settings-slider"><span>Opacidade <output data-dc-val="opacity"></output></span><input type="range" min="15" max="100" step="1" data-dc="opacity"></label>
+            <label class="dock-settings-slider"><span>Blur (Vidro) <output data-dc-val="blur"></output></span><input type="range" min="0" max="32" step="1" data-dc="blur"></label>
+            <label class="dock-settings-slider"><span>Raio das Bordas <output data-dc-val="radius"></output></span><input type="range" min="0" max="28" step="1" data-dc="radius"></label>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <label class="paje-btn" style="flex:1;cursor:pointer;text-align:center;font-size:12px;">Imagem de Fundo (Workspace)<input type="file" accept="image/*" data-dc-bg hidden></label>
+              <button type="button" class="paje-btn" data-dc-bg-clear style="font-size:12px;">Limpar</button>
+            </div>
+          </div>
+        </fieldset>
         <fieldset><legend>Posição</legend><div class="dock-settings-segment">${positions.map(([id,label])=>`<button type="button" data-position="${id}">${label}</button>`).join('')}</div></fieldset>
         <fieldset data-align-group><legend>Alinhamento</legend><div class="dock-settings-segment">${aligns.map(([id,label])=>`<button type="button" data-align="${id}">${label}</button>`).join('')}</div></fieldset>
         <fieldset><legend>Tamanho e comportamento</legend><label class="dock-settings-slider"><span>Escala dos ícones <output data-scale-value></output></span><input type="range" min="32" max="72" step="4" data-scale></label>
@@ -36,7 +61,35 @@ class PajeDockSettings extends HTMLElement {
     desktopState.subscribe('dockPinned',()=>this.drawPins());
     globalEventBus.on('paje:nativos',()=>this.drawPins());
     window.addEventListener('paje:locale-change',()=>this.drawPins());
-    this.querySelector('[data-reset]').onclick=()=>{for(const [key,val] of Object.entries({dockCompact:true,dockStyle:'glass',dockPosition:'bottom',dockAlign:'center',dockScale:48,dockAutohide:false,dockMagnify:true,dockPinned:[...defaultPins]}))desktopState.set(key,val);};
+    const updateCustom = (patch) => {
+      const cur = { gradType: 'linear', c1: '#1e2433', c2: '#2a3347', c3: '', angle: 135, opacity: 0.78, blur: 18, radius: 18, tilt: 0, bgImage: '', ...(desktopState.get('dockCustom') || {}) };
+      desktopState.set('dockStyle', 'custom');
+      desktopState.set('dockCustom', { ...cur, ...patch });
+    };
+    for (const el of this.querySelectorAll('[data-dc]')) {
+      const k = el.dataset.dc;
+      const ev = el.tagName === 'SELECT' ? 'onchange' : 'oninput';
+      el[ev] = () => {
+        if (k === 'opacity') updateCustom({ opacity: Number(el.value) / 100 });
+        else if (['angle', 'blur', 'radius', 'tilt'].includes(k)) updateCustom({ [k]: Number(el.value) });
+        else if (k === 'c3') { const cb = this.querySelector('[data-dc-c3on]'); if (cb) cb.checked = true; updateCustom({ c3: el.value }); }
+        else updateCustom({ [k]: el.value });
+      };
+    }
+    const c3on = this.querySelector('[data-dc-c3on]');
+    if (c3on) c3on.onchange = () => updateCustom({ c3: c3on.checked ? (this.querySelector('[data-dc="c3"]')?.value || '#3b82f6') : '' });
+    const bgFile = this.querySelector('[data-dc-bg]');
+    if (bgFile) bgFile.onchange = () => {
+      const f = bgFile.files?.[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => updateCustom({ bgImage: String(r.result || '') });
+      r.readAsDataURL(f);
+    };
+    const bgClr = this.querySelector('[data-dc-bg-clear]');
+    if (bgClr) bgClr.onclick = () => updateCustom({ bgImage: '' });
+    desktopState.subscribe('dockCustom', () => this.sync());
+
+    this.querySelector('[data-reset]').onclick=()=>{for(const [key,val] of Object.entries({dockCompact:true,dockStyle:'glass',dockCustom:{gradType:'linear',c1:'#1e2433',c2:'#2a3347',c3:'',angle:135,opacity:0.78,blur:18,radius:18,tilt:0,bgImage:''},dockPosition:'bottom',dockAlign:'center',dockScale:48,dockAutohide:false,dockMagnify:true,dockPinned:[...defaultPins]}))desktopState.set(key,val);};
     this.sync();this.drawPins();
   }
   sync(){
@@ -47,6 +100,17 @@ class PajeDockSettings extends HTMLElement {
     this.querySelector('[data-styles]').hidden=!compact;this.querySelector('[data-align-group]').hidden=!compact;
     const size=desktopState.get('dockScale');this.querySelector('[data-scale]').value=size;this.querySelector('[data-scale-value]').textContent=size+' px';
     for(const el of this.querySelectorAll('[data-toggle]'))el.checked=desktopState.get(el.dataset.toggle);
+    const dc = { gradType: 'linear', c1: '#1e2433', c2: '#2a3347', c3: '', angle: 135, opacity: 0.78, blur: 18, radius: 18, tilt: 0, bgImage: '', ...(desktopState.get('dockCustom') || {}) };
+    const setDc = (k, v) => { const e = this.querySelector(`[data-dc="${k}"]`); if (e) e.value = v; };
+    const setVal = (k, v) => { const e = this.querySelector(`[data-dc-val="${k}"]`); if (e) e.textContent = v; };
+    setDc('gradType', dc.gradType); setDc('c1', dc.c1); setDc('c2', dc.c2);
+    if (dc.c3) setDc('c3', dc.c3);
+    const cb3 = this.querySelector('[data-dc-c3on]'); if (cb3) cb3.checked = !!dc.c3;
+    setDc('angle', dc.angle); setVal('angle', `${dc.angle}°`);
+    setDc('tilt', dc.tilt); setVal('tilt', `${dc.tilt}°`);
+    setDc('opacity', Math.round(dc.opacity * 100)); setVal('opacity', `${Math.round(dc.opacity * 100)}%`);
+    setDc('blur', dc.blur); setVal('blur', `${dc.blur}px`);
+    setDc('radius', dc.radius); setVal('radius', `${dc.radius}px`);
   }
   drawPins(){
     const host=this.querySelector('[data-pins]');if(!host)return;

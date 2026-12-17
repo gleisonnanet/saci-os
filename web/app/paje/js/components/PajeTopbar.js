@@ -91,7 +91,10 @@ class PajeTopbar extends HTMLElement {
     globalEventBus.on('paje:windows',()=>{for(const id of this.registeredMenus.keys())if(!windows.find(id))this.registeredMenus.delete(id);this.sync();});
     globalEventBus.on('paje:nativos',this.sync);
     window.addEventListener('paje:locale-change',()=>{this.sync();this.syncClock();});
-    for(const button of this.querySelectorAll('[data-assistente]'))button.onclick=()=>location.replace('#paje-assistente='+button.dataset.assistente+'-'+Date.now());
+    for(const button of this.querySelectorAll('[data-assistente]'))button.onclick=()=>{
+      location.replace('#paje-assistente='+button.dataset.assistente+'-'+Date.now());
+      setTimeout(()=>{if(location.hash.startsWith('#paje-assistente='))history.replaceState(null,'',location.pathname+location.search);},180);
+    };
     this.querySelector('#paje-search-open').onclick=()=>window.dispatchEvent(new Event('paje:search-toggle'));
     this.querySelector('#paje-mode').onclick=()=>desktopState.toggleMode();
     const settings=this.querySelector('#paje-settings-btn');

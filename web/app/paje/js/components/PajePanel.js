@@ -125,6 +125,37 @@ export class PajePanel extends PajeElement {
     const root=document.documentElement;
     for(const [name,prop] of [['dockPosition','dockPosition'],['dockAlign','dockAlign'],['dockStyle','dockStyle'],['dockCompact','dockCompact'],['dockAutohide','dockAutohide'],['dockMagnify','dockMagnify']])root.dataset[name]=String(desktopState.get(prop));
     root.style.setProperty('--dock-size',desktopState.get('dockScale')+'px');
+    const dc = desktopState.get('dockCustom');
+    if (desktopState.get('dockStyle') === 'custom' && dc) {
+      const h2r = (hex, a) => {
+        const m = String(hex || '#1e2433').replace('#', '');
+        const n = parseInt(m.length === 3 ? m.split('').map(x => x + x).join('') : m, 16) || 0;
+        return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+      };
+      const alpha = Math.max(0.15, Math.min(1, Number(dc.opacity ?? 0.78)));
+      const ta = dc.bgImage ? Math.min(0.45, alpha * 0.45) : alpha;
+      const stops = dc.c3
+        ? `${h2r(dc.c1, ta)}, ${h2r(dc.c3, ta)}, ${h2r(dc.c2, ta)}`
+        : `${h2r(dc.c1, ta)}, ${h2r(dc.c2, ta)}`;
+      const ang = Number(dc.angle ?? 135);
+      const grad = dc.gradType === 'radial'
+        ? `radial-gradient(circle at center, ${stops})`
+        : dc.gradType === 'conic'
+          ? `conic-gradient(from ${ang}deg at 50% 50%, ${stops}, ${h2r(dc.c1, ta)})`
+          : `linear-gradient(${ang}deg, ${stops})`;
+      const bg = dc.bgImage ? `${grad}, url('${dc.bgImage}') center/cover no-repeat` : grad;
+      root.style.setProperty('--tribo-dock-custom-bg', bg);
+      root.style.setProperty('--tribo-dock-custom-blur', `${Number(dc.blur ?? 18)}px`);
+      root.style.setProperty('--tribo-dock-custom-radius', `${Number(dc.radius ?? 18)}px`);
+      const tilt = Math.max(0, Math.min(55, Number(dc.tilt ?? 0)));
+      const inset = (tilt * 0.2).toFixed(2);
+      root.style.setProperty('--tribo-dock-custom-clip', tilt > 0 ? `polygon(${inset}% 0%, ${(100 - Number(inset)).toFixed(2)}% 0%, 100% 100%, 0% 100%)` : 'none');
+    } else {
+      root.style.removeProperty('--tribo-dock-custom-bg');
+      root.style.removeProperty('--tribo-dock-custom-blur');
+      root.style.removeProperty('--tribo-dock-custom-radius');
+      root.style.removeProperty('--tribo-dock-custom-clip');
+    }
   }
 
   setupEvents() {
@@ -139,7 +170,7 @@ export class PajePanel extends PajeElement {
     globalEventBus.on('paje:nativos', () => this.syncTasks());
     window.addEventListener('paje:locale-change',()=>this.syncTasks());
     desktopState.subscribe('dockPinned',()=>this.syncTasks());
-    for(const key of ['dockPosition','dockAlign','dockStyle','dockScale','dockCompact','dockAutohide','dockMagnify'])desktopState.subscribe(key,()=>this.applyDock());
+    for(const key of ['dockPosition','dockAlign','dockStyle','dockCustom','dockScale','dockCompact','dockAutohide','dockMagnify'])desktopState.subscribe(key,()=>this.applyDock());
     this.applyDock();
     for(const button of this.querySelectorAll('[data-library]'))this.listen(button,'click',()=>{
       window.dispatchEvent(new Event('paje:search-close'));

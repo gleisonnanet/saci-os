@@ -79,7 +79,7 @@
           <label class="lbl"><span>Arredondamento: <strong id="radiusVal">10px</strong></span><input id="radiusSlider" type="range" min="0" max="18" value="10"></label>
         </div>
 
-        <div class="card">
+        <div class="card" id="dockCard">
           <strong style="font-size:13px;">4. Dock — Degradê (Linear/Radial/Cônico) &amp; Background</strong>
           <div style="position:relative;min-height:76px;display:flex;align-items:flex-end;justify-content:center;padding:12px 6px 10px;">
             <div style="position:relative;width:92%;display:flex;align-items:flex-end;justify-content:center;">
@@ -254,6 +254,11 @@
       }
     }
 
+    if (new URLSearchParams(location.search).get('mode') === 'colors') {
+      const dc = $('dockCard');
+      if (dc) dc.hidden = true;
+    }
+
     fetch('/api/design-system/config').then(r => r.ok ? r.json() : null).then(d => { if (d?.config) Object.assign(state, d.config); sync(); }).catch(() => sync());
 
     $('seedColor').oninput = () => { state.seed = $('seedColor').value.toUpperCase(); state.accentOverride = ''; sync(); };
@@ -300,7 +305,12 @@
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ config: c.config, css_block: c.cssBlock })
       });
-      $('statusOut').textContent = r.ok ? 'Compilado! tokens.css e tribo-design-system.css atualizados.' : 'Erro ao compilar.';
+      if (r.ok) {
+        $('statusOut').textContent = 'Compilado e aplicado em tempo real!';
+        try { window.top.postMessage({ type: 'tribo:ds-compiled' }, '*'); } catch {}
+      } else {
+        $('statusOut').textContent = 'Erro ao compilar.';
+      }
     };
     frame.addEventListener('load', sync);
   </script>

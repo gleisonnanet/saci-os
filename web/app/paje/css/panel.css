@@ -26,6 +26,14 @@ paje-panel {
               visibility var(--desk-mode-ease);
 }
 
+.paje-desktop[data-dock-style="custom"] .paje-panel {
+  background: var(--tribo-dock-custom-bg, var(--desk-chrome)) !important;
+  backdrop-filter: blur(var(--tribo-dock-custom-blur, 18px)) !important;
+  -webkit-backdrop-filter: blur(var(--tribo-dock-custom-blur, 18px)) !important;
+  border-radius: var(--tribo-dock-custom-radius, 18px) !important;
+  clip-path: var(--tribo-dock-custom-clip, none);
+}
+
 /* ------------------------------- lançador ------------------------------- */
 
 .paje-start {

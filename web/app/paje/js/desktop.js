@@ -214,6 +214,19 @@ export class PajeDesktop {
     desktopState.subscribe('animatedWallpaperMode', () => this.applyWallpaper());
     desktopState.subscribe('animatedWallpaperIdleSec', () => this.applyWallpaper());
 
+    // Hot-reload de tokens.css no desktop quando o usuário compila o Design System
+    window.addEventListener('message', (evt) => {
+      if (evt.data?.type === 'tribo:ds-compiled') {
+        const ts = Date.now();
+        document.querySelectorAll('link[rel="stylesheet"]').forEach((lnk) => {
+          if (lnk.href && (lnk.href.includes('tokens.css') || lnk.href.includes('paje.css'))) {
+            const base = lnk.href.split('?')[0];
+            lnk.href = `${base}?t=${ts}`;
+          }
+        });
+      }
+    });
+
     desktopState.subscribe('mode', () => {
       this.applyMode();
       this.guardNative();
@@ -311,10 +324,24 @@ export class PajeDesktop {
       btn.onmouseleave = () => { btn.style.background = 'transparent'; };
       btn.onclick = () => {
         menu.remove();
-        if (it.label.includes('Atualizar')) { it.run(); return; }
-        // Abre Configurações na seção desejada
+        if (it.label.includes('Atualizar')) {
+          if (location.hash.startsWith('#paje-assistente=')) {
+            history.replaceState(null, '', location.pathname + location.search);
+          }
+          location.reload();
+          return;
+        }
         const sec = it.label.includes('papel') ? 'wallpaper' : it.label.includes('tela') ? 'display' : 'themes';
-        windows.open({ id: 'configuracoes', title: 'Configurações do Sistema', url: `/app/configuracoes/index.html#${sec}`, width: 980, height: 660, accent: '#3b82f6' });
+        const cfgApp = apps().find(a =>
+          a.id === 'configuracoes' ||
+          a.id === 'tribo-os--8e6f7fc32da7419b9ee162a591b4b1b6' ||
+          String(a.name || '').toLowerCase().includes('configura')
+        );
+        if (cfgApp) {
+          windows.open(cfgApp.id);
+        } else {
+          window.dispatchEvent(new CustomEvent('paje:dock-customize'));
+        }
       };
       menu.appendChild(btn);
     }

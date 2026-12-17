@@ -6,7 +6,7 @@
 import { Store } from '../../../../paje-ui/js/core/Store.js';
 
 const PREFS_KEY = 'paje_desktop_prefs';
-const PERSISTED = ['wallpaper', 'animatedWallpaper', 'animatedWallpaperMode', 'animatedWallpaperIdleSec', 'theme','dockPosition','dockAlign','dockStyle','dockScale','dockCompact','dockAutohide','dockMagnify','dockPinned','dockPinnedVersion'];
+const PERSISTED = ['wallpaper', 'animatedWallpaper', 'animatedWallpaperMode', 'animatedWallpaperIdleSec', 'theme','dockPosition','dockAlign','dockStyle','dockCustom','dockScale','dockCompact','dockAutohide','dockMagnify','dockPinned','dockPinnedVersion'];
 
 export const WALLPAPERS = [
   { id: 'saci', label: 'Tribo OS', file: 'wallpaper.png' },
@@ -25,7 +25,9 @@ const DEFAULTS = {
   animatedWallpaperMode: 'off',
   animatedWallpaperIdleSec: 60,
   theme: 'dark',
-  dockPosition:'bottom', dockAlign:'center', dockStyle:'glass', dockScale:48, dockCompact:true, dockAutohide:false, dockMagnify:true,
+  dockPosition:'bottom', dockAlign:'center', dockStyle:'glass',
+  dockCustom: { gradType: 'linear', c1: '#1e2433', c2: '#2a3347', c3: '', angle: 135, opacity: 0.78, blur: 18, radius: 18, tilt: 0, bgImage: '' },
+  dockScale:48, dockCompact:true, dockAutohide:false, dockMagnify:true,
   dockPinned:['web-saci','terminal','externo-firefox','web-discos','loja'], dockPinnedVersion:1,
   launcherOpen: false,
   settingsOpen: false,
@@ -42,7 +44,7 @@ function loadPrefs() {
     });
     if(!['bottom','top','left','right'].includes(merged.dockPosition))merged.dockPosition='bottom';
     if(!['start','center','end'].includes(merged.dockAlign))merged.dockAlign='center';
-    if(!['glass','shelf','flat','metal'].includes(merged.dockStyle))merged.dockStyle='glass';
+    if(!['glass','shelf','flat','metal','custom'].includes(merged.dockStyle))merged.dockStyle='glass';
     merged.dockScale=Math.min(72,Math.max(32,Number(merged.dockScale)||48));
     if(!Array.isArray(merged.dockPinned))merged.dockPinned=[...DEFAULTS.dockPinned];
     if(saved.dockPinnedVersion!==1){merged.dockPinned=[...new Set(['web-saci','terminal','externo-firefox',...merged.dockPinned])];merged.dockPinnedVersion=1;}
