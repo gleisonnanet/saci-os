@@ -9,3 +9,4 @@
 import './components/TriboFilePicker.js';
 import './components/TriboColorPicker.js';
 import './components/TriboSelect.js';
+import './components/TriboTextarea.js';

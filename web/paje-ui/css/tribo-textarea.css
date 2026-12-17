@@ -1,0 +1,209 @@
+/* Tribo OS Framework — TriboTextarea (Monaco Editor Markdown + Ortografia Multilíngue)
+ * 100% centralizado e baseado nos tokens --paje-* do Design System. */
+
+textarea[data-tribo-upgraded="1"] {
+  display: none !important;
+}
+
+.tribo-editor-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 120px;
+  border-radius: var(--paje-radius-md, 10px);
+  border: 1px solid var(--paje-color-border, rgba(255, 255, 255, 0.16));
+  background: var(--paje-color-surface-alt, var(--paje-surface-alt, #121620));
+  overflow: visible;
+  box-sizing: border-box;
+  transition: border-color var(--paje-transition-fast, 140ms ease),
+              box-shadow var(--paje-transition-fast, 140ms ease);
+}
+
+.tribo-editor-wrap:focus-within {
+  border-color: var(--paje-color-primary, #3b82f6);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--paje-color-primary, #3b82f6) 24%, transparent);
+}
+
+.tribo-editor-host {
+  width: 100%;
+  min-height: 120px;
+  border-radius: var(--paje-radius-md, 10px);
+  overflow: hidden;
+}
+
+/* Barra lateral retrátil que abre ao passar o mouse na borda direita do editor */
+.tribo-editor-rail {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.tribo-editor-rail-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid var(--paje-color-border, rgba(255, 255, 255, 0.16));
+  background: color-mix(in srgb, var(--paje-color-surface-elevated, #181d29) 92%, transparent);
+  color: var(--paje-color-text-muted, #94a3b8);
+  font-family: var(--paje-font-sans, system-ui, sans-serif);
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  opacity: 0.72;
+  transition: opacity 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.tribo-editor-rail:hover .tribo-editor-rail-pill,
+.tribo-editor-rail.is-open .tribo-editor-rail-pill {
+  opacity: 1;
+  color: var(--paje-color-text, #f1f5f9);
+  border-color: var(--paje-color-primary, #3b82f6);
+}
+
+.tribo-editor-rail-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #fff;
+  font-size: 9.5px;
+  font-weight: 700;
+}
+
+.tribo-editor-rail-badge[hidden] {
+  display: none !important;
+}
+
+.tribo-editor-drawer {
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  width: 224px;
+  padding: 9px;
+  border-radius: var(--paje-radius-md, 10px);
+  border: 1px solid var(--paje-color-border, rgba(255, 255, 255, 0.18));
+  background: var(--paje-color-surface-elevated, #151a25);
+  color: var(--paje-color-text, #f1f5f9);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+  font-family: var(--paje-font-sans, system-ui, sans-serif);
+  font-size: 11.5px;
+}
+
+.tribo-editor-rail:hover .tribo-editor-drawer,
+.tribo-editor-rail.is-open .tribo-editor-drawer {
+  display: flex;
+}
+
+.tribo-editor-md-bar {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+
+.tribo-editor-md-btn {
+  height: 26px;
+  border-radius: 6px;
+  border: 1px solid var(--paje-color-border, rgba(255, 255, 255, 0.14));
+  background: rgba(255, 255, 255, 0.04);
+  color: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+
+.tribo-editor-md-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: var(--paje-color-primary, #3b82f6);
+}
+
+.tribo-editor-langs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.tribo-editor-lang-chip {
+  padding: 3px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--paje-color-border, rgba(255, 255, 255, 0.15));
+  background: transparent;
+  color: var(--paje-color-text-muted, #94a3b8);
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tribo-editor-lang-chip[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--paje-color-primary, #3b82f6) 24%, transparent);
+  border-color: var(--paje-color-primary, #3b82f6);
+  color: var(--paje-color-text, #f1f5f9);
+}
+
+/* Menu de contexto (botão direito) de correção ortográfica */
+.tribo-spell-menu {
+  position: fixed;
+  z-index: 2147483200;
+  min-width: 196px;
+  max-width: 270px;
+  padding: 6px;
+  border-radius: var(--paje-radius-md, 10px);
+  border: 1px solid var(--paje-color-border, rgba(255, 255, 255, 0.18));
+  background: var(--paje-color-surface-elevated, #151a25);
+  color: var(--paje-color-text, #f1f5f9);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65);
+  font-family: var(--paje-font-sans, system-ui, sans-serif);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tribo-spell-menu-head {
+  padding: 4px 8px 6px;
+  font-size: 11px;
+  color: var(--paje-color-text-muted, #94a3b8);
+  border-bottom: 1px solid var(--paje-color-border, rgba(255, 255, 255, 0.1));
+  margin-bottom: 3px;
+}
+
+.tribo-spell-menu-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 6px 9px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tribo-spell-menu-btn:hover {
+  background: color-mix(in srgb, var(--paje-color-primary, #3b82f6) 24%, transparent);
+}
+
+.tribo-spell-menu-sep {
+  height: 1px;
+  background: var(--paje-color-border, rgba(255, 255, 255, 0.1));
+  margin: 4px 0;
+}
