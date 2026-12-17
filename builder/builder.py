@@ -218,6 +218,8 @@ def build(mode, job):
                 # Start with an empty app tree even when the source ISO includes demos.
                 args.extend(["-rm_r", runtime + "ui/app", "--",
                              "-map", REPO/"web/app/paje", runtime + "ui/app/paje",
+                             "-map", INST/"grafico/terminal/vendor/vs", runtime + "ui/paje-ui/vendor/vs",
+                             "-map", INST/"api/routes", runtime + "routes",
                              "-rm_r", runtime + "ui/filemanager", "--",
                              "-rm", runtime + "ui/paje-ui/index.html", "--"])
                 # A ISO base de laboratório traz a chave SSH do autor; a mídia gerada não.

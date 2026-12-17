@@ -86,6 +86,8 @@ def _prepare_signed_webapps(cache, target, registry):
 
         catalog = json.loads(manifest)
         for app in catalog['apps']:
+            if app.get('id') in ('tribo-os--0994a33d769446219139ab86a46902b2', 'tribo-os--41abbdce7d3d41998fb20832fb757ef0'):
+                continue
             fields = ('nome', 'categoria', 'descricao', 'versao', 'licenca', 'sha256')
             item = {k: app[k] for k in fields}
             item.update(publicador=owner, repositorio=app['repositorio'], commit=app['commit'])
@@ -171,16 +173,21 @@ def _prepare_signed_webapps(cache, target, registry):
     (staging / '.catalogo-git.json').chmod(0o644)
 
     tar_path = target / 'webapps.tar'
-    def _reset_owner(tarinfo):
-        tarinfo.uid = 0
-        tarinfo.gid = 0
-        tarinfo.uname = 'root'
-        tarinfo.gname = 'wheel'
-        return tarinfo
-
-    with tarfile.open(tar_path, 'w') as tf:
-        for entry in sorted(staging.iterdir()):
-            tf.add(entry, arcname=entry.name, filter=_reset_owner)
+    if shutil.which('zstd'):
+        subprocess.run(
+            ['tar', '--zstd', '--numeric-owner', '--owner=0', '--group=0', '-cf', str(tar_path), '-C', str(staging), '.'],
+            check=True,
+        )
+    else:
+        def _reset_owner(tarinfo):
+            tarinfo.uid = 0
+            tarinfo.gid = 0
+            tarinfo.uname = 'root'
+            tarinfo.gname = 'wheel'
+            return tarinfo
+        with tarfile.open(tar_path, 'w:gz', compresslevel=6) as tf:
+            for entry in sorted(staging.iterdir()):
+                tf.add(entry, arcname=entry.name, filter=_reset_owner)
     shutil.rmtree(staging)
 
 
