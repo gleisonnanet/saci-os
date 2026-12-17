@@ -283,6 +283,9 @@ def activate_video_driver(request: Request):
     with lock:
         if pending or not Path("/etc/saci-desktop").exists():
             raise HTTPException(409, "Indisponível neste momento")
+        vm_guest = subprocess.run(["/sbin/sysctl", "-n", "kern.vm_guest"], capture_output=True, text=True).stdout.strip()
+        if vm_guest and vm_guest != "none":
+            raise HTTPException(409, f"Driver KMS físico indisponível em máquina virtual ({vm_guest}).")
         set_firmware_limit("auto")
         Path("/var/db/tribo-video-attempt").unlink(missing_ok=True)
         script = Path(__file__).with_name("tribo_video.py")
