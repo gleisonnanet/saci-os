@@ -163,22 +163,24 @@ label {
   font-weight: 500;
 }
 
-/* --- Todos os Inputs textuais, numéricos, data/hora, select e textarea --- */
-input[type="text"],
-input[type="password"],
-input[type="email"],
-input[type="number"],
-input[type="search"],
-input[type="url"],
-input[type="tel"],
-input[type="date"],
-input[type="datetime-local"],
-input[type="month"],
-input[type="week"],
-input[type="time"],
-input:not([type]),
-select,
-textarea {
+/* --- Inputs textuais nus (sem classe própria) + select/textarea: nunca quebra barras de busca ou inputs estilizados de apps como o Saci --- */
+:where(
+  input[type="text"]:not([class]),
+  input[type="password"]:not([class]),
+  input[type="email"]:not([class]),
+  input[type="number"]:not([class]),
+  input[type="search"]:not([class]),
+  input[type="url"]:not([class]),
+  input[type="tel"]:not([class]),
+  input[type="date"]:not([class]),
+  input[type="datetime-local"]:not([class]),
+  input[type="month"]:not([class]),
+  input[type="week"]:not([class]),
+  input[type="time"]:not([class]),
+  input:not([type]):not([class]),
+  select,
+  textarea:not([class])
+) {
   font: inherit;
   font-size: 0.9rem;
   color: var(--paje-color-text);
@@ -191,20 +193,22 @@ textarea {
   transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
 }
 
-input[type="text"]:hover:not(:disabled),
-input[type="password"]:hover:not(:disabled),
-input[type="email"]:hover:not(:disabled),
-input[type="number"]:hover:not(:disabled),
-input[type="search"]:hover:not(:disabled),
-input[type="url"]:hover:not(:disabled),
-input[type="tel"]:hover:not(:disabled),
-input[type="date"]:hover:not(:disabled),
-input[type="datetime-local"]:hover:not(:disabled),
-input[type="month"]:hover:not(:disabled),
-input[type="week"]:hover:not(:disabled),
-input[type="time"]:hover:not(:disabled),
-select:hover:not(:disabled),
-textarea:hover:not(:disabled) {
+:where(
+  input[type="text"],
+  input[type="password"],
+  input[type="email"],
+  input[type="number"],
+  input[type="search"],
+  input[type="url"],
+  input[type="tel"],
+  input[type="date"],
+  input[type="datetime-local"],
+  input[type="month"],
+  input[type="week"],
+  input[type="time"],
+  select,
+  textarea
+):hover:not(:disabled) {
   border-color: color-mix(in srgb, var(--paje-color-primary) 55%, var(--paje-color-border));
 }
 
@@ -340,11 +344,13 @@ input[type="file"]::file-selector-button:hover {
   border-color: var(--paje-color-primary);
 }
 
-/* --- Botões (incluindo input button/submit/reset) --- */
-button,
-input[type="button"],
-input[type="submit"],
-input[type="reset"] {
+/* --- Botões nus sem classe própria (nunca coloca bordas/caixas em menus laterais ou toolbars do Saci/Desktop) --- */
+:where(
+  button:not([class]),
+  input[type="button"]:not([class]),
+  input[type="submit"]:not([class]),
+  input[type="reset"]:not([class])
+) {
   font: inherit;
   font-size: 0.88rem;
   font-weight: 600;
@@ -361,15 +367,12 @@ input[type="reset"] {
   gap: 0.45rem;
   transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
 }
-input[type="submit"] {
+:where(input[type="submit"]) {
   background: var(--paje-color-primary);
   border-color: var(--paje-color-primary);
   color: #ffffff;
 }
-button:hover:not(:disabled),
-input[type="button"]:hover:not(:disabled),
-input[type="submit"]:hover:not(:disabled),
-input[type="reset"]:hover:not(:disabled) {
+:where(button, input[type="button"], input[type="submit"], input[type="reset"]):hover:not(:disabled) {
   filter: brightness(1.08);
 }
 
