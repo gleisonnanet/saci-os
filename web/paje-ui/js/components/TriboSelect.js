@@ -263,7 +263,8 @@ class TriboSelectModal extends HTMLElement {
     this._listEl = this.shadowRoot.querySelector('.gallery');
 
     this.addEventListener('pointerdown', (e) => {
-      if (e.target === this) this.close();
+      const origin = e.composedPath ? e.composedPath()[0] : e.target;
+      if (origin === this) this.close();
     });
     this.shadowRoot.querySelector('.close-btn').addEventListener('click', () => this.close());
     this._searchEl.addEventListener('input', () => {
