@@ -1,5 +1,5 @@
 import { desktopState } from '../services/DesktopState.js';
-import { appById, nativeById, apps as allRegisteredApps } from '../services/AppRegistry.js';
+import { appById, nativeById, APPS, NATIVE } from '../services/AppRegistry.js';
 import { globalEventBus } from '../../../../paje-ui/js/core/EventBus.js';
 
 const BUILTIN_STYLES = [
@@ -392,7 +392,7 @@ class PajeDockSettings extends HTMLElement {
       const candidates = new Map();
       for (const id of DEFAULT_PINS) candidates.set(id, NAMES[id] || id);
       try {
-        for (const a of (allRegisteredApps() || [])) {
+        for (const a of [...(APPS || []), ...(NATIVE || [])]) {
           if (a?.id) candidates.set(a.id, a.name || a.id);
         }
       } catch {}
