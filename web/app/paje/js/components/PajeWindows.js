@@ -233,7 +233,7 @@ export class PajeWindows extends PajeElement {
     const frame = element.querySelector('iframe');
     const initialModel = windows.find(id);
     const homeUrl = initialModel?.url || frame.getAttribute('src') || '';
-    const isLocalOrigin = (urlStr) => {
+    const isLocalHost = (urlStr) => {
       try {
         const u = new URL(urlStr, window.location.origin);
         return u.hostname === '127.0.0.1' || u.hostname === 'localhost' || u.origin === window.location.origin || u.protocol === 'about:' || u.protocol === 'blob:';
@@ -241,30 +241,43 @@ export class PajeWindows extends PajeElement {
         return false;
       }
     };
-    const isExternalApp = initialModel?.url && !isLocalOrigin(initialModel.url);
+    let sameOriginAsDesktop = false;
+    try {
+      sameOriginAsDesktop = new URL(homeUrl, window.location.origin).origin === window.location.origin;
+    } catch {}
+    const isExternalApp = initialModel?.url && !isLocalHost(initialModel.url);
+    let redirectBlocks = 0;
 
     frame.addEventListener('load', async () => {
       notify(frame);
       const model=windows.find(id);
       if(model?.openingGraphic){authorizeGraphicFrame(frame,model);windows.emit();}
+      // Apps servidos na media_origin (ex.: 127.0.0.1:8001) são cross-origin por segurança do Tribo OS;
+      // nunca recarregar em loop por SecurityError esperado!
+      if (!sameOriginAsDesktop) {
+        element.classList.remove('is-loading');
+        return;
+      }
       try {
         const currentHref = frame.contentWindow?.location?.href || '';
-        if (!isExternalApp && currentHref && !isLocalOrigin(currentHref)) {
-          frame.src = homeUrl;
+        if (!isExternalApp && currentHref && !isLocalHost(currentHref)) {
+          if (redirectBlocks < 2) {
+            redirectBlocks += 1;
+            frame.src = homeUrl;
+          }
           this.showRedirectAlert(element, `Redirecionamento indevido bloqueado (${currentHref}). O aplicativo voltou automaticamente para o domínio local.`);
           return;
         }
         const doc = frame.contentDocument;
         if (!doc) throw new Error('documento fora de alcance');
 
-        // Intercepta cliques em links externos dentro de apps locais para impedir saída do domínio
         if (!isExternalApp) {
           doc.addEventListener('click', (evt) => {
             const link = evt.target && evt.target.closest ? evt.target.closest('a[href]') : null;
             if (!link) return;
             const href = link.getAttribute('href') || '';
             if (!href || href.startsWith('#') || href.startsWith('javascript:') || href.startsWith('blob:') || href.startsWith('data:')) return;
-            if (!isLocalOrigin(link.href)) {
+            if (!isLocalHost(link.href)) {
               evt.preventDefault();
               evt.stopImmediatePropagation();
               this.showRedirectAlert(element, `Redirecionamento externo bloqueado: ${link.href}`);
@@ -284,8 +297,8 @@ export class PajeWindows extends PajeElement {
 
         if(windows.find(id)?.appId==='loja')this.dressStore(frame,id);else if (doc.title) windows.setTitle(id, doc.title);
       } catch {
-        // Se um app local saiu para outra origem (SecurityError ao ler contentDocument), volta automaticamente!
-        if (!isExternalApp && homeUrl) {
+        if (!isExternalApp && sameOriginAsDesktop && homeUrl && redirectBlocks < 2) {
+          redirectBlocks += 1;
           frame.src = homeUrl;
           this.showRedirectAlert(element, 'Redirecionamento indevido bloqueado: o aplicativo tentou sair do domínio local e foi restaurado.');
         }
