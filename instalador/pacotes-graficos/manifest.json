@@ -28,7 +28,10 @@
     "mesa-dri",
     "mesa-libs",
     "libva",
-    "vulkan-loader"
+    "vulkan-loader",
+    "podman",
+    "buildah",
+    "skopeo"
   ],
   "packages": [
     {
