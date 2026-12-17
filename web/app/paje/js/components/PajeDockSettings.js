@@ -520,8 +520,12 @@ class PajeDockSettings extends HTMLElement {
       } catch {}
       sel.innerHTML = '';
       let added = 0;
+      const seenNames = new Set();
       for (const [id, info] of [...candidates.entries()].sort((a, b) => a[1].name.localeCompare(b[1].name))) {
         if (pins.includes(id)) continue;
+        const norm = info.name.toLowerCase().trim();
+        if (seenNames.has(norm)) continue;
+        seenNames.add(norm);
         const opt = new Option(info.name, id);
         if (info.icon) opt.dataset.icon = info.icon;
         if (info.sub) opt.dataset.sub = info.sub;

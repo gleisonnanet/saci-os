@@ -1,13 +1,84 @@
 /**
- * TriboSelect — Seletor rico global para <select> com muitas opções (> 10).
+ * TriboSelect — Galeria modal pesquisável global para qualquer <select> com > 10 opções.
  *
- * Intercepta automaticamente qualquer `<select>` com mais de 10 `<option>`s
- * (ou marcado com `data-tribo-picker="1"`), abrindo um modal pesquisável
- * integrado ao Design System do Tribo OS, com suporte a ícones (`data-icon`),
- * subtítulos (`data-sub`), grupos (`<optgroup>`) e navegação por teclado.
+ * Em vez de tentar cancelar o popup nativo do Firefox (que abre no nível do widget
+ * Gecko), observa o DOM via MutationObserver e substitui visualmente qualquer
+ * `<select>` com mais de 10 `<option>`s (ou `data-tribo-picker="1"`) por um botão
+ * gatilho sincronizado que abre o modal de galeria pesquisável do Tribo OS.
+ *
+ * O `<select>` original permanece no DOM (oculto) mantendo 100% de compatibilidade
+ * com `.value`, `.options`, `.add()`, formulários e eventos `input`/`change`.
  */
 
 const THRESHOLD = 10;
+
+function ensureTriggerStyle() {
+  if (document.getElementById('tribo-select-trigger-style')) return;
+  const style = document.createElement('style');
+  style.id = 'tribo-select-trigger-style';
+  style.textContent = `
+    .tribo-select-trigger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 34px;
+      padding: 5px 10px;
+      border-radius: var(--paje-radius-md, 8px);
+      border: 1px solid var(--paje-color-border, rgba(255,255,255,0.16));
+      background: var(--paje-color-surface-alt, var(--paje-surface-alt, #181d29));
+      color: var(--paje-color-text, var(--paje-text, #f1f5f9));
+      font: inherit;
+      font-size: 12.5px;
+      cursor: pointer;
+      text-align: left;
+      box-sizing: border-box;
+      max-width: 100%;
+      transition: border-color .15s ease, background .15s ease;
+    }
+    .tribo-select-trigger:hover {
+      border-color: var(--paje-color-primary, #3b82f6);
+      background: rgba(255,255,255,0.06);
+    }
+    .tribo-select-trigger:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .tribo-select-trigger-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex: 1;
+    }
+    .tribo-select-trigger-ico {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .tribo-select-trigger-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .tribo-select-trigger-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      opacity: 0.78;
+    }
+    .tribo-select-trigger-count {
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.09);
+    }
+  `;
+  (document.head || document.documentElement).appendChild(style);
+}
 
 class TriboSelectModal extends HTMLElement {
   constructor() {
@@ -48,24 +119,24 @@ class TriboSelectModal extends HTMLElement {
           display: none;
           align-items: center;
           justify-content: center;
-          background: rgba(6, 9, 15, 0.58);
-          backdrop-filter: blur(6px);
-          -webkit-backdrop-filter: blur(6px);
+          background: rgba(6, 9, 15, 0.62);
+          backdrop-filter: blur(8px);
+          -webkit-backdrop-filter: blur(8px);
           font-family: var(--paje-font-sans, system-ui, -apple-system, sans-serif);
           padding: 16px;
           box-sizing: border-box;
         }
         :host([open]) { display: flex; }
         .dialog {
-          width: min(560px, 94vw);
-          max-height: min(540px, 84vh);
+          width: min(680px, 94vw);
+          max-height: min(580px, 86vh);
           display: flex;
           flex-direction: column;
           border-radius: 16px;
           background: var(--paje-color-surface-elevated, var(--paje-surface-elevated, #141923));
           color: var(--paje-color-text, var(--paje-text, #f1f5f9));
           border: 1px solid var(--paje-color-border, rgba(255,255,255,0.16));
-          box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+          box-shadow: 0 24px 64px rgba(0, 0, 0, 0.68);
           overflow: hidden;
         }
         .head {
@@ -73,7 +144,7 @@ class TriboSelectModal extends HTMLElement {
           align-items: center;
           justify-content: space-between;
           gap: 10px;
-          padding: 13px 16px 10px;
+          padding: 14px 16px 10px;
           border-bottom: 1px solid var(--paje-color-border, rgba(255,255,255,0.1));
         }
         .title-wrap {
@@ -83,7 +154,7 @@ class TriboSelectModal extends HTMLElement {
           min-width: 0;
         }
         .title {
-          font-size: 14px;
+          font-size: 14.5px;
           font-weight: 700;
           white-space: nowrap;
           overflow: hidden;
@@ -91,7 +162,7 @@ class TriboSelectModal extends HTMLElement {
         }
         .badge {
           font-size: 11px;
-          padding: 2px 7px;
+          padding: 2px 8px;
           border-radius: 999px;
           background: rgba(255,255,255,0.08);
           color: var(--paje-color-text-muted, #94a3b8);
@@ -120,7 +191,7 @@ class TriboSelectModal extends HTMLElement {
           display: flex;
           align-items: center;
           gap: 8px;
-          background: rgba(0,0,0,0.18);
+          background: rgba(0,0,0,0.2);
         }
         .search-wrap svg {
           color: var(--paje-color-text-muted, #94a3b8);
@@ -129,36 +200,33 @@ class TriboSelectModal extends HTMLElement {
         .search {
           flex: 1;
           min-width: 0;
-          height: 34px;
+          height: 36px;
           border: 0;
           background: transparent;
           color: inherit;
-          font-size: 13.5px;
+          font-size: 14px;
           outline: none;
         }
         .search::placeholder {
           color: var(--paje-color-text-muted, #94a3b8);
         }
-        .list {
+        .gallery {
           flex: 1;
           overflow-y: auto;
-          padding: 10px;
+          padding: 12px;
           display: grid;
-          gap: 6px;
-          align-content: start;
-        }
-        .list.is-grid {
-          grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+          grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
           gap: 8px;
+          align-content: start;
         }
         .item {
           display: flex;
           align-items: center;
           gap: 10px;
           width: 100%;
-          padding: 9px 11px;
-          border-radius: 10px;
-          border: 1px solid transparent;
+          padding: 10px 11px;
+          border-radius: 11px;
+          border: 1px solid rgba(255,255,255,0.08);
           background: rgba(255,255,255,0.03);
           color: inherit;
           text-align: left;
@@ -168,7 +236,8 @@ class TriboSelectModal extends HTMLElement {
         }
         .item:hover, .item.is-focused {
           background: rgba(255,255,255,0.09);
-          border-color: rgba(255,255,255,0.16);
+          border-color: rgba(255,255,255,0.22);
+          transform: translateY(-1px);
         }
         .item.is-selected {
           background: color-mix(in srgb, var(--paje-color-primary, #3b82f6) 22%, transparent);
@@ -179,8 +248,8 @@ class TriboSelectModal extends HTMLElement {
           cursor: not-allowed;
         }
         .ico {
-          width: 28px;
-          height: 28px;
+          width: 30px;
+          height: 30px;
           border-radius: 7px;
           object-fit: contain;
           flex-shrink: 0;
@@ -189,8 +258,8 @@ class TriboSelectModal extends HTMLElement {
           box-sizing: border-box;
         }
         .ico-fallback {
-          width: 28px;
-          height: 28px;
+          width: 30px;
+          height: 30px;
           border-radius: 7px;
           flex-shrink: 0;
           display: grid;
@@ -221,7 +290,8 @@ class TriboSelectModal extends HTMLElement {
           text-overflow: ellipsis;
         }
         .empty {
-          padding: 28px 16px;
+          grid-column: 1 / -1;
+          padding: 32px 16px;
           text-align: center;
           font-size: 13px;
           color: var(--paje-color-text-muted, #94a3b8);
@@ -239,16 +309,16 @@ class TriboSelectModal extends HTMLElement {
         </div>
         <div class="search-wrap">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
-          <input type="search" class="search" placeholder="Buscar opção…" autocomplete="off" spellcheck="false">
+          <input type="search" class="search" placeholder="Pesquisar na galeria…" autocomplete="off" spellcheck="false">
         </div>
-        <div class="list" role="listbox"></div>
+        <div class="gallery" role="listbox"></div>
       </div>
     `;
 
     this._titleEl = this.shadowRoot.querySelector('.title');
     this._badgeEl = this.shadowRoot.querySelector('.badge');
     this._searchEl = this.shadowRoot.querySelector('.search');
-    this._listEl = this.shadowRoot.querySelector('.list');
+    this._listEl = this.shadowRoot.querySelector('.gallery');
 
     this.addEventListener('pointerdown', (e) => {
       if (e.target === this) this.close();
@@ -310,7 +380,6 @@ class TriboSelectModal extends HTMLElement {
       : this._items;
 
     this._badgeEl.textContent = `${this._filtered.length} de ${this._items.length}`;
-    this._listEl.classList.toggle('is-grid', this._hasIcons);
     this._listEl.replaceChildren();
 
     if (!this._filtered.length) {
@@ -380,6 +449,7 @@ class TriboSelectModal extends HTMLElement {
     const sel = this._target;
     sel.selectedIndex = item.index;
     sel.value = item.value;
+    syncTriggerFor(sel);
     sel.dispatchEvent(new Event('input', { bubbles: true }));
     sel.dispatchEvent(new Event('change', { bubbles: true }));
     this.close();
@@ -390,9 +460,9 @@ class TriboSelectModal extends HTMLElement {
     this._open = false;
     this.removeAttribute('open');
     document.removeEventListener('keydown', this._onKeyDown, true);
-    const t = this._target;
+    const trigger = this._target?._triboSelectTrigger;
     this._target = null;
-    try { t?.focus(); } catch {}
+    try { trigger?.focus(); } catch {}
   }
 }
 
@@ -409,34 +479,130 @@ export function getTriboSelectModal() {
   return el;
 }
 
-function shouldInterceptSelect(el) {
+function shouldUpgradeSelect(el) {
   if (!el || el.tagName !== 'SELECT') return false;
-  if (el.multiple || el.size > 1 || el.disabled) return false;
+  if (el.multiple || el.size > 1) return false;
   if (el.dataset?.nativeSelect === '1') return false;
   return el.dataset?.triboPicker === '1' || el.options.length > THRESHOLD;
 }
 
-function installGlobalSelectInterceptor() {
+function syncTriggerFor(selectEl) {
+  const btn = selectEl?._triboSelectTrigger;
+  if (!btn) return;
+  const opt = selectEl.options[selectEl.selectedIndex] || selectEl.options[0];
+  const label = opt ? (opt.textContent || opt.label || opt.value || '').trim() : 'Selecionar…';
+  const icon = opt?.dataset?.icon || '';
+  const left = btn.querySelector('.tribo-select-trigger-left');
+  const count = btn.querySelector('.tribo-select-trigger-count');
+  btn.disabled = !!selectEl.disabled;
+  if (left) {
+    left.replaceChildren();
+    if (icon) {
+      const img = document.createElement('img');
+      img.className = 'tribo-select-trigger-ico';
+      img.src = icon;
+      img.alt = '';
+      img.onerror = () => { img.style.display = 'none'; };
+      left.appendChild(img);
+    }
+    const span = document.createElement('span');
+    span.className = 'tribo-select-trigger-label';
+    span.textContent = label;
+    left.appendChild(span);
+  }
+  if (count) count.textContent = String(selectEl.options.length);
+}
+
+function upgradeOrRestoreSelect(selectEl) {
+  if (!selectEl || selectEl.tagName !== 'SELECT' || !selectEl.parentNode) return;
+  const want = shouldUpgradeSelect(selectEl);
+  const existing = selectEl._triboSelectTrigger;
+
+  if (!want) {
+    if (existing) {
+      existing.remove();
+      delete selectEl._triboSelectTrigger;
+      selectEl.style.display = selectEl._triboOrigDisplay || '';
+    }
+    return;
+  }
+
+  ensureTriggerStyle();
+  if (!existing) {
+    selectEl._triboOrigDisplay = selectEl.style.display;
+    selectEl.style.display = 'none';
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'tribo-select-trigger';
+    if (selectEl.style.flex) btn.style.flex = selectEl.style.flex;
+    if (selectEl.style.width) btn.style.width = selectEl.style.width;
+    btn.innerHTML = `
+      <span class="tribo-select-trigger-left"></span>
+      <span class="tribo-select-trigger-right">
+        <span class="tribo-select-trigger-count"></span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      </span>
+    `;
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!selectEl.disabled) getTriboSelectModal().openFor(selectEl);
+    });
+    selectEl.addEventListener('change', () => syncTriggerFor(selectEl));
+    selectEl._triboSelectTrigger = btn;
+    selectEl.insertAdjacentElement('afterend', btn);
+  }
+  syncTriggerFor(selectEl);
+}
+
+function scanAllSelects(root = document) {
+  if (!root?.querySelectorAll) return;
+  root.querySelectorAll('select').forEach(upgradeOrRestoreSelect);
+}
+
+function installGlobalSelectUpgrader() {
   if (typeof document === 'undefined' || window.__triboSelectInstalled) return;
   window.__triboSelectInstalled = true;
 
-  document.addEventListener('mousedown', (e) => {
-    if (e.button !== 0) return;
-    const target = e.target?.closest?.('select');
-    if (!shouldInterceptSelect(target)) return;
-    e.preventDefault();
-    e.stopPropagation();
-    getTriboSelectModal().openFor(target);
-  }, true);
+  const start = () => {
+    scanAllSelects(document);
+    let scheduled = false;
+    const scheduleScan = () => {
+      if (scheduled) return;
+      scheduled = true;
+      requestAnimationFrame(() => {
+        scheduled = false;
+        scanAllSelects(document);
+      });
+    };
+    const mo = new MutationObserver((mutations) => {
+      for (const m of mutations) {
+        if (m.target?.tagName === 'SELECT' || m.target?.tagName === 'OPTGROUP') {
+          scheduleScan();
+          return;
+        }
+        for (const n of m.addedNodes) {
+          if (n.nodeType === 1 && (n.tagName === 'SELECT' || n.tagName === 'OPTION' || n.querySelector?.('select'))) {
+            scheduleScan();
+            return;
+          }
+        }
+      }
+    });
+    mo.observe(document.body || document.documentElement, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['disabled', 'data-tribo-picker'],
+    });
+  };
 
-  document.addEventListener('keydown', (e) => {
-    if (!['Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(e.key)) return;
-    const target = e.target;
-    if (!shouldInterceptSelect(target)) return;
-    e.preventDefault();
-    e.stopPropagation();
-    getTriboSelectModal().openFor(target);
-  }, true);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start, { once: true });
+  } else {
+    start();
+  }
 }
 
-installGlobalSelectInterceptor();
+installGlobalSelectUpgrader();
