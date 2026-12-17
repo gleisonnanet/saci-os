@@ -78,25 +78,49 @@ class TriboFilePicker extends HTMLElement {
         tribo-file-picker { display: contents; }
         .tfp-backdrop {
           position: fixed; inset: 0; z-index: 2147483500;
-          background: rgba(4, 7, 14, 0.74); backdrop-filter: blur(8px);
+          pointer-events: none;
           display: flex; align-items: center; justify-content: center; padding: 1.25rem;
         }
         .tfp-backdrop[hidden] { display: none !important; }
         .tfp-dialog {
-          width: min(860px, 96vw); height: min(560px, 88vh);
+          pointer-events: auto;
+          position: fixed;
+          width: min(860px, 94vw); height: min(560px, 84vh);
           background: var(--paje-color-surface, #141923);
           color: var(--paje-color-text, #f0f6fc);
-          border: 1px solid var(--paje-color-border, rgba(255,255,255,.15));
+          border: 1px solid var(--paje-color-border, rgba(255,255,255,.22));
           border-radius: var(--paje-radius-lg, 14px);
-          box-shadow: 0 28px 80px rgba(0,0,0,.65);
+          box-shadow: 0 28px 80px rgba(0,0,0,.72), 0 0 0 1px rgba(255,255,255,.06);
           display: grid; grid-template-rows: auto 1fr auto; overflow: hidden;
           font-family: var(--paje-font-sans, system-ui, sans-serif);
         }
+        .tfp-dialog.is-minimized { display: none !important; }
+        .tfp-pill {
+          pointer-events: auto;
+          position: fixed; right: 20px; bottom: 84px; z-index: 2147483501;
+          display: inline-flex; align-items: center; gap: 8px;
+          padding: 9px 14px; border-radius: 999px;
+          background: var(--paje-color-surface-elevated, #181d29);
+          color: var(--paje-color-text, #f0f6fc);
+          border: 1px solid var(--paje-color-primary, #3b82f6);
+          box-shadow: 0 14px 36px rgba(0,0,0,.6);
+          font-size: 13px; font-weight: 600; cursor: pointer;
+        }
+        .tfp-pill[hidden] { display: none !important; }
         .tfp-head {
           display: flex; align-items: center; justify-content: space-between; gap: .75rem;
-          padding: .85rem 1.1rem; border-bottom: 1px solid var(--paje-color-border, rgba(255,255,255,.1));
+          padding: .75rem 1rem; border-bottom: 1px solid var(--paje-color-border, rgba(255,255,255,.1));
           background: var(--paje-color-surface-alt, #181d29);
+          cursor: grab; user-select: none;
         }
+        .tfp-head:active { cursor: grabbing; }
+        .tfp-win-btns { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+        .tfp-win-btn {
+          width: 26px; height: 26px; border-radius: 7px; border: 1px solid var(--paje-color-border, rgba(255,255,255,.14));
+          background: transparent; color: var(--paje-color-text-muted, #94a3b8);
+          display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;
+        }
+        .tfp-win-btn:hover { background: rgba(255,255,255,.1); color: var(--paje-color-text, #fff); }
         .tfp-title { font-weight: 700; font-size: .96rem; display: flex; align-items: center; gap: .5rem; }
         .tfp-search {
           flex: 0 1 240px; min-width: 140px; padding: .38rem .7rem; border-radius: 999px;
@@ -166,10 +190,18 @@ class TriboFilePicker extends HTMLElement {
         }
       </style>
       <div class="tfp-backdrop" hidden>
-        <div class="tfp-dialog" role="dialog" aria-modal="true" aria-label="Selecionar arquivo no Workspace">
+        <div class="tfp-dialog" role="dialog" aria-label="Selecionar arquivo no Workspace">
           <header class="tfp-head">
-            <div class="tfp-title"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#eab308" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Workspace — Selecionar arquivo</span></div>
+            <div class="tfp-title"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#eab308" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span data-tfp-title-text>Workspace — Selecionar arquivo</span></div>
             <input type="search" class="tfp-search" placeholder="Filtrar nesta pasta…" aria-label="Filtrar arquivos">
+            <div class="tfp-win-btns">
+              <button type="button" class="tfp-win-btn" data-tfp-minimize title="Minimizar janela" aria-label="Minimizar">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg>
+              </button>
+              <button type="button" class="tfp-win-btn" data-tfp-close title="Fechar" aria-label="Fechar">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
           </header>
           <div class="tfp-body">
             <aside class="tfp-sidebar"></aside>
@@ -186,10 +218,18 @@ class TriboFilePicker extends HTMLElement {
             </div>
           </footer>
         </div>
+        <button type="button" class="tfp-pill" data-tfp-restore hidden>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#eab308" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          <span>Seletor de Arquivos (Restaurar)</span>
+        </button>
       </div>
     `;
 
     this.backdrop = this.querySelector('.tfp-backdrop');
+    this.dialog = this.querySelector('.tfp-dialog');
+    this.head = this.querySelector('.tfp-head');
+    this.titleText = this.querySelector('[data-tfp-title-text]');
+    this.restorePill = this.querySelector('[data-tfp-restore]');
     this.sidebar = this.querySelector('.tfp-sidebar');
     this.crumbs = this.querySelector('.tfp-crumbs');
     this.grid = this.querySelector('.tfp-grid');
@@ -201,8 +241,37 @@ class TriboFilePicker extends HTMLElement {
     this.renderSidebar();
     this.searchInput.oninput = () => this.renderGrid();
     this.cancelBtn.onclick = () => this.close(null);
-    this.backdrop.addEventListener('click', (e) => { if (e.target === this.backdrop) this.close(null); });
+    this.querySelector('[data-tfp-close]').onclick = () => this.close(null);
+    this.querySelector('[data-tfp-minimize]').onclick = () => {
+      this.dialog.classList.add('is-minimized');
+      this.restorePill.hidden = false;
+    };
+    this.restorePill.onclick = () => {
+      this.dialog.classList.remove('is-minimized');
+      this.restorePill.hidden = true;
+    };
     this.confirmBtn.onclick = () => this.confirmSelection();
+
+    // Arrastar janela flutuante livremente pelo Desktop
+    let drag = null;
+    this.head.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('input, button')) return;
+      const r = this.dialog.getBoundingClientRect();
+      this.dialog.style.left = `${r.left}px`;
+      this.dialog.style.top = `${r.top}px`;
+      this.dialog.style.margin = '0';
+      drag = { dx: e.clientX - r.left, dy: e.clientY - r.top };
+      try { this.head.setPointerCapture(e.pointerId); } catch {}
+    });
+    this.head.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      const x = Math.max(8, Math.min(window.innerWidth - 140, e.clientX - drag.dx));
+      const y = Math.max(8, Math.min(window.innerHeight - 60, e.clientY - drag.dy));
+      this.dialog.style.left = `${x}px`;
+      this.dialog.style.top = `${y}px`;
+    });
+    this.head.addEventListener('pointerup', () => { drag = null; });
+    this.head.addEventListener('pointercancel', () => { drag = null; });
     window.addEventListener('keydown', (e) => {
       if (!this.backdrop.hidden && e.key === 'Escape') this.close(null);
     });
@@ -346,6 +415,15 @@ class TriboFilePicker extends HTMLElement {
     this.accept = accept;
     this.multiple = multiple;
     this.searchInput.value = '';
+    if (this.titleText) {
+      this.titleText.textContent = multiple
+        ? 'Workspace — Selecionar arquivos (múltiplos)'
+        : 'Workspace — Selecionar arquivo';
+    }
+    this.dialog.classList.remove('is-minimized');
+    this.restorePill.hidden = true;
+    this.dialog.style.left = '';
+    this.dialog.style.top = '';
     this.backdrop.hidden = false;
     const initial = startPath || (accept.includes('image') ? 'Pictures' : '');
     this.navigate(initial);
@@ -354,6 +432,8 @@ class TriboFilePicker extends HTMLElement {
 
   close(result) {
     this.backdrop.hidden = true;
+    this.dialog.classList.remove('is-minimized');
+    this.restorePill.hidden = true;
     const fn = this.resolver;
     this.resolver = null;
     if (fn) fn(result);
@@ -373,20 +453,85 @@ export function getTriboFilePicker() {
   return el;
 }
 
+const _pendingRemotePicks = new Map();
+
+function openViaTopWindow(opts) {
+  return new Promise((resolve) => {
+    const requestId = `tfp_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+    _pendingRemotePicks.set(requestId, resolve);
+    window.top.postMessage({ type: 'tribo:file-picker:open', requestId, ...opts }, '*');
+  });
+}
+
+function installGlobalFilePickerBridge() {
+  if (window.__triboFileBridgeInstalled) return;
+  window.__triboFileBridgeInstalled = true;
+
+  window.addEventListener('message', async (ev) => {
+    const data = ev.data;
+    if (!data || typeof data !== 'object') return;
+
+    // Resposta recebida pelo iframe chamador
+    if (data.type === 'tribo:file-picker:result' && data.requestId) {
+      const resolve = _pendingRemotePicks.get(data.requestId);
+      if (!resolve) return;
+      _pendingRemotePicks.delete(data.requestId);
+      if (!data.files || !data.files.length) {
+        resolve(null);
+        return;
+      }
+      const files = data.files.map((f) => new File([f.buffer], f.name, { type: f.type || 'application/octet-stream' }));
+      resolve({ files, paths: data.paths || [] });
+      return;
+    }
+
+    // Pedido recebido pelo Desktop (window.top) vindo de qualquer app/iframe
+    if (window.top === window && data.type === 'tribo:file-picker:open' && data.requestId && ev.source) {
+      const picker = getTriboFilePicker();
+      const picked = await picker.open({
+        accept: data.accept || '',
+        multiple: !!data.multiple,
+        startPath: data.startPath || ''
+      });
+      if (!picked || !picked.files?.length) {
+        ev.source.postMessage({ type: 'tribo:file-picker:result', requestId: data.requestId, files: [], paths: [] }, '*');
+        return;
+      }
+      const serialized = [];
+      const transfer = [];
+      for (const f of picked.files) {
+        const buf = await f.arrayBuffer();
+        serialized.push({ name: f.name, type: f.type || 'application/octet-stream', buffer: buf });
+        transfer.push(buf);
+      }
+      ev.source.postMessage({
+        type: 'tribo:file-picker:result',
+        requestId: data.requestId,
+        files: serialized,
+        paths: picked.paths || []
+      }, '*', transfer);
+    }
+  });
+}
+
 export function installTriboFileInputInterceptor() {
   if (window.__triboFileInterceptorInstalled) return;
   window.__triboFileInterceptorInstalled = true;
+  installGlobalFilePickerBridge();
+
   document.addEventListener('click', async (evt) => {
     const input = evt.target && evt.target.closest ? evt.target.closest('input[type="file"]') : null;
     if (!input || input.disabled || input.hasAttribute('data-native-file')) return;
     evt.preventDefault();
     evt.stopImmediatePropagation();
-    const picker = getTriboFilePicker();
-    const picked = await picker.open({
+    const opts = {
       accept: input.accept || '',
       multiple: !!input.multiple,
       startPath: input.dataset.workspacePath || ''
-    });
+    };
+    const picked = (window.top && window.top !== window)
+      ? await openViaTopWindow(opts)
+      : await getTriboFilePicker().open(opts);
     if (!picked || !picked.files?.length) return;
     const dt = new DataTransfer();
     for (const f of picked.files) dt.items.add(f);
