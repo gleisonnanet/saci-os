@@ -289,10 +289,10 @@ paje-windows {
   display: none;
 }
 
-.paje-window .paje-window-bar{display:grid;grid-template-columns:1fr;padding:0 13px}
+.paje-window .paje-window-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 13px}
 .paje-window-bar>paje-symbol{display:none}
-.paje-window-title{grid-column:2;grid-row:1;text-align:center}
-.paje-window-buttons{grid-column:1;grid-row:1;justify-self:start;align-items:center;gap:7px}
+.paje-window-title{flex:1;min-width:0;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.paje-window-buttons{display:flex;align-items:center;gap:7px;flex-shrink:0}
 .paje-window .paje-wbtn{width:13px;height:13px;border:0;border-radius:50%;padding:0}
 .paje-window .paje-wbtn.is-close{background:#ff6058;order:-1}
 .paje-window .paje-wbtn.is-min{background:#ffbe43}
@@ -304,7 +304,8 @@ paje-windows {
    O iframe conserva as dimensões para negociar o primeiro quadro. */
 .paje-window.is-opening-graphic{opacity:0!important;pointer-events:none!important}
 
-[data-window-buttons=right] .paje-window-buttons{justify-self:end}
+[data-window-buttons=right] .paje-window .paje-window-bar{flex-direction:row-reverse}
+[data-window-buttons=right] .paje-window-title{text-align:left}
 #tribo-tile-hint{
   position:absolute;pointer-events:none;box-sizing:border-box;z-index:2147483646;
   background:color-mix(in srgb,var(--paje-color-primary) 20%,transparent);
