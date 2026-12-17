@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tribo OS Studio — Criador de Sistema Operacional</title>
+  <link rel="stylesheet" href="/studio.css">
+</head>
+<body>
+  <div class="st-shell">
+    <aside class="st-side">
+      <div class="st-brand">
+        <strong>Tribo OS Studio</strong>
+        <span>Criador de Distribuição &amp; ISO</span>
+      </div>
+      <nav class="st-nav">
+        <button class="st-nav-btn active" data-tab="identity" type="button">1. Identidade &amp; Boot</button>
+        <button class="st-nav-btn" data-tab="preview" type="button">2. Live Preview &amp; Código</button>
+        <button class="st-nav-btn" data-tab="packages" type="button">3. Pacotes FreeBSD (ISO)</button>
+        <button class="st-nav-btn" data-tab="services" type="button">4. Serviços (rc.d)</button>
+        <button class="st-nav-btn" data-tab="iso" type="button">5. Gerar ISO &amp; Pendrive</button>
+      </nav>
+      <div class="st-foot">
+        <div>Servidor local: <code>127.0.0.1:18420</code></div>
+      </div>
+    </aside>
+
+    <main class="st-main">
+      <!-- ABA 1: IDENTIDADE & BOOT -->
+      <section id="tab-identity" class="st-tab active">
+        <header class="st-head">
+          <h2>Identidade do Sistema &amp; Imagens de Boot</h2>
+        </header>
+        <div class="st-card">
+          <div class="st-form-row">
+            <div>
+              <label>Nome do Sistema Operacional</label>
+              <input id="inp-os-name" type="text" placeholder="Tribo OS">
+            </div>
+            <div>
+              <label>Subtítulo / Tagline</label>
+              <input id="inp-os-tagline" type="text" placeholder="Sistema Operacional Web sobre FreeBSD">
+            </div>
+            <button id="btn-save-id" class="st-btn primary" type="button">Salvar Identidade</button>
+          </div>
+        </div>
+        <h3 class="st-sec-title">Imagens de Boot (PNG — clique em Substituir para trocar antes de gerar a ISO)</h3>
+        <div id="boot-grid" class="st-boot-grid"></div>
+      </section>
+
+      <!-- ABA 2: LIVE PREVIEW & EDITOR -->
+      <section id="tab-preview" class="st-tab">
+        <header class="st-head">
+          <div class="st-row">
+            <h2>Live Preview &amp; Editor HTML/CSS/JS</h2>
+            <select id="sel-preview-target">
+              <option value="configuracoes">Configurações (Tela &amp; Resolução)</option>
+              <option value="instalador">Instalador do OS (Slider &amp; Etapas)</option>
+              <option value="loja">Loja Tribo</option>
+            </select>
+            <select id="sel-preview-file"></select>
+            <button id="btn-save-code" class="st-btn success" type="button">Salvar &amp; Atualizar Preview</button>
+            <button id="btn-reload-preview" class="st-btn" type="button">Recarregar</button>
+          </div>
+        </header>
+        <div class="st-split">
+          <div class="st-editor-box">
+            <div class="st-pane-label" id="lbl-editing-file">Selecione um arquivo</div>
+            <textarea id="code-editor" spellcheck="false"></textarea>
+          </div>
+          <div class="st-preview-box">
+            <div class="st-pane-label">Preview ao vivo (com API mock do FreeBSD)</div>
+            <iframe id="live-frame" title="Live Preview"></iframe>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 3: PACOTES FREEBSD -->
+      <section id="tab-packages" class="st-tab">
+        <header class="st-head">
+          <h2>Pacotes FreeBSD Embutidos na ISO</h2>
+          <div class="st-row">
+            <span id="pkg-summary" class="st-muted"></span>
+            <button id="btn-sync-pkgs" class="st-btn primary" type="button">Baixar / Sincronizar Pacotes</button>
+          </div>
+        </header>
+        <div class="st-card">
+          <div class="st-row">
+            <input id="inp-new-pkg" type="text" placeholder="Nome do pacote pkg (ex: obs-studio, podman-suite, ffmpeg, openjdk21)">
+            <button id="btn-add-pkg" class="st-btn primary" type="button">+ Adicionar Pacote</button>
+          </div>
+          <div id="pkg-chips" class="st-chips"></div>
+        </div>
+        <pre id="pkg-log" class="st-log" style="display:none"></pre>
+      </section>
+
+      <!-- ABA 4: SERVIÇOS RC.D -->
+      <section id="tab-services" class="st-tab">
+        <header class="st-head">
+          <h2>Serviços de Inicialização (rc.d após instalação)</h2>
+          <div class="st-row">
+            <input id="inp-new-svc" type="text" placeholder="Novo serviço (ex: tribo_obs)">
+            <button id="btn-new-svc" class="st-btn primary" type="button">+ Novo Serviço</button>
+          </div>
+        </header>
+        <div class="st-split">
+          <div id="svc-list" class="st-svc-list"></div>
+          <div class="st-editor-box">
+            <div class="st-pane-label st-row" style="justify-content:space-between;">
+              <strong id="lbl-svc-name">Selecione um serviço</strong>
+              <label style="display:flex;align-items:center;gap:6px;font-size:12px;">
+                <input id="chk-svc-auto" type="checkbox" checked> Iniciar com o sistema
+              </label>
+              <button id="btn-save-svc" class="st-btn success" type="button">Salvar Serviço</button>
+            </div>
+            <textarea id="svc-editor" spellcheck="false"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 5: GERAR ISO & USB -->
+      <section id="tab-iso" class="st-tab">
+        <header class="st-head">
+          <h2>Gerar ISO &amp; Gravar no Pendrive (Ventoy)</h2>
+        </header>
+        <div class="st-iso-grid">
+          <div class="st-card">
+            <h3>1. Imagem ISO Atual</h3>
+            <div id="iso-meta" class="st-meta">Verificando...</div>
+            <button id="btn-build-iso" class="st-btn primary lg" type="button">Gerar Nova ISO Agora</button>
+          </div>
+          <div class="st-card">
+            <h3>2. Copiar para Pendrive USB</h3>
+            <div class="st-row" style="margin-bottom:10px;">
+              <select id="sel-usb" style="flex:1;"></select>
+              <button id="btn-refresh-usb" class="st-btn" type="button">Detectar USB</button>
+            </div>
+            <button id="btn-copy-usb" class="st-btn success lg" type="button">Copiar ISO + Verificar SHA-256 + Ejetar</button>
+          </div>
+        </div>
+        <pre id="iso-log" class="st-log">Pronto para gerar a ISO ou copiar para o pendrive.</pre>
+      </section>
+    </main>
+  </div>
+  <div id="st-toast" class="st-toast"></div>
+  <script src="/studio.js"></script>
+</body>
+</html>

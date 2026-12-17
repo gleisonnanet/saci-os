@@ -1,0 +1,537 @@
+"""Tribo OS Studio — Criador Web de Sistema Operacional (Branding, Live Preview, Pacotes, Serviços, ISO e USB)."""
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import threading
+import uuid
+from pathlib import Path
+from typing import Any
+
+from fastapi import FastAPI, File, HTTPException, Request, UploadFile
+from fastapi.responses import FileResponse, JSONResponse, Response
+from pydantic import BaseModel
+
+STUDIO_DIR = Path(__file__).resolve().parent
+REPO = STUDIO_DIR.parent
+TRIBO_OS = REPO.parent / "tribo-os"
+BUILDER_DIR = REPO / "builder"
+BOOT_IMAGES = REPO / "boot" / "images"
+SISTEMA_DIR = REPO / "instalador" / "sistema"
+RENDER_SCRIPT = BUILDER_DIR / "preparar-renderizacao.py"
+MANIFEST_PKG = REPO / "instalador" / "pacotes-graficos" / "manifest.json"
+STUDIO_CFG = STUDIO_DIR / "studio-config.json"
+
+sys.path.insert(0, str(BUILDER_DIR))
+
+app = FastAPI(title="Tribo OS Studio")
+
+# Estado de jobs em background (ISO, pacotes, USB)
+JOBS: dict[str, dict[str, Any]] = {}
+JOBS_LOCK = threading.Lock()
+
+# Estado mock para Live Preview do painel de configurações (resolução/tela)
+MOCK_SCREEN = {
+    "current": "1920x1080",
+    "boot_mode": "1920x1080",
+    "output": "HDMI-1",
+    "driver": "amdgpu (KMS ativo)",
+    "basic_video": False,
+    "pending_reboot": False,
+    "scale": 100,
+    "modes": ["3840x2160", "2560x1440", "1920x1080", "1680x1050", "1600x900", "1366x768", "1280x720"],
+}
+
+ALLOWED_BOOT_IMAGES = ("boot.png", "installer.png", "logo.png", "menu.png", "shutdown.png")
+
+PREVIEW_ROOTS = {
+    "configuracoes": TRIBO_OS / "configuracoes",
+    "instalador": REPO / "web",
+    "loja": TRIBO_OS / "loja",
+}
+
+
+def load_studio_cfg() -> dict:
+    if STUDIO_CFG.is_file():
+        try:
+            return json.loads(STUDIO_CFG.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    return {"os_name": "Tribo OS", "os_tagline": "Sistema Operacional Web sobre FreeBSD"}
+
+
+def save_studio_cfg(cfg: dict):
+    STUDIO_CFG.write_text(json.dumps(cfg, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+# ---------------- UI Principal do Studio ----------------
+@app.get("/")
+def studio_index():
+    return FileResponse(STUDIO_DIR / "index.html", headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/studio.css")
+def studio_css():
+    return FileResponse(STUDIO_DIR / "studio.css", media_type="text/css", headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/studio.js")
+def studio_js():
+    return FileResponse(STUDIO_DIR / "studio.js", media_type="application/javascript", headers={"Cache-Control": "no-cache"})
+
+
+# ---------------- 1. Identidade & Imagens de Boot ----------------
+class IdentityUpdate(BaseModel):
+    os_name: str
+    os_tagline: str = ""
+
+
+@app.get("/api/studio/identity")
+def get_identity():
+    cfg = load_studio_cfg()
+    images = []
+    for name in ALLOWED_BOOT_IMAGES:
+        p = BOOT_IMAGES / name
+        images.append({
+            "name": name,
+            "exists": p.is_file(),
+            "size": p.stat().st_size if p.is_file() else 0,
+            "mtime": int(p.stat().st_mtime) if p.is_file() else 0,
+        })
+    return {"config": cfg, "images": images}
+
+
+@app.post("/api/studio/identity")
+def update_identity(data: IdentityUpdate):
+    name = data.os_name.strip()
+    if not name or len(name) > 48:
+        raise HTTPException(400, "Nome do OS inválido.")
+    cfg = load_studio_cfg()
+    old_name = cfg.get("os_name", "Tribo OS")
+    cfg["os_name"] = name
+    cfg["os_tagline"] = data.os_tagline.strip()
+    save_studio_cfg(cfg)
+
+    # Atualiza título no instalador web/index.html se existir
+    inst_html = REPO / "web" / "index.html"
+    if inst_html.is_file() and old_name and old_name != name:
+        txt = inst_html.read_text(encoding="utf-8")
+        txt = txt.replace(f"<title>{old_name}", f"<title>{name}")
+        inst_html.write_text(txt, encoding="utf-8")
+    return {"ok": True, "config": cfg}
+
+
+@app.get("/api/studio/boot-image/{name}")
+def get_boot_image(name: str):
+    if name not in ALLOWED_BOOT_IMAGES:
+        raise HTTPException(404)
+    p = BOOT_IMAGES / name
+    if not p.is_file():
+        raise HTTPException(404)
+    return FileResponse(p, media_type="image/png", headers={"Cache-Control": "no-store"})
+
+
+@app.post("/api/studio/boot-image/{name}")
+async def upload_boot_image(name: str, file: UploadFile = File(...)):
+    if name not in ALLOWED_BOOT_IMAGES:
+        raise HTTPException(400, "Imagem de boot não permitida.")
+    raw = await file.read()
+    if len(raw) < 16 or not raw.startswith(b"\x89PNG\r\n\x1a\n"):
+        raise HTTPException(400, "Envie um arquivo PNG válido.")
+    if len(raw) > 25 * 1024 * 1024:
+        raise HTTPException(413, "Imagem excede 25 MiB.")
+    BOOT_IMAGES.mkdir(parents=True, exist_ok=True)
+    (BOOT_IMAGES / name).write_bytes(raw)
+    return {"ok": True, "name": name, "size": len(raw)}
+
+
+# ---------------- 2. Live Preview & Editor de Código ----------------
+@app.get("/api/studio/preview-files/{target}")
+def list_preview_files(target: str):
+    root = PREVIEW_ROOTS.get(target)
+    if not root or not root.is_dir():
+        raise HTTPException(404, "Alvo de preview indisponível.")
+    exts = {".html", ".css", ".js", ".mjs", ".json"}
+    files = []
+    for p in sorted(root.rglob("*")):
+        rel = p.relative_to(root)
+        if any(part.startswith(".") or part in ("node_modules", "__pycache__", "pacotes") for part in rel.parts):
+            continue
+        if p.is_file() and p.suffix.lower() in exts:
+            files.append(rel.as_posix())
+    return {"target": target, "root": str(root), "files": files[:180]}
+
+
+@app.get("/api/studio/file/{target}")
+def read_preview_file(target: str, path: str):
+    root = PREVIEW_ROOTS.get(target)
+    if not root:
+        raise HTTPException(404)
+    full = (root / path.lstrip("/")).resolve()
+    if not full.is_relative_to(root.resolve()) or not full.is_file():
+        raise HTTPException(404)
+    return {"path": path, "content": full.read_text(encoding="utf-8", errors="replace")}
+
+
+class FileSaveReq(BaseModel):
+    path: str
+    content: str
+
+
+@app.post("/api/studio/file/{target}")
+def save_preview_file(target: str, req: FileSaveReq):
+    root = PREVIEW_ROOTS.get(target)
+    if not root:
+        raise HTTPException(404)
+    full = (root / req.path.lstrip("/")).resolve()
+    if not full.is_relative_to(root.resolve()):
+        raise HTTPException(403)
+    full.write_text(req.content, encoding="utf-8")
+    return {"ok": True, "path": req.path, "bytes": len(req.content.encode("utf-8"))}
+
+
+@app.get("/preview/{target}/{asset:path}")
+def serve_preview(target: str, asset: str = "index.html"):
+    root = PREVIEW_ROOTS.get(target)
+    if not root:
+        raise HTTPException(404)
+    rel = (asset or "index.html").lstrip("/")
+    if not rel or rel.endswith("/"):
+        rel += "index.html"
+    full = (root / rel).resolve()
+    if not full.is_relative_to(root.resolve()) or not full.is_file():
+        # Fallback para libs compartilhadas paje-ui / app/paje
+        alt = (REPO / "web" / rel).resolve()
+        if alt.is_relative_to((REPO / "web").resolve()) and alt.is_file():
+            return FileResponse(alt, headers={"Cache-Control": "no-store"})
+        raise HTTPException(404)
+    return FileResponse(full, headers={"Cache-Control": "no-store"})
+
+
+# Mocks das APIs do Tribo OS para o Preview ao Vivo funcionar 100% interativo
+@app.get("/api/screen")
+@app.get("/api/settings/screen")
+@app.get("/api/apps/configuracoes/screen")
+def mock_get_screen():
+    return MOCK_SCREEN
+
+
+@app.post("/api/screen")
+@app.post("/api/settings/screen")
+@app.post("/api/apps/configuracoes/screen")
+async def mock_set_screen(request: Request):
+    body = await request.json()
+    mode = body.get("mode") or body.get("resolution")
+    if mode:
+        MOCK_SCREEN["current"] = mode
+        MOCK_SCREEN["boot_mode"] = mode
+    if "scale" in body:
+        MOCK_SCREEN["scale"] = body["scale"]
+    return {"ok": True, **MOCK_SCREEN}
+
+
+@app.get("/api/setup")
+def mock_setup():
+    return {"default_uid": 1001, "step": "disk", "index": 4, "revision": 1, "configuration": {"language": {"locale": "pt-BR"}}}
+
+
+@app.get("/api/setup/disk/options")
+def mock_disk_options():
+    return {
+        "disks": [
+            {"name": "nda0", "model": "NVMe SSD Preview 512GB", "size": 512 * 1024**3, "identity": "preview-nvme-512", "preserve": False},
+            {"name": "ada0", "model": "SATA SSD Preview 1TB", "size": 1000 * 1024**3, "identity": "preview-sata-1tb", "preserve": False},
+        ]
+    }
+
+
+@app.get("/api/webapps")
+def mock_webapps():
+    cat_path = TRIBO_OS / "apps" / "aplicativos.json"
+    if not cat_path.is_file():
+        return {"apps": []}
+    cat = json.loads(cat_path.read_text(encoding="utf-8"))
+    out = []
+    for a in cat.get("apps", []):
+        out.append({**a, "modo": None, "disponivel": True})
+    return {"apps": out}
+
+
+# ---------------- 3. Pacotes FreeBSD da ISO ----------------
+def read_roots_from_script() -> list[str]:
+    if MANIFEST_PKG.is_file():
+        try:
+            d = json.loads(MANIFEST_PKG.read_text(encoding="utf-8"))
+            if isinstance(d.get("roots"), list):
+                return list(d["roots"])
+        except Exception:
+            pass
+    return []
+
+
+@app.get("/api/studio/packages")
+def get_packages():
+    roots = read_roots_from_script()
+    pkgs = []
+    if MANIFEST_PKG.is_file():
+        d = json.loads(MANIFEST_PKG.read_text(encoding="utf-8"))
+        pkgs = d.get("packages", [])
+    return {
+        "roots": roots,
+        "total_resolved": len(pkgs),
+        "total_mb": round(sum(p.get("size", 0) for p in pkgs) / (1024 * 1024), 1),
+    }
+
+
+class PackagesReq(BaseModel):
+    roots: list[str]
+
+
+@app.post("/api/studio/packages")
+def save_packages(req: PackagesReq):
+    clean = []
+    for r in req.roots:
+        name = r.strip()
+        if not name:
+            continue
+        if not re.fullmatch(r"[A-Za-z0-9._+-]{1,64}", name):
+            raise HTTPException(400, f"Nome de pacote inválido: {name}")
+        if name not in clean:
+            clean.append(name)
+
+    if RENDER_SCRIPT.is_file():
+        txt = RENDER_SCRIPT.read_text(encoding="utf-8")
+        m = re.search(r"(ROOTS\s*=\s*\[)([^\]]*)(\])", txt, re.S)
+        if m:
+            formatted = ",\n    ".join(f'"{x}"' for x in clean)
+            new_txt = txt[:m.start()] + f"ROOTS = [\n    {formatted},\n]" + txt[m.end():]
+            RENDER_SCRIPT.write_text(new_txt, encoding="utf-8")
+
+    if MANIFEST_PKG.is_file():
+        d = json.loads(MANIFEST_PKG.read_text(encoding="utf-8"))
+        d["roots"] = clean
+        MANIFEST_PKG.write_text(json.dumps(d, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return {"ok": True, "roots": clean}
+
+
+@app.post("/api/studio/packages/sync")
+def sync_packages():
+    job_id = "pkg-" + uuid.uuid4().hex[:8]
+    with JOBS_LOCK:
+        JOBS[job_id] = {"id": job_id, "type": "packages", "status": "running", "log": ""}
+
+    def worker():
+        try:
+            proc = subprocess.Popen(
+                [sys.executable, str(RENDER_SCRIPT)],
+                cwd=str(BUILDER_DIR),
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+            )
+            assert proc.stdout is not None
+            for line in proc.stdout:
+                with JOBS_LOCK:
+                    JOBS[job_id]["log"] += line
+            code = proc.wait()
+            with JOBS_LOCK:
+                JOBS[job_id]["status"] = "done" if code == 0 else "error"
+        except Exception as exc:
+            with JOBS_LOCK:
+                JOBS[job_id]["log"] += f"\nERRO: {exc}\n"
+                JOBS[job_id]["status"] = "error"
+
+    threading.Thread(target=worker, daemon=True).start()
+    return {"job_id": job_id}
+
+
+# ---------------- 4. Serviços de Inicialização (rc.d) ----------------
+@app.get("/api/studio/services")
+def list_services():
+    services = []
+    boot_sh = (SISTEMA_DIR / "tribo-services.sh").read_text(encoding="utf-8", errors="ignore") if (SISTEMA_DIR / "tribo-services.sh").is_file() else ""
+    for p in sorted(SISTEMA_DIR.iterdir()):
+        if p.is_file() and (p.name.startswith("tribo_") or p.name in ("saci_kiosk", "tribo-services.sh")):
+            services.append({
+                "name": p.name,
+                "enabled_in_boot": p.name in boot_sh or p.name == "saci_kiosk",
+                "size": p.stat().st_size,
+                "content": p.read_text(encoding="utf-8", errors="replace"),
+            })
+    return {"services": services}
+
+
+class ServiceSaveReq(BaseModel):
+    name: str
+    content: str
+    autostart: bool = True
+
+
+@app.post("/api/studio/services")
+def save_service(req: ServiceSaveReq):
+    name = req.name.strip()
+    if not re.fullmatch(r"tribo_[a-z0-9_]{1,32}|saci_kiosk|tribo-services\.sh", name):
+        raise HTTPException(400, "Nome de serviço deve começar com tribo_ (ex: tribo_obs, tribo_dbgate).")
+    target = SISTEMA_DIR / name
+    target.write_text(req.content, encoding="utf-8")
+    os.chmod(target, 0o755)
+
+    # Atualiza tribo-services.sh para habilitar na inicialização se autostart=True
+    boot_file = SISTEMA_DIR / "tribo-services.sh"
+    if boot_file.is_file() and name.startswith("tribo_"):
+        lines = boot_file.read_text(encoding="utf-8").splitlines()
+        marker = f'{name}_enable="YES"'
+        has_it = any(marker in ln for ln in lines)
+        if req.autostart and not has_it:
+            lines.append(f'sysrc {marker} >/dev/null 2>&1 || true')
+            lines.append(f'service {name} onestart >/dev/null 2>&1 || true')
+            boot_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        elif not req.autostart and has_it:
+            lines = [ln for ln in lines if name not in ln]
+            boot_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return {"ok": True, "name": name}
+
+
+# ---------------- 5. Gerar ISO & Pendrive USB ----------------
+@app.get("/api/studio/iso/info")
+def iso_info():
+    iso = BUILDER_DIR / "saidas" / "saci.iso"
+    sha_file = BUILDER_DIR / "saidas" / "saci.sha256"
+    return {
+        "exists": iso.is_file(),
+        "path": str(iso),
+        "size_gb": round(iso.stat().st_size / (1024**3), 2) if iso.is_file() else 0,
+        "mtime": int(iso.stat().st_mtime) if iso.is_file() else 0,
+        "sha256": sha_file.read_text(encoding="utf-8").strip().split()[0] if sha_file.is_file() else "",
+    }
+
+
+@app.post("/api/studio/iso/build")
+def start_iso_build():
+    job_id = "iso-" + uuid.uuid4().hex[:8]
+    with JOBS_LOCK:
+        JOBS[job_id] = {"id": job_id, "type": "iso", "status": "running", "log": "Iniciando geração da ISO...\n"}
+
+    def worker():
+        try:
+            import builder as iso_builder
+            bjob = uuid.uuid4().hex[:12]
+            d = iso_builder.RUN / bjob
+            d.mkdir(parents=True, exist_ok=True)
+            (d / "status.json").write_text(json.dumps({"estado": "iniciando", "modo": "saci"}))
+            with JOBS_LOCK:
+                JOBS[job_id]["log"] += f"Job builder: {bjob}\n"
+            iso_builder.lock.acquire()
+            iso_builder.build("saci", bjob)
+            sha_txt = (iso_builder.OUT / "saci.sha256").read_text(encoding="utf-8").strip()
+            with JOBS_LOCK:
+                JOBS[job_id]["log"] += f"\nISO gerada com sucesso!\nSHA-256: {sha_txt}\n"
+                JOBS[job_id]["status"] = "done"
+        except Exception as exc:
+            with JOBS_LOCK:
+                JOBS[job_id]["log"] += f"\nERRO: {exc}\n"
+                JOBS[job_id]["status"] = "error"
+
+    threading.Thread(target=worker, daemon=True).start()
+    return {"job_id": job_id}
+
+
+@app.get("/api/studio/usb/devices")
+def list_usb_devices():
+    raw = subprocess.check_output(
+        ["lsblk", "-J", "-o", "NAME,TRAN,RM,SIZE,LABEL,FSTYPE,MOUNTPOINT,MODEL"],
+        text=True,
+    )
+    data = json.loads(raw)
+    usb_parts = []
+    for dev in data.get("blockdevices", []):
+        is_usb = dev.get("tran") == "usb" or bool(dev.get("rm"))
+        if not is_usb:
+            continue
+        model = dev.get("model") or "USB Drive"
+        for ch in dev.get("children", []) or []:
+            if ch.get("fstype") in ("exfat", "vfat", "ntfs", "ext4"):
+                usb_parts.append({
+                    "device": "/dev/" + ch["name"],
+                    "label": ch.get("label") or ch["name"],
+                    "fstype": ch.get("fstype"),
+                    "size": ch.get("size"),
+                    "mountpoint": ch.get("mountpoint") or "",
+                    "model": model.strip(),
+                })
+    return {"devices": usb_parts}
+
+
+class UsbCopyReq(BaseModel):
+    device: str
+    filename: str = "Tribo-OS.iso"
+
+
+@app.post("/api/studio/usb/copy")
+def copy_iso_to_usb(req: UsbCopyReq):
+    if not re.fullmatch(r"/dev/sd[a-z][0-9]+", req.device):
+        raise HTTPException(400, "Dispositivo USB inválido.")
+    iso = BUILDER_DIR / "saidas" / "saci.iso"
+    if not iso.is_file():
+        raise HTTPException(404, "Gere a ISO primeiro antes de copiar para o pendrive.")
+
+    job_id = "usb-" + uuid.uuid4().hex[:8]
+    with JOBS_LOCK:
+        JOBS[job_id] = {"id": job_id, "type": "usb", "status": "running", "log": f"Preparando cópia para {req.device}...\n"}
+
+    def worker():
+        mounted_by_us = False
+        mnt = ""
+        try:
+            # Verifica se já está montado
+            out = subprocess.check_output(["lsblk", "-no", "MOUNTPOINT", req.device], text=True).strip()
+            if out:
+                mnt = out.splitlines()[0]
+            else:
+                res = subprocess.run(["udisksctl", "mount", "-b", req.device], capture_output=True, text=True, check=True)
+                m = re.search(r"at\s+(.+?)\.?$", res.stdout.strip())
+                if not m:
+                    raise RuntimeError(f"Não foi possível detectar ponto de montagem: {res.stdout}")
+                mnt = m.group(1).strip()
+                mounted_by_us = True
+
+            dest = Path(mnt) / req.filename
+            with JOBS_LOCK:
+                JOBS[job_id]["log"] += f"Montado em: {mnt}\nCopiando {iso.name} -> {dest}...\n"
+            shutil.copy2(iso, dest)
+            subprocess.run(["sync"], check=True)
+
+            with JOBS_LOCK:
+                JOBS[job_id]["log"] += "Cópia concluída. Verificando SHA-256...\n"
+            src_sha = subprocess.check_output(["sha256sum", str(iso)], text=True).split()[0]
+            dst_sha = subprocess.check_output(["sha256sum", str(dest)], text=True).split()[0]
+            if src_sha != dst_sha:
+                raise RuntimeError(f"Divergência SHA-256! origem={src_sha} destino={dst_sha}")
+
+            with JOBS_LOCK:
+                JOBS[job_id]["log"] += f"SHA-256 validado: {dst_sha}\nDesmontando {req.device} com segurança...\n"
+            subprocess.run(["udisksctl", "unmount", "-b", req.device], capture_output=True, text=True)
+            with JOBS_LOCK:
+                JOBS[job_id]["log"] += "Pronto! Pode remover o pendrive com segurança.\n"
+                JOBS[job_id]["status"] = "done"
+        except Exception as exc:
+            with JOBS_LOCK:
+                JOBS[job_id]["log"] += f"\nERRO: {exc}\n"
+                JOBS[job_id]["status"] = "error"
+            if mounted_by_us:
+                subprocess.run(["udisksctl", "unmount", "-b", req.device], capture_output=True, text=True)
+
+    threading.Thread(target=worker, daemon=True).start()
+    return {"job_id": job_id}
+
+
+@app.get("/api/studio/jobs/{job_id}")
+def get_job(job_id: str):
+    with JOBS_LOCK:
+        job = JOBS.get(job_id)
+    if not job:
+        raise HTTPException(404)
+    return job
