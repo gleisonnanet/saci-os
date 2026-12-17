@@ -695,6 +695,15 @@ def update_tokens(req: TokensUpdate):
 
 
 # ---------------- 2. Live Preview & Editor de Código ----------------
+@app.get("/preview/js/{path:path}")
+def serve_preview_js_fallback(path: str):
+    target = (REPO / "web" / "app" / "paje" / "js" / path).resolve()
+    base = (REPO / "web" / "app" / "paje" / "js").resolve()
+    if not str(target).startswith(str(base)) or not target.is_file():
+        raise HTTPException(404)
+    return FileResponse(target, media_type="application/javascript", headers={"Cache-Control": "no-store"})
+
+
 @app.get("/api/studio/preview-files/{target}")
 def list_preview_files(target: str):
     root = PREVIEW_ROOTS.get(target)
@@ -702,6 +711,8 @@ def list_preview_files(target: str):
         raise HTTPException(404, "Alvo de preview indisponível.")
     exts = {".html", ".css", ".js", ".mjs", ".json"}
     files = []
+    if target == "configuracoes":
+        files.append("TriboMonitor.js")
     for p in sorted(root.rglob("*")):
         rel = p.relative_to(root)
         if any(part.startswith(".") or part in ("node_modules", "__pycache__", "pacotes") for part in rel.parts):
@@ -713,6 +724,9 @@ def list_preview_files(target: str):
 
 @app.get("/api/studio/file/{target}")
 def read_preview_file(target: str, path: str):
+    if target == "configuracoes" and path == "TriboMonitor.js":
+        fp = REPO / "web" / "app" / "paje" / "js" / "components" / "TriboMonitor.js"
+        return {"path": path, "content": fp.read_text(encoding="utf-8", errors="replace")}
     root = PREVIEW_ROOTS.get(target)
     if not root:
         raise HTTPException(404)
@@ -729,6 +743,10 @@ class FileSaveReq(BaseModel):
 
 @app.post("/api/studio/file/{target}")
 def save_preview_file(target: str, req: FileSaveReq):
+    if target == "configuracoes" and req.path == "TriboMonitor.js":
+        fp = REPO / "web" / "app" / "paje" / "js" / "components" / "TriboMonitor.js"
+        fp.write_text(req.content, encoding="utf-8")
+        return {"ok": True, "path": req.path, "bytes": len(req.content.encode("utf-8"))}
     root = PREVIEW_ROOTS.get(target)
     if not root:
         raise HTTPException(404)

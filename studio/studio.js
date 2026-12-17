@@ -170,7 +170,8 @@
     const res = await fetch(`/api/studio/preview-files/${target}`);
     const data = await res.json();
     const sorted = (data.files || []).slice().sort((a, b) => {
-      const rank = f => f.startsWith('modulos/') && f.includes('-panel') ? 0
+      const rank = f => f === 'TriboMonitor.js' ? -1
+        : f.startsWith('modulos/') && f.includes('-panel') ? 0
         : f.startsWith('modulos/') ? 1
         : f.endsWith('.css') ? 2
         : f === 'index.html' ? 3 : 4;
