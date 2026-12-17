@@ -234,7 +234,7 @@ PYTHON
 /bin/sh /usr/local/share/saci-installer/tribo-services.sh "$target"
 cp -p /etc/rc.d/saci_kiosk "$target/etc/rc.d/"
 
-# Estrutura unificada /usr/tribo com symlinks de compatibilidade para caminhos legados.
+# Estrutura unificada /usr/tribo com symlinks relativos (funcionam dentro de $target e no boot real).
 DISTRO_ROOT=/usr/tribo
 install -d -m 755 "$target$DISTRO_ROOT/core/routes" "$target$DISTRO_ROOT/frontend" "$target$DISTRO_ROOT/apps" "$target$DISTRO_ROOT/services" "$target/var/log/tribo-apps"
 if [ -d "$target/usr/local/share/saci-installer" ] && [ ! -L "$target/usr/local/share/saci-installer" ]; then
@@ -242,13 +242,13 @@ if [ -d "$target/usr/local/share/saci-installer" ] && [ ! -L "$target/usr/local/
     if [ -d "$target$DISTRO_ROOT/core/ui" ] && [ ! -L "$target$DISTRO_ROOT/core/ui" ]; then
         cp -a "$target$DISTRO_ROOT/core/ui/." "$target$DISTRO_ROOT/frontend/"
         rm -rf "$target$DISTRO_ROOT/core/ui"
-        ln -s "$DISTRO_ROOT/frontend" "$target$DISTRO_ROOT/core/ui"
+        ln -s ../frontend "$target$DISTRO_ROOT/core/ui"
     fi
     rm -rf "$target/usr/local/share/saci-installer"
-    ln -s "$DISTRO_ROOT/core" "$target/usr/local/share/saci-installer"
+    ln -s ../../tribo/core "$target/usr/local/share/saci-installer"
 fi
 rm -rf "$target/var/db/saci-webapps"
-ln -s "$DISTRO_ROOT/apps" "$target/var/db/saci-webapps"
+ln -s ../../usr/tribo/apps "$target/var/db/saci-webapps"
 if [ -f "$dist/webapps.tar" ]; then
     echo "Instalando aplicativos oficiais em $DISTRO_ROOT/apps"
     tar -xpf "$dist/webapps.tar" -C "$target$DISTRO_ROOT/apps"
@@ -352,7 +352,7 @@ fi
 libs="$target/usr/tribo/frontend/libs"
 install -d -m 755 "$libs" "$target/usr/local/share/tribo"
 rm -rf "$target/usr/local/share/tribo/libs"
-ln -s /usr/tribo/frontend/libs "$target/usr/local/share/tribo/libs"
+ln -s ../../../tribo/frontend/libs "$target/usr/local/share/tribo/libs"
 for lib in three.js litegraph.js; do
     tar --no-same-owner -xJf "$dist/$lib.txz" -C "$libs" || exit 1
 done
