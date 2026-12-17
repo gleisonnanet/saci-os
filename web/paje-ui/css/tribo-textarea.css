@@ -20,6 +20,11 @@ textarea[data-tribo-upgraded="1"] {
               box-shadow var(--paje-transition-fast, 140ms ease);
 }
 
+.tribo-editor-wrap:hover,
+.tribo-editor-wrap:focus-within {
+  z-index: 40;
+}
+
 .tribo-editor-wrap:focus-within {
   border-color: var(--paje-color-primary, #3b82f6);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--paje-color-primary, #3b82f6) 24%, transparent);
@@ -37,7 +42,7 @@ textarea[data-tribo-upgraded="1"] {
   position: absolute;
   top: 6px;
   right: 6px;
-  z-index: 25;
+  z-index: 50;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
