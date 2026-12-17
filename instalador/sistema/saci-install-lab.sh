@@ -105,19 +105,22 @@ if [ "$mode" = erase ]; then
     gpart add -a 1m -s 260m -i 4 -t efi -l triboefi "$disk"
     esp=yes
     disk_gb=$(diskinfo "/dev/$disk" | awk '{print int($3/1073741824)}')
-    # Reserva generosa para / e /usr/tribo (containers Podman, Java, Android Studio, SDKs e Loja)
-    if [ "$disk_gb" -ge 200 ]; then
-        root_gb=$((disk_gb * 55 / 100))
-        [ "$root_gb" -ge 120 ] || root_gb=120
-        [ "$root_gb" -le 450 ] || root_gb=450
+    # Usa o valor escolhido pelo usuário no slider (TRIBO_ROOT_GB) dentro das travas de segurança
+    max_safe=$((disk_gb - 8))
+    if [ -n "${TRIBO_ROOT_GB:-}" ] && echo "$TRIBO_ROOT_GB" | grep -Eq '^[0-9]+$' && [ "$TRIBO_ROOT_GB" -ge 12 ] && [ "$TRIBO_ROOT_GB" -le "$max_safe" ]; then
+        root_gb="$TRIBO_ROOT_GB"
+    elif [ "$disk_gb" -ge 200 ]; then
+        root_gb=$((disk_gb * 45 / 100))
+        [ "$root_gb" -ge 96 ] || root_gb=96
+        [ "$root_gb" -le 350 ] || root_gb=350
     elif [ "$disk_gb" -ge 100 ]; then
-        root_gb=$((disk_gb * 60 / 100))
-        [ "$root_gb" -ge 72 ] || root_gb=72
+        root_gb=$((disk_gb * 50 / 100))
+        [ "$root_gb" -ge 60 ] || root_gb=60
     elif [ "$disk_gb" -ge 40 ]; then
-        root_gb=$((disk_gb * 60 / 100))
-        [ "$root_gb" -ge 30 ] || root_gb=30
+        root_gb=$((disk_gb * 50 / 100))
+        [ "$root_gb" -ge 24 ] || root_gb=24
     else
-        root_gb=$((disk_gb * 60 / 100))
+        root_gb=$((disk_gb * 55 / 100))
         [ "$root_gb" -ge 16 ] || root_gb=16
     fi
     echo "Partição raiz (/ e /usr/tribo): ${root_gb} GiB de ${disk_gb} GiB"

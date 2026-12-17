@@ -1,4 +1,5 @@
 """Read-only installer API, serving the bundled UI and validating its selections."""
+import os
 from pathlib import Path
 import platform
 import re
@@ -185,6 +186,7 @@ class DiskPlan(BaseModel):
     name: str
     identity: str
     mode: Literal['erase','preserve','preserve_workspace']
+    root_gb: int | None = None
 
 class InstallChoices(BaseModel):
     theme: Literal['light','dark'] = 'dark'
@@ -353,8 +355,11 @@ async def install(request: Request, choices: InstallChoices = InstallChoices(), 
     with tempfile.TemporaryFile() as plan, open('/tmp/saci-install.log','wb') as log:
         plan.write(json.dumps(dict(configuration, theme=choices.theme, password=password.get_secret_value())).encode())
         plan.seek(0)
+        env = os.environ.copy()
+        if configuration['disk'].get('root_gb'):
+            env['TRIBO_ROOT_GB'] = str(int(configuration['disk']['root_gb']))
         installation = subprocess.Popen(['/bin/sh','/usr/local/sbin/saci-install-lab',
-                                         mode, configuration['disk']['name'], configuration['disk']['identity']],stdin=plan,stdout=log,stderr=subprocess.STDOUT)
+                                         mode, configuration['disk']['name'], configuration['disk']['identity']],stdin=plan,stdout=log,stderr=subprocess.STDOUT,env=env)
     password = None
     return {'started':True}
 

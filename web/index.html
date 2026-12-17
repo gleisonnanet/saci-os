@@ -163,6 +163,22 @@
             <span class="choice-content"><strong data-i18n="eraseTitle">Apagar o disco e instalar</strong><small data-i18n="eraseDesc">Apaga os dados do disco selecionado. Cria o sistema em UFS e /home em ZFS, com compactação LZ4 para as seis bibliotecas S3.</small></span>
             <span class="choice-tag destructive-tag" data-i18n="destructive">Apaga dados</span>
           </label>
+          <fieldset id="partitionSliderBox" class="preserve-details" hidden>
+            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;gap:12px;">
+              <strong>Divisão do disco (Sistema × Workspace)</strong>
+              <small id="partitionTotalLabel" style="opacity:.75;"></small>
+            </div>
+            <div style="display:flex;height:12px;border-radius:999px;overflow:hidden;background:rgba(148,163,184,.2);margin-bottom:10px;">
+              <div id="barRoot" style="background:#3b82f6;height:100%;transition:width .1s;"></div>
+              <div id="barHome" style="background:#10b981;height:100%;flex:1;"></div>
+            </div>
+            <input id="rootSizeSlider" type="range" min="20" max="120" value="48" step="1" style="width:100%;cursor:pointer;">
+            <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-top:6px;gap:12px;">
+              <span><strong style="color:#60a5fa;">Sistema, Apps &amp; Containers (/):</strong> <span id="rootSizeValue">—</span></span>
+              <span><strong style="color:#34d399;">Workspace (/home):</strong> <span id="homeSizeValue">—</span></span>
+            </div>
+            <small id="partitionLimitsNote" style="display:block;margin-top:6px;opacity:.7;font-size:11.5px;"></small>
+          </fieldset>
           <label class="choice-card" id="preserveChoice">
             <input type="radio" name="diskMode" value="preserve">
             <span class="radio-mark"></span>

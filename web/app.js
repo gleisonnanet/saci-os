@@ -150,6 +150,8 @@ function updateDiskMode(clearText) {
   const primary = checked ? checked.value : "erase";
   diskMode = primary === "preserve" ? (document.getElementById("keepSystem").checked ? "preserve" : "preserve_workspace") : "erase";
   document.getElementById("preserveDetails").hidden = primary !== "preserve";
+  const pBox = document.getElementById("partitionSliderBox");
+  if (pBox) pBox.hidden = !(diskMode === "erase" && pBox.dataset.ready === "1");
   document.getElementById("eraseChoice").classList.toggle("selected",diskMode === "erase");
   document.getElementById("preserveChoice").classList.toggle("selected",primary === "preserve");
   document.getElementById("confirmationLabel").textContent = t(diskMode === "erase" ? "typeErase" : diskMode === "preserve_workspace" ? "typeResetSystem" : "typeInstall");
@@ -381,6 +383,45 @@ setStep(0);
   } catch (error) { showToast(error.message); }
   select.add(new Option(t(disks.length ? 'chooseDisk' : 'emptyDisk'), ''));
   for (const d of disks) select.add(new Option(d.model+' · /dev/'+d.name+' · '+(d.size/2**30).toFixed(1)+' GiB', d.identity));
+  const rootSlider = document.getElementById('rootSizeSlider');
+  const pBox = document.getElementById('partitionSliderBox');
+  let selectedDiskGb = 0;
+
+  function updatePartitionPreview() {
+    if (!rootSlider || !selectedDiskGb) return;
+    const rGb = Number(rootSlider.value);
+    const hGb = Math.max(1, selectedDiskGb - rGb);
+    const pct = Math.min(95, Math.max(5, (rGb / selectedDiskGb) * 100));
+    document.getElementById('barRoot').style.width = pct.toFixed(1) + '%';
+    document.getElementById('rootSizeValue').textContent = rGb + ' GiB';
+    document.getElementById('homeSizeValue').textContent = hGb + ' GiB';
+    document.getElementById('partitionTotalLabel').textContent = 'Total útil: ~' + selectedDiskGb + ' GiB';
+    document.getElementById('partitionLimitsNote').textContent =
+      'Trava de segurança: mínimo ' + rootSlider.min + ' GiB e máximo ' + rootSlider.max + ' GiB para o sistema (preservando espaço para o Workspace).';
+  }
+  if (rootSlider) rootSlider.addEventListener('input', updatePartitionPreview);
+
+  function configurePartitionSlider(disk, presetRootGb) {
+    if (!rootSlider || !pBox || !disk || !disk.size) {
+      selectedDiskGb = 0;
+      if (pBox) { pBox.dataset.ready = '0'; pBox.hidden = true; }
+      return;
+    }
+    const usable = Math.max(20, Math.floor(disk.size / 2**30) - 1);
+    selectedDiskGb = usable;
+    const minRoot = usable >= 64 ? 24 : (usable >= 32 ? 16 : 12);
+    const minHome = usable >= 120 ? Math.max(24, Math.floor(usable * 0.15)) : Math.max(8, Math.floor(usable * 0.20));
+    const maxRoot = Math.max(minRoot, usable - minHome);
+    let defRoot = Math.round(usable * 0.45);
+    if (defRoot < minRoot) defRoot = minRoot;
+    if (defRoot > maxRoot) defRoot = maxRoot;
+    rootSlider.min = String(minRoot);
+    rootSlider.max = String(maxRoot);
+    rootSlider.value = String(presetRootGb && presetRootGb >= minRoot && presetRootGb <= maxRoot ? presetRootGb : defRoot);
+    pBox.dataset.ready = '1';
+    updatePartitionPreview();
+  }
+
   function setTarget(identity) {
     select.value = identity;
     const d = disks.find(d => d.identity === identity);
@@ -393,6 +434,7 @@ setStep(0);
       option.disabled = !d || (mode === 'preserve' && !d.preserve);
       option.checked = !!d && mode === (d.preserve ? 'preserve' : 'erase');
     }
+    configurePartitionSlider(d, first.configuration?.disk?.root_gb);
     updateDiskMode(true);
   }
   select.onchange = () => setTarget(select.value);
@@ -555,7 +597,7 @@ setStep(0);
       uid:Number(value('accountUid')) || null,primary_group:value('primaryGroup'),
       extra_groups:value('extraGroups'),login_class:value('loginClass'),shell:value('loginShell'),
       home:value('homePath'),mode:value('homeMode'),locked:value('accountLocked')==='yes'
-    },{mode:diskMode, name:disks.find(d => d.identity === select.value)?.name, identity:select.value},{acknowledged:field('licenseAcknowledge').checked}];
+    },{mode:diskMode, name:disks.find(d => d.identity === select.value)?.name, identity:select.value, root_gb: diskMode === 'erase' && field('rootSizeSlider') ? Number(field('rootSizeSlider').value) : null},{acknowledged:field('licenseAcknowledge').checked}];
     submit(routes[step],inputs[step]);
   }, true);
 })();
