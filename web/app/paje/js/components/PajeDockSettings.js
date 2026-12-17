@@ -59,19 +59,35 @@ class PajeDockSettings extends HTMLElement {
         <fieldset data-custom-dock-box>
           <legend>Editor Visual do Dock (Tempo Real)</legend>
           <div style="display:grid;gap:10px;">
-            <label style="display:grid;gap:4px;font-size:12px;"><span>Tipo de Degradê</span>
-              <select class="paje-input" data-dc="gradType">
-                <option value="linear">Linear (Horizontal / Vertical / Angular)</option>
-                <option value="radial">Radial / Circular</option>
-                <option value="conic">Cônico / Radiano (360°)</option>
-              </select>
-            </label>
+            <div style="display:grid;gap:8px;padding:10px;border-radius:10px;border:1px solid var(--paje-color-border,rgba(255,255,255,.12));background:rgba(255,255,255,.02);">
+              <span style="font-size:12px;font-weight:600;">Tipo de Degradê</span>
+              <div data-grad-grid style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+                <button type="button" data-grad-btn="linear" style="display:grid;gap:5px;padding:7px 6px;border-radius:9px;border:1px solid var(--paje-color-border,rgba(255,255,255,.16));background:var(--paje-color-surface-alt,#181d29);color:inherit;cursor:pointer;text-align:center;">
+                  <span data-grad-thumb="linear" style="height:28px;border-radius:6px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.18);">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M5 19 19 5M13 5h6v6"/></svg>
+                  </span>
+                  <small style="font-size:11px;font-weight:600;">Linear</small>
+                </button>
+                <button type="button" data-grad-btn="radial" style="display:grid;gap:5px;padding:7px 6px;border-radius:9px;border:1px solid var(--paje-color-border,rgba(255,255,255,.16));background:var(--paje-color-surface-alt,#181d29);color:inherit;cursor:pointer;text-align:center;">
+                  <span data-grad-thumb="radial" style="height:28px;border-radius:6px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.18);">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/></svg>
+                  </span>
+                  <small style="font-size:11px;font-weight:600;">Radial</small>
+                </button>
+                <button type="button" data-grad-btn="conic" style="display:grid;gap:5px;padding:7px 6px;border-radius:9px;border:1px solid var(--paje-color-border,rgba(255,255,255,.16));background:var(--paje-color-surface-alt,#181d29);color:inherit;cursor:pointer;text-align:center;">
+                  <span data-grad-thumb="conic" style="height:28px;border-radius:6px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.18);">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>
+                  </span>
+                  <small style="font-size:11px;font-weight:600;">Cônico</small>
+                </button>
+              </div>
+              <label class="dock-settings-slider" data-angle-row><span>Ângulo / Rotação do Degradê <output data-dc-val="angle"></output></span><input type="range" min="0" max="360" step="5" data-dc="angle"></label>
+            </div>
             <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
               <div data-color-slot="c1"></div>
               <div data-color-slot="c2"></div>
               <div data-color-slot="c3"></div>
             </div>
-            <label class="dock-settings-slider"><span>Ângulo / Rotação <output data-dc-val="angle"></output></span><input type="range" min="0" max="360" step="5" data-dc="angle"></label>
             <label class="dock-settings-slider"><span>Perspectiva 3D (Trapézio) <output data-dc-val="tilt"></output></span><input type="range" min="0" max="55" step="1" data-dc="tilt"></label>
             <label class="dock-settings-slider"><span>Espessura 3D <output data-dc-val="thickness"></output></span><input type="range" min="2" max="20" step="1" data-dc="thickness"></label>
             <label class="dock-settings-slider"><span>Opacidade <output data-dc-val="opacity"></output></span><input type="range" min="15" max="100" step="1" data-dc="opacity"></label>
@@ -117,6 +133,11 @@ class PajeDockSettings extends HTMLElement {
     for (const el of this.querySelectorAll('[data-toggle]')) {
       el.onchange = () => desktopState.set(el.dataset.toggle, el.checked);
       desktopState.subscribe(el.dataset.toggle, () => this.sync());
+    }
+
+    // Botões visuais de tipo de degradê (Linear / Radial / Cônico)
+    for (const btn of this.querySelectorAll('[data-grad-btn]')) {
+      btn.onclick = () => this.updateCustom({ gradType: btn.dataset.gradBtn });
     }
 
     for (const el of this.querySelectorAll('[data-dc]')) {
@@ -348,13 +369,31 @@ class PajeDockSettings extends HTMLElement {
     const dc = this.getCustom();
     const setDc = (k, v) => { const e = this.querySelector(`[data-dc="${k}"]`); if (e) e.value = v; };
     const setVal = (k, v) => { const e = this.querySelector(`[data-dc-val="${k}"]`); if (e) e.textContent = v; };
-    setDc('gradType', dc.gradType);
     setDc('angle', dc.angle); setVal('angle', `${dc.angle}°`);
     setDc('tilt', dc.tilt); setVal('tilt', `${dc.tilt}°`);
     setDc('thickness', dc.thickness); setVal('thickness', `${dc.thickness}px`);
     setDc('opacity', Math.round(dc.opacity * 100)); setVal('opacity', `${Math.round(dc.opacity * 100)}%`);
     setDc('blur', dc.blur); setVal('blur', `${dc.blur}px`);
     setDc('radius', dc.radius); setVal('radius', `${dc.radius}px`);
+
+    // Atualiza miniaturas visuais e estado selecionado dos 3 tipos de degradê
+    const curType = dc.gradType || 'linear';
+    for (const btn of this.querySelectorAll('[data-grad-btn]')) {
+      const t = btn.dataset.gradBtn;
+      const active = t === curType;
+      btn.setAttribute('aria-pressed', String(active));
+      btn.style.borderColor = active ? 'var(--paje-color-primary, #3b82f6)' : 'var(--paje-color-border, rgba(255,255,255,.16))';
+      btn.style.boxShadow = active ? '0 0 0 1px var(--paje-color-primary, #3b82f6)' : 'none';
+      const thumb = btn.querySelector(`[data-grad-thumb="${t}"]`);
+      if (thumb) thumb.style.background = buildGradientCss({ ...dc, gradType: t, opacity: 1 });
+    }
+    const angleRow = this.querySelector('[data-angle-row]');
+    if (angleRow) {
+      const isRadial = curType === 'radial';
+      angleRow.style.opacity = isRadial ? '0.45' : '1';
+      const angInput = angleRow.querySelector('input');
+      if (angInput) angInput.disabled = isRadial;
+    }
 
     for (const k of ['c1', 'c2', 'c3']) {
       const dot = this.querySelector(`[data-swatch-dot="${k}"]`);

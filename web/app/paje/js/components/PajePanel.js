@@ -148,17 +148,20 @@ export class PajePanel extends PajeElement {
       root.style.setProperty('--tribo-dock-custom-blur', `${Number(dc.blur ?? 18)}px`);
       root.style.setProperty('--tribo-dock-custom-radius', `${Number(dc.radius ?? 18)}px`);
       const tilt = Math.max(0, Math.min(55, Number(dc.tilt ?? 0)));
-      const inset = (tilt * 0.22).toFixed(2);
-      root.dataset.dockCustom3d = tilt > 0 ? 'true' : 'false';
+      const inset = (tilt * 0.36).toFixed(2);
+      const thick = Math.max(2, Math.min(20, Number(dc.thickness ?? 6)));
+      root.setAttribute('data-dock-custom-3d', tilt > 0 ? 'true' : 'false');
       root.style.setProperty('--tribo-dock-custom-clip', tilt > 0 ? `polygon(${inset}% 0%, ${(100 - Number(inset)).toFixed(2)}% 0%, 100% 100%, 0% 100%)` : 'none');
-      root.style.setProperty('--tribo-dock-custom-shelf-h', `${30 + Math.round(tilt * 0.35)}px`);
-      root.style.setProperty('--tribo-dock-custom-thick', `${Math.max(2, Math.min(20, Number(dc.thickness ?? 6)))}px`);
+      root.style.setProperty('--tribo-dock-custom-clip-top', tilt > 0 ? `polygon(0% 0%, 100% 0%, ${(100 - Number(inset)).toFixed(2)}% 100%, ${inset}% 100%)` : 'none');
+      root.style.setProperty('--tribo-dock-custom-shelf-h', `${28 + Math.round(tilt * 0.55)}px`);
+      root.style.setProperty('--tribo-dock-custom-thick', `${thick}px`);
     } else {
-      delete root.dataset.dockCustom3d;
+      root.removeAttribute('data-dock-custom-3d');
       root.style.removeProperty('--tribo-dock-custom-bg');
       root.style.removeProperty('--tribo-dock-custom-blur');
       root.style.removeProperty('--tribo-dock-custom-radius');
       root.style.removeProperty('--tribo-dock-custom-clip');
+      root.style.removeProperty('--tribo-dock-custom-clip-top');
       root.style.removeProperty('--tribo-dock-custom-shelf-h');
       root.style.removeProperty('--tribo-dock-custom-thick');
     }
