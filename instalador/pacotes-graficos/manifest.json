@@ -16,7 +16,19 @@
     "sudo",
     "code-server",
     "clamav",
-    "llama-cpp"
+    "llama-cpp",
+    "git-lite",
+    "npm-node22",
+    "yarn-node22",
+    "ffmpeg",
+    "gstreamer1-libav",
+    "gstreamer1-plugins-good",
+    "gstreamer1-plugins-bad",
+    "gstreamer1-plugins-ugly",
+    "mesa-dri",
+    "mesa-libs",
+    "libva",
+    "vulkan-loader"
   ],
   "packages": [
     {
@@ -1026,6 +1038,38 @@
       "path": "All/Hashed/llama-cpp-10975~2$5shh4bdp.pkg",
       "size": 7180957,
       "sum": "2$5shh4bdpcu6k88qnnob8yhwp4f5uowb69py6exgb7joegtwiasds97k7y95yb9q6k9wsrezpeh5wy7g4giojhbaaemme4g8ybrot5wy"
+    },
+    {
+      "name": "git-lite",
+      "version": "2.56.1_1",
+      "file": "git-lite-2.56.1_1.pkg",
+      "path": "All/Hashed/git-lite-2.56.1_1~2$mte91ydk.pkg",
+      "size": 9575186,
+      "sum": "2$mte91ydkc7k7rabq1urzk84swwhoazbcmckn6udc8ot71s6itwe8paogxrktajdq9uex1o4dotywipngsn3696afo1w9hqi78mctwcn"
+    },
+    {
+      "name": "gmake",
+      "version": "4.4.1_1",
+      "file": "gmake-4.4.1_1.pkg",
+      "path": "All/Hashed/gmake-4.4.1_1~2$x89q9ii7.pkg",
+      "size": 493077,
+      "sum": "2$x89q9ii7sjw4g3xjoyt9j4is34mud7z3cd1hgyxa9e1x1zbyijzybe6qcrugg4o7hmmyoddwcc9qgo5ums4jrs6eub8ok87rey44tyn"
+    },
+    {
+      "name": "npm-node22",
+      "version": "12.0.2_1",
+      "file": "npm-node22-12.0.2_1.pkg",
+      "path": "All/Hashed/npm-node22-12.0.2_1~2$f3a3h3cy.pkg",
+      "size": 2699078,
+      "sum": "2$f3a3h3cyxbe8kn9sy4tkpkbwxgc1gwtgx8sazk5qd61aya1adiyxib17md17a8bcr1m5fqn4paz5z7niw31mqiz9fxyawqu1hx3z7kn"
+    },
+    {
+      "name": "yarn-node22",
+      "version": "1.22.19_3",
+      "file": "yarn-node22-1.22.19_3.pkg",
+      "path": "All/Hashed/yarn-node22-1.22.19_3~2$rxcfzjs3.pkg",
+      "size": 961132,
+      "sum": "2$rxcfzjs3m8ph3y4dz7imh3tgi4iecmyx6aypzr57rk3d8uteutwxnoi7yyo3t5busjsh5ktgcc7j731i5j6fxttp5hj7qse5apfnabd"
     }
   ]
 }
