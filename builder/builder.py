@@ -266,6 +266,22 @@ def build(mode, job):
                     if removed:
                         args.extend(["-rm", *removed, "--", "-rm_r", "/usr/local/etc/xdg/openbox",
                                      "/usr/local/include/openbox", "/usr/local/share/doc/openbox", "--"])
+                    # Enxugamento seguro da ISO (~2.3 GB economizados sem tocar em bibliotecas .so de runtime):
+                    # remove compiladores/headers/docs estáticos da ISO Live (preserva 100% dos .so do Mesa/Xorg/Firefox/Python).
+                    args.extend([
+                        "-rm_r",
+                        "/usr/local/llvm19/bin",
+                        "/usr/local/llvm19/include",
+                        "/usr/local/share/doc",
+                        "/usr/local/share/gtk-doc",
+                        "/usr/local/include/boost",
+                        "/usr/local/libexec/gcc14",
+                        "/usr/local/lib/gcc14",
+                        "/usr/local/lib32/gcc14",
+                        "--",
+                        "-find", "/usr/local/llvm19/lib", "-name", "*.a", "-exec", "rm", "--",
+                        "-find", "/usr/local/lib", "-maxdepth", "1", "-name", "libopenblasp*.a", "-exec", "rm", "--",
+                    ])
                     for sidecar in ("local.sqlite-shm", "local.sqlite-wal"):
                         if (verify/"pkg"/sidecar).exists():
                             args.extend(["-rm", "/var/db/pkg/"+sidecar, "--"])

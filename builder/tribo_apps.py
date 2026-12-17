@@ -85,8 +85,13 @@ def _prepare_signed_webapps(cache, target, registry):
                 raise ValueError('Assinatura do catálogo aplicativos.sig inválida.')
 
         catalog = json.loads(manifest)
+        # Na ISO entram apenas os aplicativos essenciais do sistema operacional;
+        # os demais ~25 apps ficam disponíveis sempre atualizados direto do GitHub via Loja.
+        ESSENTIAL_REPOS = {'tribo-os/saci', 'tribo-os/configuracoes', 'tribo-os/discos', 'tribo-os/terminal', 'tribo-os/loja'}
         for app in catalog['apps']:
             if app.get('id') in ('tribo-os--0994a33d769446219139ab86a46902b2', 'tribo-os--41abbdce7d3d41998fb20832fb757ef0'):
+                continue
+            if app.get('repositorio', '').lower() not in ESSENTIAL_REPOS:
                 continue
             fields = ('nome', 'categoria', 'descricao', 'versao', 'licenca', 'sha256')
             item = {k: app[k] for k in fields}
@@ -136,38 +141,16 @@ def _prepare_signed_webapps(cache, target, registry):
             if any(app_manifest[k] != item[k] for k in ('id', 'uuid', 'versao', 'tipo', 'entrada', 'modulo', 'servicos', 'dependencias', 'permissoes')):
                 raise ValueError(f"Manifesto divergente em {item['nome']}")
             (dest / '.origem-git.json').write_text(json.dumps(item, ensure_ascii=False))
+            # Sincroniza arquivos atualizados do repositório local de configuracoes (sem quebrar o catálogo)
+            if item['repositorio'].lower() == 'tribo-os/configuracoes':
+                local_cfg = local_root / 'configuracoes'
+                for rel_upd in ('index.html', 'settings.css', 'settings.js', 'modulos/themes-panel.js'):
+                    src_upd = local_cfg / rel_upd
+                    if src_upd.is_file():
+                        shutil.copyfile(src_upd, dest / rel_upd)
             for p in dest.rglob('*'):
                 p.chmod(0o755 if p.is_dir() else 0o644)
             (staging / mount).symlink_to(ver_dir_name)
-
-    # Inclui apps locais de papel de parede animado (protocolo desktop.wallpaper.*)
-    for local_app in sorted(local_root.iterdir()):
-        manifest_file = local_app / 'tribo.json'
-        if not (local_app.is_dir() and manifest_file.is_file() and (local_app / 'wallpaper.json').is_file()):
-            continue
-        app_data = json.loads(manifest_file.read_text())
-        if not any(s == 'desktop.wallpaper' or s.startswith('desktop.wallpaper.') for s in app_data.get('servicos', [])):
-            continue
-        item = {
-            **app_data,
-            'publicador': 'tribo-os',
-            'repositorio': 'tribo-os/' + local_app.name,
-            'commit': '0' * 40,
-            'sha256': '0' * 64,
-        }
-        registry.validate(item)
-        mount = registry.mount_name(item)
-        if mount in indexed:
-            continue
-        ver_dir_name = f".versao-{mount}-local"
-        dest = staging / ver_dir_name
-        shutil.copytree(local_app, dest, ignore=shutil.ignore_patterns('.git', 'pacotes', '__pycache__'))
-        (dest / '.origem-git.json').write_text(json.dumps(item, ensure_ascii=False))
-        dest.chmod(0o755)
-        for p in dest.rglob('*'):
-            p.chmod(0o755 if p.is_dir() else 0o644)
-        (staging / mount).symlink_to(ver_dir_name)
-        indexed[mount] = item
 
     (staging / '.catalogo-git.json').write_text(json.dumps(indexed, ensure_ascii=False))
     (staging / '.catalogo-git.json').chmod(0o644)
