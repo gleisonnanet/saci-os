@@ -2,8 +2,7 @@
 (() => {
   if (parent === window) return
   const appearanceModule=import('/paje-ui/js/core/Appearance.js')
-  import('/paje-ui/js/components/TriboSelect.js').catch(()=>{})
-  import('/paje-ui/js/components/TriboColorPicker.js').catch(()=>{})
+  import('/paje-ui/js/tribo-framework.js').catch(()=>{})
   const desktop = new URL(location.href)
   desktop.port = ({8446:'8445',8001:'8000',8766:'8765'})[location.port] || location.port
   window.addEventListener('message', event => {

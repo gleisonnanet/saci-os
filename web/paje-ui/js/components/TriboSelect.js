@@ -13,71 +13,13 @@
 const THRESHOLD = 10;
 
 function ensureTriggerStyle() {
-  if (document.getElementById('tribo-select-trigger-style')) return;
-  const style = document.createElement('style');
-  style.id = 'tribo-select-trigger-style';
-  style.textContent = `
-    .tribo-select-trigger {
-      display: inline-flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      min-height: 34px;
-      padding: 5px 10px;
-      border-radius: var(--paje-radius-md, 8px);
-      border: 1px solid var(--paje-color-border, rgba(255,255,255,0.16));
-      background: var(--paje-color-surface-alt, var(--paje-surface-alt, #181d29));
-      color: var(--paje-color-text, var(--paje-text, #f1f5f9));
-      font: inherit;
-      font-size: 12.5px;
-      cursor: pointer;
-      text-align: left;
-      box-sizing: border-box;
-      max-width: 100%;
-      transition: border-color .15s ease, background .15s ease;
-    }
-    .tribo-select-trigger:hover {
-      border-color: var(--paje-color-primary, #3b82f6);
-      background: rgba(255,255,255,0.06);
-    }
-    .tribo-select-trigger:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-    .tribo-select-trigger-left {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      min-width: 0;
-      flex: 1;
-    }
-    .tribo-select-trigger-ico {
-      width: 18px;
-      height: 18px;
-      border-radius: 4px;
-      object-fit: contain;
-      flex-shrink: 0;
-    }
-    .tribo-select-trigger-label {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .tribo-select-trigger-right {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      flex-shrink: 0;
-      opacity: 0.78;
-    }
-    .tribo-select-trigger-count {
-      font-size: 10.5px;
-      padding: 1px 6px;
-      border-radius: 999px;
-      background: rgba(255,255,255,0.09);
-    }
-  `;
-  (document.head || document.documentElement).appendChild(style);
+  if (document.querySelector('link[href*="tribo-select.css"], link[href*="paje.css"]')) return;
+  if (document.getElementById('tribo-select-trigger-link')) return;
+  const link = document.createElement('link');
+  link.id = 'tribo-select-trigger-link';
+  link.rel = 'stylesheet';
+  link.href = '/paje-ui/css/tribo-select.css';
+  (document.head || document.documentElement).appendChild(link);
 }
 
 class TriboSelectModal extends HTMLElement {
@@ -522,6 +464,7 @@ function upgradeOrRestoreSelect(selectEl) {
     if (existing) {
       existing.remove();
       delete selectEl._triboSelectTrigger;
+      selectEl.removeAttribute('data-tribo-upgraded');
       selectEl.style.display = selectEl._triboOrigDisplay || '';
     }
     return;
@@ -530,6 +473,7 @@ function upgradeOrRestoreSelect(selectEl) {
   ensureTriggerStyle();
   if (!existing) {
     selectEl._triboOrigDisplay = selectEl.style.display;
+    selectEl.setAttribute('data-tribo-upgraded', '1');
     selectEl.style.display = 'none';
 
     const btn = document.createElement('button');
