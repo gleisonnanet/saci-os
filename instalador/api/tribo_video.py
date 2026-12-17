@@ -116,11 +116,6 @@ def activate():
             v['driver']==cards[0]['driver'] and v['driver'] in ('vmware','qxl')
             and v['slot']==cards[0]['slot'] for v in present):
         print(cards[0]['driver'])
-    else:
-        for v in present:
-            if v['driver'] in ('qxl','vmware') and Path(f"/usr/local/lib/xorg/modules/drivers/{v['driver']}_drv.so").is_file():
-                print(v['driver'])
-                break
 
 
 if __name__=='__main__':
