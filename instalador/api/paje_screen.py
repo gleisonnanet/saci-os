@@ -277,8 +277,15 @@ def firmware_resolution(request: Request, limite: str):
         return firmware_settings()
 
 
+from pydantic import BaseModel, SecretStr
+
+
+class DriverAuthPayload(BaseModel):
+    senha: SecretStr
+
+
 @router.post("/ativar-driver")
-def activate_video_driver(request: Request):
+def activate_video_driver(request: Request, body: DriverAuthPayload):
     local(request)
     with lock:
         if pending or not Path("/etc/saci-desktop").exists():
@@ -286,6 +293,13 @@ def activate_video_driver(request: Request):
         vm_guest = subprocess.run(["/sbin/sysctl", "-n", "kern.vm_guest"], capture_output=True, text=True).stdout.strip()
         if vm_guest and vm_guest != "none":
             raise HTTPException(409, f"Driver KMS físico indisponível em máquina virtual ({vm_guest}).")
+        account_file = Path("/etc/saci-session-user")
+        if not account_file.is_file():
+            raise HTTPException(403, "Conta de administrador indisponível.")
+        from partition_admin import verify_password
+        account = account_file.read_text().strip()
+        if not verify_password(account, body.senha.get_secret_value()):
+            raise HTTPException(403, "Senha de administrador incorreta.")
         set_firmware_limit("auto")
         Path("/var/db/tribo-video-attempt").unlink(missing_ok=True)
         script = Path(__file__).with_name("tribo_video.py")

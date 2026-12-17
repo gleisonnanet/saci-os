@@ -331,8 +331,9 @@ class TriboMonitor extends HTMLElement {
         </div>
 
         <section class="tm-firmware" data-firmware hidden>
-          <p style="margin:0;font-size:.86rem;color:var(--paje-color-text-muted)" data-fw-desc>Driver de vídeo acelerado (KMS) não está ativo. Ative para liberar todas as resoluções e múltiplos monitores em tempo real.</p>
-          <div class="tm-btn-group">
+          <p style="margin:0;font-size:.86rem;color:var(--paje-color-text-muted)" data-fw-desc>Driver de vídeo acelerado (KMS/NVIDIA) não está ativo. Informe a senha de administrador para ativar e liberar todas as resoluções em tempo real.</p>
+          <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
+            <input type="password" class="paje-input" data-kms-pass placeholder="Senha de administrador" autocomplete="current-password" style="flex:1;min-width:190px">
             <button type="button" class="paje-btn paje-btn-primary" data-activate-kms>${this.t.fwKms}</button>
           </div>
         </section>
@@ -525,13 +526,25 @@ class TriboMonitor extends HTMLElement {
 
   bindFirmwareButtons() {
     const kmsBtn = this.querySelector('[data-activate-kms]');
+    const kmsPass = this.querySelector('[data-kms-pass]');
     if (!kmsBtn) return;
     kmsBtn.onclick = async () => {
+      const senha = (kmsPass?.value || '').trim();
+      if (!senha) {
+        this.note.textContent = 'Digite a senha de administrador para instalar/ativar o driver de vídeo.';
+        kmsPass?.focus();
+        return;
+      }
       kmsBtn.disabled = true;
       try {
-        const res = await fetch('/api/paje/tela/ativar-driver', { method: 'POST' });
+        const res = await fetch('/api/paje/tela/ativar-driver', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ senha })
+        });
         if (!res.ok) throw Error((await res.json()).detail);
         const out = await res.json();
+        if (kmsPass) kmsPass.value = '';
         this.note.textContent = out.recarregando
           ? 'Testando driver de vídeo (KMS)… Se não confirmar, voltará automaticamente.'
           : 'Driver de vídeo atualizado.';
