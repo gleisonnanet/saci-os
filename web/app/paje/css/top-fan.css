@@ -294,23 +294,15 @@ paje-top-fan.is-open .paje-topfan-node {
   max-width: 92px;
 }
 
-/* Botão Tesseract central na barra superior (sem recorte circular nas pontas) */
+/* Botão Tesseract dentro da gavetinha original (.paje-topbar-relief) */
 .paje-topbar-relief.is-tesseract {
-  background: transparent !important;
-  border: 0 !important;
-  box-shadow: none !important;
-  width: 44px;
-  height: 44px;
   padding: 0;
   overflow: visible;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  filter: drop-shadow(0 0 8px rgba(243, 181, 63, 0.48));
 }
 
 .paje-topbar-relief.is-tesseract canvas {
-  width: 44px;
-  height: 44px;
+  width: 34px;
+  height: 34px;
   display: block;
+  background: transparent;
 }

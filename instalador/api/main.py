@@ -516,8 +516,23 @@ for slug, ident in {'logs': 'tribo-os--95a37114e4a640cb86b18c6c4b0c9aac', 'confi
     app.add_api_route("/app/paje/"+slug+"/{asset:path}", installed_page(ident), methods=["GET"], include_in_schema=False)
 
 app.mount('/login', StaticFiles(directory=ui/'app/paje/login', html=True), name='login')
+DESKTOP_PKG_ID = 'tribo-os--7a3c9e12b4f05d81a2c6e8f0914b3d22'
+
 class DesktopFiles(StaticFiles):
     async def get_response(self, path, scope):
+        if path.startswith('app/paje/'):
+            rel = path[len('app/paje/'):] or 'index.html'
+            pkg_root = webapps.INSTALLED / DESKTOP_PKG_ID
+            try:
+                if pkg_root.is_dir():
+                    base = pkg_root.resolve(strict=True)
+                    candidate = (base / rel).resolve(strict=True)
+                    if candidate.is_relative_to(base) and candidate.is_file():
+                        from fastapi.responses import FileResponse
+                        headers = {'Cache-Control': 'no-cache'} if candidate.suffix in {'.html', '.js', '.mjs', '.css', '.json'} else None
+                        return FileResponse(candidate, headers=headers)
+            except OSError:
+                pass
         response = await super().get_response(path, scope)
         # Revalidar o shell mesmo quando o Firefox mantém o perfil entre boots.
         if path.endswith(('.js', '.mjs', '.css', '.html')) or response.headers.get('content-type', '').startswith('text/html'):
