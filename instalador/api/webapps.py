@@ -88,8 +88,6 @@ def catalog():
             failed = json.loads(error_path.read_text())
         except (OSError, ValueError):
             failed = None
-        if entry and entry.get('tipo')=='sistema':
-            continue
         runtime_error = None
         if key in installed and key not in linked:
             try:
@@ -336,8 +334,6 @@ def manage(ident: str, action: str, request: Request):
                 entry = git_catalog.entries(INSTALLED).get(ident)
                 if not entry:
                     raise HTTPException(404,'Aplicativo ausente no índice Git.')
-                if entry.get('tipo')=='sistema':
-                    raise HTTPException(409,'Componente atualizado pela distribuição.')
                 if 'publicador' in entry:
                     registry.check_dependencies(INSTALLED,entry)
                 git_catalog.unpack(ident,entry,stage)
