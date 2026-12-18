@@ -250,27 +250,6 @@ document.getElementById("acknowledge").addEventListener("change",updateButtons);
 document.getElementById("licenseAcknowledge").addEventListener("change",updateButtons);
 document.getElementById("confirmationText").addEventListener("input",updateButtons);
 ["fullName","userName","computerName","keyboard","extraGroups","loginShell","accountLocked"].forEach(id => document.getElementById(id).addEventListener("input",updateReview));
-(() => {
-  const userIn = document.getElementById("userName");
-  const compIn = document.getElementById("computerName");
-  if (!userIn || !compIn) return;
-  let manualComp = !!compIn.value.trim();
-  let lastAutoComp = "";
-  compIn.addEventListener("input", () => {
-    const v = compIn.value.trim();
-    manualComp = v !== "" && v !== lastAutoComp;
-  });
-  const syncComp = () => {
-    const clean = userIn.value.trim().toLowerCase().replace(/[^a-z0-9-]/g, "");
-    if (!manualComp || !compIn.value.trim()) {
-      lastAutoComp = clean ? `${clean}-pc` : "";
-      compIn.value = lastAutoComp;
-      manualComp = false;
-      updateReview();
-    }
-  };
-  userIn.addEventListener("input", syncComp);
-})();
 const timezoneRows=window.TRIBO_TIMEZONES||[];
 const timezoneById=new Map(timezoneRows.map(row=>[row[1],row]));
 const countrySelect=document.getElementById('countrySelect'), locationSelect=document.getElementById('locationSelect'), timezoneSelect=document.getElementById('timezone');
@@ -362,8 +341,19 @@ function syncAccountPaths() {
   for (const [id, prefix] of Object.entries(automaticFields)) {
     if (!manualFields.has(id)) document.getElementById(id).value = login ? prefix + login : '';
   }
+  const compEl = document.getElementById('computerName');
+  if (compEl && !manualFields.has('computerName')) {
+    const clean = login.toLowerCase().replace(/[^a-z0-9-]/g, '');
+    compEl.value = clean ? `${clean}-pc` : '';
+  }
   updateReview();
 }
+document.getElementById('computerName')?.addEventListener('input', (e) => {
+  const clean = usernameInput.value.trim().toLowerCase().replace(/[^a-z0-9-]/g, '');
+  const autoVal = clean ? `${clean}-pc` : '';
+  if (e.target.value.trim() && e.target.value.trim() !== autoVal) manualFields.add('computerName');
+  else manualFields.delete('computerName');
+});
 for (const [id, prefix] of Object.entries(automaticFields)) {
   const input = document.getElementById(id);
   input.addEventListener('input', () => {
