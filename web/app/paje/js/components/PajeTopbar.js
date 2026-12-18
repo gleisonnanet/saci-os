@@ -8,6 +8,7 @@ import { desktopState } from '../services/DesktopState.js';
 import { monitor } from '../services/SystemMonitor.js';
 import './PajeCamera.js';
 import '../services/MediaActivity.js';
+import { setupTesseractCanvas, projectTesseract, drawTesseractEdges } from './PajeTopFan.js';
 
 const menus={
   'loja':[['catalogo','Explorar'],['ports','Ports do FreeBSD'],['instalados','Instalados'],['componentes','Componentes']],
@@ -19,7 +20,7 @@ const desktopNames={'pt-BR':'Tribo','en-US':'Tribo','es-ES':'Tribo'};
 class PajeTopbar extends HTMLElement {
   connectedCallback() {
     this.registeredMenus=new Map();
-    this.innerHTML=`<header class="paje-topbar"><div class="paje-topbar-left"><div class="paje-topbar-focus" aria-live="polite"><img hidden alt=""><span></span></div><nav class="paje-topbar-menu" aria-label="Menu do aplicativo"></nav></div><button type="button" class="paje-topbar-relief" id="paje-search-open" title="Busca Tribo · Ctrl+Espaço" aria-label="Busca Tribo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 18 5.5 12 9 6 5.5Z M3 8l7.5 4.3v8L3 16Z M21 8v8l-7.5 4.3v-8Z"/></svg></button><div class="paje-topbar-right"><div class="paje-privacy" aria-live="polite" hidden></div>        <div class="paje-tray"><button type="button" class="paje-tray-btn" id="paje-camera-toggle" title="Câmera" aria-label="Câmera" aria-expanded="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10 5-3v10l-5-3"/></svg></button>
+    this.innerHTML=`<header class="paje-topbar"><div class="paje-topbar-left"><div class="paje-topbar-focus" aria-live="polite"><img hidden alt=""><span></span></div><nav class="paje-topbar-menu" aria-label="Menu do aplicativo"></nav></div><button type="button" class="paje-topbar-relief is-tesseract" id="paje-topfan-open" title="Menu Radial Tribo (Tesseract)" aria-label="Menu Radial Tribo"><canvas id="paje-topbar-tesseract" width="44" height="44"></canvas></button><div class="paje-topbar-right"><div class="paje-privacy" aria-live="polite" hidden></div>        <div class="paje-tray"><button type="button" class="paje-tray-btn" id="paje-camera-toggle" title="Câmera" aria-label="Câmera" aria-expanded="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10 5-3v10l-5-3"/></svg></button>
           <div role="group" aria-label="Assistentes de IA" style="display:flex;align-items:center;gap:2px">
             ${[['muse','Muse da Meta','png'], ['claude','Claude','png'], ['chatgpt','ChatGPT','svg'], ['gemini','Gemini','svg']].map(([id,name,format]) =>
               `<button type="button" class="paje-tray-btn" data-assistente="${id}" title="${name} · abrir ou recolher" aria-label="${name} · abrir ou recolher"><img src="/app/paje/icons/assistentes/${id}.${format}" width="18" height="18" alt="" /></button>`).join('')}
@@ -50,7 +51,7 @@ class PajeTopbar extends HTMLElement {
             <span id="paje-date">—</span>
           </div>
           <button type="button" class="paje-tray-btn paje-power-btn" id="paje-power" aria-expanded="false" title="Sair" aria-label="Sair"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v9M6.2 5.5a8 8 0 1 0 11.6 0"/></svg><span>Sair</span></button>
-        </div></div></header><div class="paje-power-popup" hidden role="group" aria-label="Sair"><button type="button" data-power-action="lock"></button><button type="button" data-power-action="switch"></button><button type="button" data-power-action="shutdown">Desligar</button><button type="button" data-power-action="restart">Reiniciar</button><button type="button" data-power-cancel>Cancelar</button><p role="status" hidden></p></div><div class="paje-camera-popup" hidden><paje-camera></paje-camera></div>`;
+        </div></div></header><div class="paje-power-popup" hidden role="group" aria-label="Sair"><button type="button" data-power-action="lock"></button><button type="button" data-power-action="switch"></button><button type="button" data-power-action="shutdown">Desligar</button><button type="button" data-power-action="restart">Reiniciar</button><button type="button" data-power-cancel>Cancelar</button><p role="status" hidden></p></div><div class="paje-camera-popup" hidden><paje-camera></paje-camera></div><paje-top-fan></paje-top-fan>`;
     this.querySelector('#tribo-clipboard').onclick=()=>showHistory();
     const toggle=this.querySelector('#tribo-theme');
     const labelTheme=()=>{
@@ -95,7 +96,21 @@ class PajeTopbar extends HTMLElement {
       location.replace('#paje-assistente='+button.dataset.assistente+'-'+Date.now());
       setTimeout(()=>{if(location.hash.startsWith('#paje-assistente='))history.replaceState(null,'',location.pathname+location.search);},180);
     };
-    this.querySelector('#paje-search-open').onclick=()=>window.dispatchEvent(new Event('paje:search-toggle'));
+    const topfanBtn = this.querySelector('#paje-topfan-open');
+    topfanBtn.onclick = () => window.dispatchEvent(new Event('paje:top-fan-toggle'));
+    const tessCanvas = this.querySelector('#paje-topbar-tesseract');
+    if (tessCanvas) {
+      const tessCtx = setupTesseractCanvas(tessCanvas, 44);
+      const tickTopbarTesseract = now => {
+        if (!tessCanvas.isConnected) return;
+        if (!document.hidden) {
+          const proj = projectTesseract(44, now * 0.001, 0.175);
+          drawTesseractEdges(tessCtx, 44, proj, '#f3b53f', 'all', 1.2);
+        }
+        requestAnimationFrame(tickTopbarTesseract);
+      };
+      requestAnimationFrame(tickTopbarTesseract);
+    }
     this.querySelector('#paje-mode').onclick=()=>desktopState.toggleMode();
     const settings=this.querySelector('#paje-settings-btn');
     const labelSettings=()=>{
