@@ -82,13 +82,15 @@ while (host.parent && host.parent !== host) {
     host = host.parent;
   } catch { break; }
 }
+import { postToDesktop, isSameOriginWindow } from './TriboOrigin.js';
+
 const key = Symbol.for("paje.eventBus");
 export const globalEventBus = host[key] ??= new EventBus();
 
 // Public view state only. Commands, credentials and arbitrary bus events stay local.
 globalEventBus.shareView = function shareView({read,apply,changed}) {
   if(parent===window)return;
-  const target=location.protocol==='https:' ? 'https://'+location.hostname+':8445' : 'http://127.0.0.1:8000';
+  if(isSameOriginWindow(parent))return;
   const pair=new MessageChannel();
   const port=pair.port1;
   let last=JSON.stringify(read()),applying=false,queue=Promise.resolve();
@@ -111,13 +113,12 @@ globalEventBus.shareView = function shareView({read,apply,changed}) {
     }).catch(err=>console.warn('Tribo view',err));
   };
   const stop=this.on(changed,publish);
-  parent.postMessage({type:'tribo:view-ready'},target,[pair.port2]);
+  postToDesktop({type:'tribo:view-ready'},[pair.port2]);
   window.addEventListener('pagehide',()=>{stop?.();port.close();},{once:true});
 };
 
 // App origins can request a notice, never forward arbitrary bus events.
 if(typeof window!=='undefined' && host===window && window.parent!==window){
-  const origin=location.protocol==='https:'?'https://'+location.hostname+':8445':'http://127.0.0.1:8000';
   for(const topic of ['tribo:notify','tribo:modal']){
     globalEventBus.on(topic,(data={})=>{
       const {title,message,type,duration,mode,onResult}=data;
@@ -127,7 +128,7 @@ if(typeof window!=='undefined' && host===window && window.parent!==window){
         pair.port1.onmessage=e=>{pair.port1.close();onResult(e.data===true)};
         ports.push(pair.port2);
       }
-      parent.postMessage({type:'tribo:notice',topic,options:{title,message,type,duration,mode}},origin,ports);
+      postToDesktop({type:'tribo:notice',topic,options:{title,message,type,duration,mode}},ports);
     });
   }
 }

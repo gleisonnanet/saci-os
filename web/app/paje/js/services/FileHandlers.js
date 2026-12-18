@@ -3,6 +3,7 @@ import {codeRequest} from './CodeBridge.js';
 const endpoint='/api/loja/apps/associacoes';
 const settings='/app/paje/configuracoes/index.html';
 const frameFor=win=>document.querySelector('.paje-window[data-window="'+win.id+'"] iframe');
+import {appOrigin} from '/paje-ui/js/core/TriboOrigin.js';
 const post=(frame,data)=>frame.contentWindow.postMessage(data,new URL(frame.src).origin);
 const ready=new WeakSet();
 const pending=new WeakMap();
@@ -26,7 +27,7 @@ export function bindFiles(manager,refresh,bus){
     if(kind==='tribo:save-text'){
       const port=event.ports[0];
       if(!port||location.protocol!=='https:'||w.appId!=='web-tribo-os--745f573323af47c3b08c627032592b34'||
-        url.origin!=='https://'+location.hostname+':8446'||url.pathname!=='/app/tribo-os--745f573323af47c3b08c627032592b34/index.html')return;
+        url.origin!==appOrigin()||url.pathname!=='/app/tribo-os--745f573323af47c3b08c627032592b34/index.html')return;
       try{
         const response=await fetch('/api/workspace/text',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(event.data.payload)});
         const data=await response.json();

@@ -6,6 +6,7 @@
  *  - TriboColorPicker (<input type="color"> -> popover inline)
  *  - TriboSelect      (<select> com >10 opções -> galeria modal pesquisável)
  */
+import './core/TriboOrigin.js';
 import './components/TriboFilePicker.js';
 import './components/TriboColorPicker.js';
 import './components/TriboSelect.js';

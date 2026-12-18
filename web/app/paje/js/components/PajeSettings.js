@@ -3,6 +3,7 @@ import { windows } from '../services/WindowManager.js';
 import { appById } from '../services/AppRegistry.js';
 import { desktopState, WALLPAPERS } from '../services/DesktopState.js';
 import { getLocale, locales, setLocale } from '../services/PajeLocale.js';
+import { appOrigin } from '/paje-ui/js/core/TriboOrigin.js';
 
 const id = 'web-tribo-os--8e6f7fc32da7419b9ee162a591b4b1b6';
 const path = '/app/paje/configuracoes/index.html';
@@ -32,10 +33,6 @@ function openSettings(section) {
 
 window.addEventListener('tribo:settings', () => openSettings(null));
 window.addEventListener('paje:dock-customize', () => openSettings('dock'));
-
-function appOrigin() {
-  return location.protocol === 'https:' ? `https://${location.hostname}:8446` : 'http://127.0.0.1:8001';
-}
 
 function isWallpaperApp(app) {
   const services = app.git_instalado?.servicos || app.git?.servicos || [];

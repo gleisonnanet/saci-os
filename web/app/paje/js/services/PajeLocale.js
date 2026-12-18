@@ -1,4 +1,5 @@
 import {applyAppearance} from '/paje-ui/js/core/Appearance.js'
+import {postToFrame} from '/paje-ui/js/core/TriboOrigin.js'
 import {desktopState} from './DesktopState.js';
 // Idioma global, compartilhado com os aplicativos registrados no desktop.
 export const locales = Object.freeze({'pt-BR':'Português (Brasil)','en-US':'English','es-ES':'Español'});
@@ -86,8 +87,8 @@ export function notify(frame) {
   }
   const key=appKey(url);
   const override=key ? localStorage.getItem('paje.locale.'+key) || '' : '';
-  frame.contentWindow?.postMessage({type:'paje:locale',locale:getLocale(),override},url.origin);
-  frame.contentWindow?.postMessage({type:'paje:tema',appearance,typography,theme:desktopState.get('theme'),lang:getLocale()},url.origin);
+  postToFrame(frame,{type:'paje:locale',locale:getLocale(),override});
+  postToFrame(frame,{type:'paje:tema',appearance,typography,theme:desktopState.get('theme'),lang:getLocale()});
 }
 new MutationObserver(()=>{for(const frame of document.querySelectorAll('.paje-windows iframe')) notify(frame)}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 window.addEventListener('paje:locale-change',()=>{

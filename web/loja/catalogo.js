@@ -1,6 +1,7 @@
 import {appIcon} from './icones.js';
+import {appOrigin} from '/paje-ui/js/core/TriboOrigin.js';
 const $ = selector => document.querySelector(selector);
-const media = 'http://127.0.0.1:'+(location.port==='8765'?'8766':'8001');
+const media = appOrigin();
 let tab='catalogo', apps=[], shared=false, busy=false;
 function theme(){document.documentElement.dataset.theme=parent.document.documentElement.dataset.theme || 'dark';}
 theme();

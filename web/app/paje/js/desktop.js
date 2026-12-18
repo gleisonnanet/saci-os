@@ -19,6 +19,7 @@ import { graphicApps, handleGraphicAction } from './services/NativeSessions.js';
  */
 
 import { globalEventBus } from '../../../paje-ui/js/core/EventBus.js';
+import { appOrigin as getAppOrigin, postToFrame } from '../../../paje-ui/js/core/TriboOrigin.js';
 window[Symbol.for('paje.eventBus')] = globalEventBus;
 import { PajeToast } from '../../../paje-ui/js/components/PajeToast.js';
 import '../../../paje-ui/js/components/PajeSymbol.js';
@@ -76,15 +77,13 @@ export class PajeDesktop {
   /* -------------------------------- aparência -------------------------------- */
 
   appOrigin() {
-    return location.protocol === 'https:' ? `https://${location.hostname}:8446` : 'http://127.0.0.1:8001';
+    return getAppOrigin();
   }
 
   postWallpaperMessage(payload) {
     const frame = document.querySelector('#paje-surface > .paje-live-wallpaper');
     if (!frame?.contentWindow) return;
-    try {
-      frame.contentWindow.postMessage(payload, this.appOrigin());
-    } catch { /* iframe ainda carregando */ }
+    postToFrame(frame, payload);
   }
 
   syncWallpaperState() {
@@ -469,7 +468,7 @@ window.addEventListener('message', async event => {
     const frame=[...document.querySelectorAll('.paje-windows iframe')].find(f=>f.contentWindow===event.source);
     if(!frame)return;
     const url=new URL(frame.src,location.href);
-    if(url.origin!==event.origin || !/^\/(?:live\/)?app\/saci\/index\.html$/.test(url.pathname) || event.origin!=='http://127.0.0.1:8001')return;
+    if(url.origin!==event.origin || !/^\/(?:live\/)?app\/saci\/index\.html$/.test(url.pathname) || event.origin!==getAppOrigin())return;
     await registerWebApps();
     if(appById('web-discos'))windows.open('web-discos');
     return;
@@ -503,7 +502,7 @@ async function refreshApps() {
   for(let i=APPS.length-1;i>=0;i--){
     if(APPS[i].id.startsWith('web-')&&!installed.some(a=>'web-'+a.id===APPS[i].id))APPS.splice(i,1);
   }
-  const prefix='http://127.0.0.1:'+(location.port==='8765'?'8766':'8001');
+  const prefix=getAppOrigin();
   for(const app of apps.filter(item=>item.modo && /^[a-z][a-z0-9-]*$/.test(item.id))) {
     const id='web-'+app.id;
     const url=prefix+(app.modo==='desenvolvimento'?'/live':'')+'/app/'+app.id+'/index.html';
@@ -513,9 +512,7 @@ async function refreshApps() {
       APPS.push(entry);
     }
     if(location.protocol==='https:'){
-      const source=new URL('/app/'+app.id+'/index.html',location.href);
-      source.port='8446';
-      entry.url=source.href;
+      entry.url=prefix+'/app/'+app.id+'/index.html';
       entry.openOnDevice=()=>openOnDevice(app.id,app.nome);
     }else entry.url=url;
     const officialPages={"tribo-os--95a37114e4a640cb86b18c6c4b0c9aac":"logs","tribo-os--8e6f7fc32da7419b9ee162a591b4b1b6": "configuracoes", "tribo-os--a20bfd7463a04d7eae27f99e0e46a611": "ide", "tribo-os--f52ad22f99aa4c2f8925fe9708d228cc": "chat"};

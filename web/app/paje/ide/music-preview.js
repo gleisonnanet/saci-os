@@ -1,3 +1,4 @@
+import {appOrigin} from '/paje-ui/js/core/TriboOrigin.js';
 // A prévia opaca recebe acesso somente às operações da biblioteca musical.
 export function connectMusicPreview(event,frame,bridge){
   if(event.source!==frame.contentWindow||event.data?.type!=='studio:musica'||!event.ports[0])return;
@@ -13,7 +14,7 @@ export function connectMusicPreview(event,frame,bridge){
         value=await new Promise((resolve,reject)=>{
           const timer=setTimeout(()=>{pair.port1.close();reject(Error('A biblioteca não respondeu.'));},15000);
           pair.port1.onmessage=({data})=>{clearTimeout(timer);pair.port1.close();data.error?reject(Error(data.error)):resolve(data.value);};
-          bridge.contentWindow.postMessage({type:'studio:playlist',route,method,body},'http://127.0.0.1:8001',[pair.port2]);
+          bridge.contentWindow.postMessage({type:'studio:playlist',route,method,body},appOrigin(),[pair.port2]);
         });
       }else{
         if(!['audio','faixas','detalhes','playlists'].includes(route))throw Error('Consulta inválida');

@@ -1,10 +1,11 @@
 import {canRecordMusic,checkMusic} from '../services/PanelPolicy.js';
+import {desktopOrigin,appOrigin} from '/paje-ui/js/core/TriboOrigin.js';
 // Local kiosk recording belongs to the desktop origin. Each request needs a
 // visible confirmation and the result goes back to the requesting frame only.
 const app='/app/tribo-os--26ae2bf23b624141ad2f3f7a54d108c6/index.html';
 let active=false;
 window.addEventListener('message',event=>{
-  if(location.origin!=='http://127.0.0.1:8000'||event.origin!=='http://127.0.0.1:8001'||event.data?.type!=='beethoven:record'||!event.ports[0])return;
+  if(location.origin!==desktopOrigin()||event.origin!==appOrigin()||event.data?.type!=='beethoven:record'||!event.ports[0])return;
   const frame=[...document.querySelectorAll('iframe')].find(f=>f.contentWindow===event.source && new URL(f.src).origin===event.origin && new URL(f.src).pathname===app);
   if(!frame){event.ports[0].postMessage({error:'O desktop não reconheceu a janela do Beethoven.'});event.ports[0].close();return}
   const port=event.ports[0];

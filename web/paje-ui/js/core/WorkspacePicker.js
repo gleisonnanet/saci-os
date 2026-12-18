@@ -6,8 +6,12 @@
   })[(document.documentElement.lang || navigator.language).slice(0,2)] ||
     ['Abrir','Cancelar','Nenhum arquivo encontrado','Não foi possível ler o Workspace','Buscar nesta pasta']
 
-  const api = new URL('/api/apps/service-workspace.files/seletor', location.href)
-  if (api.protocol === 'http:') api.port = location.port === '8766' ? '8765' : '8000'
+  const api = new URL(
+    window.TriboOrigin
+      ? window.TriboOrigin.apiUrl('/api/apps/service-workspace.files/seletor')
+      : '/api/apps/service-workspace.files/seletor',
+    location.href
+  )
 
   async function pick({accept='',multiple=false,pathsOnly=false}={}) {
     const host=document.createElement('div')

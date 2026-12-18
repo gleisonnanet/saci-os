@@ -1,4 +1,5 @@
 import {getLocale} from './services/PajeLocale.js';
+import {appUrl} from '/paje-ui/js/core/TriboOrigin.js';
 
 const cover = document.createElement('dialog');
 cover.setAttribute('aria-label','Tribo OS');
@@ -118,7 +119,7 @@ async function startPause(test=false){
     if(prefs.password&&!cover.open)return;
     back.hidden=true;back.style.display='none';pause.style.cursor='none';
     back.textContent=cover.open?'Desbloquear sessão':'Voltar à sessão';
-    art.src='http://127.0.0.1:8001/app/tribo-os--41abbdce7d3d41998fb20832fb757ef0/cena.html';
+    art.src=appUrl('/app/tribo-os--41abbdce7d3d41998fb20832fb757ef0/cena.html');
     pause.showModal();
   }catch(e){delayUntil=Date.now()+30000;console.warn('Pausa indisponível',e)}
   finally{checking=false}

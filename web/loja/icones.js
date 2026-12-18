@@ -1,3 +1,4 @@
+import {appOrigin} from '/paje-ui/js/core/TriboOrigin.js';
 const base = '/app/paje/icons/system/apps/';
 const assets = new Map([
   ['development.code','/loja/icones/code.svg'],
@@ -15,9 +16,7 @@ export function appIcon(app, catalog = false) {
       && /^[a-z0-9_-]+\/[a-z0-9_.-]+$/i.test(release.repositorio)) {
     if (installed?.commit !== release.commit)
       return 'https://raw.githubusercontent.com/'+release.repositorio+'/'+release.commit+(legacy ? '/icon.png' : '/icon.svg');
-    const origin = location.protocol === 'https:'
-      ? 'https://'+location.hostname+':8446'
-      : 'http://127.0.0.1:'+(location.port === '8765' ? '8766' : '8001');
+    const origin = appOrigin();
     return origin+'/app/'+encodeURIComponent(app.id)+'/icon.svg?v='+release.commit;
   }
   const services=(app.git_instalado || app.git)?.servicos || [];

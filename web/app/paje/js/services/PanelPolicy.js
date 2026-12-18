@@ -1,3 +1,4 @@
+import {appOrigin} from '/paje-ui/js/core/TriboOrigin.js'
 export const policy = {usage:false,recent:false}
 const permissions = new Map()
 const style=document.createElement('style')
@@ -7,9 +8,7 @@ const chat='tribo-os--f52ad22f99aa4c2f8925fe9708d228cc'
 const music='tribo-os--26ae2bf23b624141ad2f3f7a54d108c6'
 const managedId=url=>{
  const target=new URL(url,location.href)
- const sandbox=new URL(location.href)
- sandbox.port=location.protocol==='https:'?'8446':'8001'
- if(target.origin!==location.origin&&target.origin!==sandbox.origin)return
+ if(target.origin!==location.origin&&target.origin!==appOrigin())return
  const path=target.pathname
  if(path.startsWith('/app/paje/chat/'))return chat
  return [chat,music].find(id=>path.startsWith('/app/'+id+'/'))

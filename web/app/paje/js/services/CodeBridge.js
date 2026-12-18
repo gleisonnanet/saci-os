@@ -1,3 +1,4 @@
+import {appOrigin} from '/paje-ui/js/core/TriboOrigin.js';
 const id='tribo-os--d433d4a086a6484da28c165dc90c0586';
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 
@@ -32,7 +33,7 @@ export async function codeRequest(event,win,url,manager,ready,frameFor){
       channel.postMessage(await visit(manager,ready,frameFor,action,path));return;
     }
     if(!['edit','operacoes'].includes(action)||path!==body?.path||location.protocol!=='https:'||
-       url.origin!=='https://'+location.hostname+':8446')throw Error('Operação não autorizada.');
+       url.origin!==appOrigin())throw Error('Operação não autorizada.');
     const result=await fetch('/api/workspace/code/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     if(!result.ok)throw Error((await result.json()).detail||'Não foi possível gravar.');
     channel.postMessage({ok:true});
