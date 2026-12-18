@@ -516,6 +516,8 @@ for slug, ident in {'logs': 'tribo-os--95a37114e4a640cb86b18c6c4b0c9aac', 'confi
     app.add_api_route("/app/paje/"+slug+"/{asset:path}", installed_page(ident), methods=["GET"], include_in_schema=False)
 
 app.mount('/login', StaticFiles(directory=ui/'app/paje/login', html=True), name='login')
+from webapps import INSTALLED as WEBAPPS_INSTALLED
+
 DESKTOP_PKG_ID = 'tribo-os--7a3c9e12b4f05d81a2c6e8f0914b3d22'
 TERMINAL_PKG_ID = 'tribo-os--46e84829dab14474aef30cfd8e479756'
 SYSTEM_OVERRIDES = (
@@ -529,7 +531,7 @@ class DesktopFiles(StaticFiles):
             if path == prefix.rstrip('/') or path.startswith(prefix):
                 rel = path[len(prefix):] if path.startswith(prefix) else ''
                 rel = rel or 'index.html'
-                pkg_root = webapps.INSTALLED / pkg_id
+                pkg_root = WEBAPPS_INSTALLED / pkg_id
                 try:
                     if pkg_root.is_dir():
                         base = pkg_root.resolve(strict=True)
