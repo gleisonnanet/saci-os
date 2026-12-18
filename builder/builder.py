@@ -203,6 +203,8 @@ def build(mode, job):
                     (INST/"sistema/saci-boot-kiosk.sh", "/usr/local/sbin/saci-boot-kiosk.sh"),
                     (INST/"sistema/saci-install-lab.sh", "/usr/local/sbin/saci-install-lab"),
                     (INST/"sistema/tribo-new-app", "/usr/local/bin/tribo-new-app"),
+                    (INST/"sistema/tribo-guard/tribo-guard", "/usr/local/bin/tribo-guard"),
+                    (INST/"sistema/tribo-guard/tribo_guard.c", "/usr/local/share/tribo-guard/tribo_guard.c"),
                     (INST/"sistema/saci_kiosk", "/etc/rc.d/saci_kiosk"),
                     (INST/"sistema/70-paje-qemu.conf", "/usr/local/etc/X11/xorg.conf.d/70-paje-qemu.conf"),
                 ]

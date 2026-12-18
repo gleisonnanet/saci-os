@@ -178,6 +178,12 @@ if [ ! -f /etc/saci-desktop ] && [ -f /usr/local/share/saci-installer/grafico/se
         done
     ) &
 fi
+if [ -x /usr/local/bin/tribo-guard ]; then
+    /usr/sbin/chroot -u "$session_user" -g "$session_group" -G "$session_groups" / \
+        /usr/bin/env PATH=/usr/local/bin:/usr/bin:/bin:/usr/local/sbin:/usr/sbin:/sbin \
+        DISPLAY="${DISPLAY:-:0}" XAUTHORITY="${XAUTHORITY:-}" HOME="$session_home" \
+        /usr/local/bin/tribo-guard --daemon >/tmp/tribo-guard.log 2>&1 &
+fi
 set -- "$@" --kiosk "$url"
 [ -z "${TRIBO_BOOT_DIR:-}" ] || touch "$TRIBO_BOOT_DIR/browser"
 exec /usr/sbin/chroot -u "$session_user" -g "$session_group" -G "$session_groups" / "$@" > /tmp/saci-firefox.log 2>&1
