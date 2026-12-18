@@ -6,6 +6,7 @@ autostart no boot do FreeBSD e iniciem imediatamente com feedback em tempo real.
 """
 from __future__ import annotations
 
+import json
 import os
 import shlex
 import shutil
@@ -21,6 +22,7 @@ from pydantic import BaseModel
 
 router = APIRouter(prefix="/api/paje/app-services", tags=["AppServices"])
 
+APPS_DIR = Path("/usr/tribo/apps")
 SERVICES_DIR = Path("/usr/tribo/services")
 RC_DIR = Path("/usr/local/etc/rc.d")
 
@@ -99,6 +101,52 @@ def _port_open(port: int) -> bool:
 SEARCH_PATH = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 
 
+def _discover_specs() -> dict[str, dict[str, Any]]:
+    """Descobre dinamicamente serviços declarados pelos próprios apps em /usr/tribo/apps/*/servico.json."""
+    specs: dict[str, dict[str, Any]] = dict(CATALOG)
+    if APPS_DIR.is_dir():
+        for entry in sorted(APPS_DIR.iterdir()):
+            if not entry.is_dir() or entry.name.startswith("."):
+                continue
+            spec_data = None
+            svc_file = entry / "servico.json"
+            if svc_file.is_file():
+                try:
+                    spec_data = json.loads(svc_file.read_text(encoding="utf-8"))
+                except Exception:
+                    spec_data = None
+            elif (entry / "tribo.json").is_file():
+                try:
+                    tj = json.loads((entry / "tribo.json").read_text(encoding="utf-8"))
+                    if isinstance(tj.get("servico"), dict):
+                        spec_data = tj["servico"]
+                except Exception:
+                    spec_data = None
+            if isinstance(spec_data, dict):
+                spec = {
+                    "id": str(spec_data.get("id") or entry.name),
+                    "app_id": entry.name,
+                    "name": str(spec_data.get("name") or entry.name),
+                    "description": str(spec_data.get("description") or ""),
+                    "port": int(spec_data.get("port") or 0),
+                    "url": str(spec_data.get("url") or ""),
+                    "packages": [str(p) for p in (spec_data.get("packages") or []) if isinstance(p, str)],
+                    "rc_name": str(spec_data.get("rc_name") or ""),
+                    "check_bin": str(spec_data.get("check_bin") or ""),
+                    "check_path": str(spec_data.get("check_path") or ""),
+                    "setup_cmd": str(spec_data.get("setup_cmd") or ""),
+                    "start_exec": str(spec_data.get("start_exec") or ""),
+                }
+                specs[entry.name] = spec
+                if spec["id"]:
+                    specs[spec["id"]] = spec
+    return specs
+
+
+def _get_spec(service_id: str) -> dict[str, Any] | None:
+    return _discover_specs().get(service_id)
+
+
 def _is_installed(spec: dict[str, Any]) -> bool:
     if spec.get("check_bin"):
         return bool(shutil.which(spec["check_bin"], path=SEARCH_PATH))
@@ -108,8 +156,8 @@ def _is_installed(spec: dict[str, Any]) -> bool:
 
 
 def _is_running(spec: dict[str, Any]) -> bool:
-    if spec["id"] == "podman":
-        return bool(shutil.which("podman", path=SEARCH_PATH))
+    if not int(spec.get("port") or 0) and spec.get("check_bin"):
+        return bool(shutil.which(spec["check_bin"], path=SEARCH_PATH))
     return _port_open(int(spec.get("port") or 0))
 
 
@@ -186,7 +234,9 @@ def _run_step(service_id: str, cmd: str, timeout: int = 300) -> int:
 
 
 def _install_worker(service_id: str) -> None:
-    spec = CATALOG[service_id]
+    spec = _get_spec(service_id)
+    if not spec:
+        return
     try:
         pkgs = spec.get("packages") or []
         missing = []
@@ -234,7 +284,9 @@ def _install_worker(service_id: str) -> None:
 
 
 def _snapshot(service_id: str) -> dict[str, Any]:
-    spec = CATALOG[service_id]
+    spec = _get_spec(service_id)
+    if not spec:
+        raise HTTPException(404, "Serviço não encontrado.")
     with _lock:
         job = _jobs.get(service_id, {"state": "idle", "log": [], "error": ""})
         state = job["state"]
@@ -263,19 +315,28 @@ class InstallReq(BaseModel):
 
 @router.get("")
 def list_services() -> dict[str, Any]:
-    return {"services": [_snapshot(sid) for sid in CATALOG]}
+    seen = set()
+    out = []
+    for sid, spec in _discover_specs().items():
+        canon = spec.get("app_id") or spec["id"]
+        if canon in seen:
+            continue
+        seen.add(canon)
+        out.append(_snapshot(sid))
+    return {"services": out}
 
 
 @router.get("/{service_id}")
 def get_service(service_id: str) -> dict[str, Any]:
-    if service_id not in CATALOG:
+    if not _get_spec(service_id):
         raise HTTPException(404, "Serviço não encontrado.")
     return _snapshot(service_id)
 
 
 @router.post("/{service_id}/install")
 def install_service(service_id: str, body: InstallReq | None = None) -> dict[str, Any]:
-    if service_id not in CATALOG:
+    spec = _get_spec(service_id)
+    if not spec:
         raise HTTPException(404, "Serviço não encontrado.")
     pw = (body.password if body else "").strip()
     if not pw:
@@ -295,16 +356,16 @@ def install_service(service_id: str, body: InstallReq | None = None) -> dict[str
         cur = _jobs.get(service_id)
         if cur and cur.get("state") == "running":
             return _snapshot(service_id)
-        _jobs[service_id] = {"state": "running", "log": [f"Iniciando instalação sob demanda de {CATALOG[service_id]['name']}..."], "error": ""}
+        _jobs[service_id] = {"state": "running", "log": [f"Iniciando instalação sob demanda de {spec['name']}..."], "error": ""}
     threading.Thread(target=_install_worker, args=(service_id,), daemon=True).start()
     return _snapshot(service_id)
 
 
 @router.post("/{service_id}/start")
 def start_service(service_id: str) -> dict[str, Any]:
-    if service_id not in CATALOG:
+    spec = _get_spec(service_id)
+    if not spec:
         raise HTTPException(404, "Serviço não encontrado.")
-    spec = CATALOG[service_id]
     if not _is_installed(spec):
         raise HTTPException(409, "Serviço ainda não instalado. Clique em Instalar dependências primeiro.")
     if spec.get("start_exec"):
@@ -319,9 +380,9 @@ def start_service(service_id: str) -> dict[str, Any]:
 
 @router.post("/{service_id}/stop")
 def stop_service(service_id: str) -> dict[str, Any]:
-    if service_id not in CATALOG:
+    spec = _get_spec(service_id)
+    if not spec:
         raise HTTPException(404, "Serviço não encontrado.")
-    spec = CATALOG[service_id]
     if spec.get("start_exec") and (RC_DIR / spec["rc_name"]).is_file():
         subprocess.run(["service", spec["rc_name"], "stop"], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return _snapshot(service_id)

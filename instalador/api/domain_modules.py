@@ -125,7 +125,7 @@ async def start(instance, root, ident):
         instance.proc = await asyncio.create_subprocess_exec(
             sys.executable, '-I', '-B', str(Path(__file__).with_name('domain_worker.py')),
             str(child.fileno()), str(root), pass_fds=(child.fileno(),), **opts,
-            env={'PATH':os.defpath, 'LANG':'C.UTF-8'})
+            env={'PATH':'/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin', 'LANG':'C.UTF-8'})
         instance.reader, instance.writer = await asyncio.open_connection(sock=parent, limit=2*LIMIT)
         ready = json.loads(await instance.reader.readline())
         if 'error' in ready:
