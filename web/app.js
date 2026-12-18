@@ -617,12 +617,93 @@ setStep(0);
 window.addEventListener('load', () => requestAnimationFrame(() => requestAnimationFrame(() =>
   fetch('/api/boot/ready',{method:'POST',headers:{'X-Tribo-Boot':'ready'}}).catch(()=>{}))));
 
+const LICENSE_DOCS = {
+  freebsd: {
+    title: 'FreeBSD Copyright — BSD 2-Clause License',
+    url: 'https://www.freebsd.org/copyright/freebsd-license/',
+    body: `Copyright 1992-2026 The FreeBSD Project.
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE AUTHOR AND CONTRIBUTORS "AS IS" AND ANY
+EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE AUTHOR OR CONTRIBUTORS BE LIABLE FOR ANY
+DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+Nota: Os arquivos completos de copyright acompanham o sistema instalado em
+/usr/share/doc/ e /COPYRIGHT.`
+  },
+  packages: {
+    title: 'Política de Licenças de Pacotes — FreeBSD Ports & Tribo OS',
+    url: 'https://docs.freebsd.org/en/books/porters-handbook/makefiles/#licenses',
+    body: `Política de Licenças (FreeBSD Packages / Ports e Tribo OS)
+
+• Cada pacote instalado pelo FreeBSD pkg e cada aplicativo instalado pela Loja
+  do Tribo OS mantém sua própria licença original (BSD, MIT, Apache-2.0, GPL,
+  LGPL, MPL, entre outras).
+
+• Após a instalação do sistema, você pode consultar a licença individual de
+  qualquer pacote com:
+    pkg info -l <pacote>
+    /usr/local/share/licenses/
+
+• Aplicativos da Loja do Tribo OS incluem o arquivo LICENSE na raiz de cada
+  pacote instalado e exibem sua licença na ficha da Loja.
+
+• Endereço oficial de referência (para consulta posterior no navegador):
+  https://docs.freebsd.org/en/books/porters-handbook/makefiles/#licenses`
+  }
+};
+
+function openLicenseModal(key, fallbackUrl, fallbackTitle) {
+  const dlg = document.getElementById('licenseDialog');
+  if (!dlg) return;
+  const doc = LICENSE_DOCS[key] || {
+    title: fallbackTitle || 'Referência externa',
+    url: fallbackUrl || '',
+    body: `Este instalador executa em modo seguro (tela cheia).\n\nPara consultar esta página completa após a instalação, acesse no navegador:\n${fallbackUrl || ''}`
+  };
+  document.getElementById('licenseDialogTitle').textContent = doc.title;
+  document.getElementById('licenseDialogUrl').textContent = doc.url;
+  document.getElementById('licenseDialogBody').textContent = doc.body;
+  if (!dlg.open) dlg.showModal();
+}
+
+const licenseDialogEl = document.getElementById('licenseDialog');
+if (licenseDialogEl) {
+  document.getElementById('licenseClose')?.addEventListener('click', () => licenseDialogEl.close());
+  licenseDialogEl.addEventListener('click', ev => {
+    if (ev.target === licenseDialogEl) licenseDialogEl.close();
+  });
+}
+
+document.addEventListener('click', ev => {
+  const link = ev.target.closest('a[data-license-key], a[target="_blank"]');
+  if (!link) return;
+  ev.preventDefault();
+  openLicenseModal(link.dataset.licenseKey || '', link.href, link.textContent.trim());
+});
+
 let turns = 0;
 document.getElementById('rotateInstaller').onclick = () => {
   turns = (turns+1)%4;
   document.body.dataset.turn = String(turns);
 };
-if (location.origin === 'http://127.0.0.1:8000') {
+if (location.protocol === 'http:' && ['127.0.0.1', 'localhost'].includes(location.hostname)) {
   const toggle = document.getElementById('remoteEnabled');
   const info = document.getElementById('remoteInfo');
   async function configureRemote(action) {

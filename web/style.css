@@ -524,3 +524,70 @@ body:is([data-turn="1"],[data-turn="3"]) .installer-window {min-height:0;flex-sh
   color: var(--paje-color-text);
   font-size: 13px;
 }
+.license-dialog {
+  margin: auto;
+  padding: 0;
+  width: min(92vw, 720px);
+  max-height: 82vh;
+  border: 1px solid var(--line, rgba(130, 145, 160, .35));
+  border-radius: 14px;
+  background: var(--surface, #1d222b);
+  color: var(--text, #eef2f6);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, .55);
+  overflow: hidden;
+}
+.license-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.license-dialog::backdrop {
+  background: rgba(5, 8, 14, .72);
+  backdrop-filter: blur(4px);
+}
+.license-dialog-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--line, rgba(130, 145, 160, .25));
+}
+.license-dialog-head h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.license-dialog-head code {
+  display: block;
+  font-size: 11px;
+  color: var(--muted, #9aa4b2);
+  word-break: break-all;
+}
+.license-dialog-close {
+  flex: 0 0 auto;
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--line, rgba(130, 145, 160, .35));
+  background: var(--surface-alt, rgba(255, 255, 255, .07));
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.license-dialog-close:hover {
+  background: var(--blue, #3b82f6);
+  border-color: var(--blue, #3b82f6);
+  color: #fff;
+}
+.license-dialog-body {
+  margin: 0;
+  padding: 18px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.55;
+  color: inherit;
+}

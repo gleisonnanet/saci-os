@@ -270,8 +270,8 @@
             <div><h2 data-i18n="licensesHeading">Licenças dos componentes</h2><p data-i18n="licensesIntro">Consulte os avisos aplicáveis ao sistema-base e aos programas incluídos.</p></div>
           </div>
           <div class="license-list">
-            <article class="license-card"><span class="license-badge">BSD</span><div><strong data-i18n="baseLicenseTitle">FreeBSD: sistema-base e kernel</strong><p data-i18n="baseLicenseBody">O FreeBSD inclui avisos de copyright e licenças associados aos componentes. Preserve e consulte os avisos distribuídos com cada item.</p><a href="https://www.freebsd.org/copyright/freebsd-license/" target="_blank" rel="noopener noreferrer" data-i18n="baseLicenseLink">Ver licença FreeBSD</a></div></article>
-            <article class="license-card"><span class="license-badge package-badge">PKG</span><div><strong data-i18n="packageLicenseTitle">Pacotes e software adicional</strong><p data-i18n="packageLicenseBody">Cada pacote e dependência pode ter termos próprios. Verifique os metadados e arquivos de licença do componente específico.</p><a href="https://docs.freebsd.org/en/books/porters-handbook/makefiles/#licenses" target="_blank" rel="noopener noreferrer" data-i18n="packageLicenseLink">Consultar política de licenças</a></div></article>
+            <article class="license-card"><span class="license-badge">BSD</span><div><strong data-i18n="baseLicenseTitle">FreeBSD: sistema-base e kernel</strong><p data-i18n="baseLicenseBody">O FreeBSD inclui avisos de copyright e licenças associados aos componentes. Preserve e consulte os avisos distribuídos com cada item.</p><a href="https://www.freebsd.org/copyright/freebsd-license/" data-license-key="freebsd" data-i18n="baseLicenseLink">Ver licença FreeBSD</a></div></article>
+            <article class="license-card"><span class="license-badge package-badge">PKG</span><div><strong data-i18n="packageLicenseTitle">Pacotes e software adicional</strong><p data-i18n="packageLicenseBody">Cada pacote e dependência pode ter termos próprios. Verifique os metadados e arquivos de licença do componente específico.</p><a href="https://docs.freebsd.org/en/books/porters-handbook/makefiles/#licenses" data-license-key="packages" data-i18n="packageLicenseLink">Consultar política de licenças</a></div></article>
             <article class="license-card"><span class="license-badge project-badge">SACI</span><div><strong data-i18n="projectLicenseTitle">Personalizações do Tribo OS</strong><p data-i18n="projectLicenseBody">A licença dos componentes originais continua valendo. Os avisos e a licença das personalizações do projeto devem ser identificados separadamente.</p></div></article>
           </div>
           <div class="license-note"><span>i</span><p data-i18n="licenseNote">Esta tela não substitui nem reúne as licenças em um aceite geral. Consulte a licença de cada componente quando necessário; os avisos correspondentes acompanham o software.</p></div>
@@ -339,6 +339,16 @@
   <div class="screen-footnote"><span class="lock-icon">⌑</span><span data-i18n="footerNote">O resumo completo será exibido antes de qualquer instalação.</span><span class="version">Tribo OS · 0.1 visual prototype</span></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <dialog id="monitorDialog"><tribo-monitor></tribo-monitor><button type="button" id="monitorClose" aria-label="Fechar / Close / Cerrar">×</button></dialog>
+<dialog id="licenseDialog" class="license-dialog" aria-labelledby="licenseDialogTitle">
+  <header class="license-dialog-head">
+    <div>
+      <h3 id="licenseDialogTitle">Licença</h3>
+      <code id="licenseDialogUrl"></code>
+    </div>
+    <button type="button" id="licenseClose" class="license-dialog-close" aria-label="Fechar (Esc)">Fechar (Esc)</button>
+  </header>
+  <pre id="licenseDialogBody" class="license-dialog-body"></pre>
+</dialog>
 <script type="module">import "/paje-ui/js/tribo-framework.js";import "/app/paje/js/components/TriboMonitor.js";const d=document.querySelector("#monitorDialog");document.querySelector("#monitorOpen").onclick=()=>{d.showModal();d.querySelector("tribo-monitor").refresh()};document.querySelector("#monitorClose").onclick=()=>d.close();</script>
 </body>
 </html>
