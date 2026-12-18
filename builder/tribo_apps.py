@@ -152,6 +152,30 @@ def _prepare_signed_webapps(cache, target, registry):
                 p.chmod(0o755 if p.is_dir() else 0o644)
             (staging / mount).symlink_to(ver_dir_name)
 
+    # Inclui o papel de parede animado padrão (floor796) já disponível para ativação (desativado por padrão)
+    floor_app = local_root / 'floor796'
+    if (floor_app / 'tribo.json').is_file() and (floor_app / 'wallpaper.json').is_file():
+        app_data = json.loads((floor_app / 'tribo.json').read_text())
+        item = {
+            **app_data,
+            'publicador': 'tribo-os',
+            'repositorio': 'tribo-os/floor796',
+            'commit': '0' * 40,
+            'sha256': '0' * 64,
+        }
+        registry.validate(item)
+        mount = registry.mount_name(item)
+        if mount not in indexed:
+            ver_dir_name = f".versao-{mount}-local"
+            dest = staging / ver_dir_name
+            shutil.copytree(floor_app, dest, ignore=shutil.ignore_patterns('.git', 'pacotes', '__pycache__'))
+            (dest / '.origem-git.json').write_text(json.dumps(item, ensure_ascii=False))
+            dest.chmod(0o755)
+            for p in dest.rglob('*'):
+                p.chmod(0o755 if p.is_dir() else 0o644)
+            (staging / mount).symlink_to(ver_dir_name)
+            indexed[mount] = item
+
     (staging / '.catalogo-git.json').write_text(json.dumps(indexed, ensure_ascii=False))
     (staging / '.catalogo-git.json').chmod(0o644)
 
