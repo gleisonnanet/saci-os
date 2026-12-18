@@ -205,11 +205,20 @@ def unpack(ident, entry, dest):
         if not (dest/'index.html').is_file() or not (dest/'LICENSE').is_file():
             raise ValueError('Pacote sem index.html ou LICENSE.')
         if 'publicador' in entry:
-            manifest=json.loads((dest/'tribo.json').read_text())
-            if any(manifest[k]!=entry[k] for k in ('id','uuid','versao','tipo','entrada','modulo','servicos','dependencias','permissoes')):
-                raise ValueError('Manifesto divergente do catálogo assinado.')
+            manifest_path=dest/'tribo.json'
+            manifest=json.loads(manifest_path.read_text())
+            if any(manifest.get(k)!=entry.get(k) for k in ('id','uuid')):
+                raise ValueError('Identidade do manifesto (id/uuid) divergente do catálogo assinado.')
             if registry.mount_name(entry)!=ident:
                 raise ValueError('Destino incompatível')
+            # O catálogo assinado do servidor é a fonte da verdade para metadados
+            changed=False
+            for k in ('versao','tipo','entrada','modulo','servicos','dependencias','permissoes'):
+                if k in entry and manifest.get(k)!=entry[k]:
+                    manifest[k]=entry[k]
+                    changed=True
+            if changed:
+                manifest_path.write_text(json.dumps(manifest,indent=2,ensure_ascii=False)+'\n')
         (dest/'.origem-git.json').write_text(json.dumps(entry))
     except Exception as exc:
         raise HTTPException(502,f'Falha ao instalar pacote Git: {exc}') from exc
