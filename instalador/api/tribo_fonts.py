@@ -12,7 +12,8 @@ ROOT = (HERE/'ui' if (HERE/'ui').is_dir() else HERE.parent.parent/'web')/'paje-u
 CONFIG = Path.home()/'.config'
 PROFILE = CONFIG/'tribo/fonts.json'
 CONF = CONFIG/'fontconfig/conf.d/99-tribo.conf'
-DEFAULTS = dict(sans='inter',mono='jetbrainsmono',scale=100,antialias=True,hint='slight',rgba='none',
+DEFAULTS = dict(sans='inter',mono='jetbrainsmono',scale=100,antialias=True,hint='slight',rgba='rgb',
+                lcdfilter='lcddefault',dpi=96,webrender=True,
                 installed=['inter','jetbrainsmono'])
 CATALOG = json.loads((ROOT/'catalog.json').read_text())
 for metadata in ROOT.glob("gf-*/family.json"):
@@ -20,8 +21,13 @@ for metadata in ROOT.glob("gf-*/family.json"):
 
 
 def check(state):
-    if not isinstance(state,dict) or state.keys()!=DEFAULTS.keys():
+    if not isinstance(state,dict):
         raise ValueError('profile')
+    # Backwards compatibility with older fonts.json missing lcdfilter/dpi/webrender
+    merged = {**DEFAULTS, **state}
+    if merged.keys()!=DEFAULTS.keys():
+        raise ValueError('profile')
+    state = merged
     installed=state['installed']
     if not isinstance(installed,list) or len(installed)>len(CATALOG) or not all(isinstance(i,str) and i in CATALOG for i in installed):
         raise ValueError('installed')
@@ -32,8 +38,14 @@ def check(state):
             raise ValueError(role)
     if type(state['scale']) is not int or not 85<=state['scale']<=130 or type(state['antialias']) is not bool:
         raise ValueError('scale')
-    if state['hint'] not in ('none','slight','medium','full') or state['rgba'] not in ('none','rgb','bgr'):
+    if state['hint'] not in ('none','slight','medium','full') or state['rgba'] not in ('none','rgb','bgr','vrgb','vbgr'):
         raise ValueError('render')
+    if state['lcdfilter'] not in ('lcdnone','lcddefault','lcdlight','lcdlegacy'):
+        raise ValueError('lcdfilter')
+    if type(state['dpi']) is not int or not 72<=state['dpi']<=240:
+        raise ValueError('dpi')
+    if type(state['webrender']) is not bool:
+        raise ValueError('webrender')
     return state
 
 
@@ -63,6 +75,7 @@ def xml(state):
     assign('hinting','bool',state['hint']!='none')
     assign('hintstyle','const','hint'+state['hint'])
     assign('rgba','const',state['rgba'] if state['antialias'] else 'none')
+    assign('lcdfilter','const',state['lcdfilter'] if state['antialias'] else 'lcdnone')
     return tostring(doc,encoding='unicode')
 
 
@@ -72,6 +85,18 @@ def prefs(state):
             'font.name.monospace.x-western':CATALOG[state['mono']]['name'],
             'font.size.variable.x-western':round(16*state['scale']/100),
             'font.size.fixed.x-western':round(14*state['scale']/100)}
+    if state.get('webrender', True):
+        values.update({
+            'gfx.webrender.all': True,
+            'layers.acceleration.force-enabled': True,
+            'gfx.font_rendering.cleartype_params.rendering_mode': 5,
+            'gfx.font_rendering.cleartype_params.cleartype_level': 100,
+        })
+    else:
+        values.update({
+            'gfx.webrender.all': False,
+            'layers.acceleration.force-enabled': False,
+        })
     return ''.join(f'user_pref("{key}", {json.dumps(value)});\n' for key,value in values.items())
 
 
@@ -97,6 +122,7 @@ def gtk_files(state):
         'gtk-xft-hinting': str(int(state['hint'] != 'none')),
         'gtk-xft-hintstyle': 'hint' + state['hint'],
         'gtk-xft-rgba': state['rgba'] if state['antialias'] else 'none',
+        'gtk-xft-dpi': str(int(state.get('dpi', 96)) * 1024),
     }
     if str(HERE) not in sys.path:
         sys.path.insert(0, str(HERE))
@@ -139,10 +165,12 @@ scale trough, scale highlight { border-radius: 4px; }
 
 def xft_resources(state, original):
     options = {
+        'Xft.dpi': int(state.get('dpi', 96)),
         'Xft.hintstyle': 'hint' + state['hint'],
         'Xft.hinting': int(state['hint'] != 'none'),
         'Xft.antialias': int(state['antialias']),
         'Xft.rgba': state['rgba'] if state['antialias'] else 'none',
+        'Xft.lcdfilter': state.get('lcdfilter', 'lcddefault') if state['antialias'] else 'lcdnone',
     }
     lines = [line for line in original.splitlines() if line.partition(':')[0].strip() not in options]
     lines.extend(f'{key}: {value}' for key, value in options.items())
@@ -215,6 +243,14 @@ if __name__=='__main__':
     elif action=='save':
         state=check(json.load(sys.stdin))
         apply(state)
+        try:
+            session_xft(state)
+        except OSError as error:
+            print(error,file=sys.stderr)
+        try:
+            subprocess.run(['/usr/local/bin/fc-cache', '-f'], timeout=12, check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except OSError:
+            pass
     if action in ('prefs','init'):
         print(prefs(dict(state, scale=100) if action=='init' else state),end='')
     else:
