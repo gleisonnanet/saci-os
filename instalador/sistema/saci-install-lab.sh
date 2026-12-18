@@ -261,6 +261,9 @@ if [ -f "$dist/webapps.tar" ]; then
     tar -xpf "$dist/webapps.tar" -C "$target$DISTRO_ROOT/apps"
 fi
 /usr/local/bin/python3.12 "$profile" apply "$target" "$meta"
+if [ -f /usr/local/share/saci-installer/install_github_apps.py ]; then
+    /usr/local/bin/python3.12 /usr/local/share/saci-installer/install_github_apps.py "$target" || echo "Aviso: instalação online de apps GitHub adiada para a Loja."
+fi
 if [ "$homefs" = zfs ]; then
     echo "Configurando compactação LZ4 das bibliotecas S3"
     # Only empty directories become datasets; preserved files are never hidden.

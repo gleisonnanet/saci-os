@@ -141,13 +141,18 @@ def _prepare_signed_webapps(cache, target, registry):
             if any(app_manifest[k] != item[k] for k in ('id', 'uuid', 'versao', 'tipo', 'entrada', 'modulo', 'servicos', 'dependencias', 'permissoes')):
                 raise ValueError(f"Manifesto divergente em {item['nome']}")
             (dest / '.origem-git.json').write_text(json.dumps(item, ensure_ascii=False))
-            # Sincroniza arquivos atualizados do repositório local de configuracoes (sem quebrar o catálogo)
+            # Sincroniza arquivos atualizados dos apps essenciais locais (configuracoes e saci)
             if item['repositorio'].lower() == 'tribo-os/configuracoes':
                 local_cfg = local_root / 'configuracoes'
                 for rel_upd in ('index.html', 'settings.css', 'settings.js', 'modulos/themes-panel.js'):
                     src_upd = local_cfg / rel_upd
                     if src_upd.is_file():
                         shutil.copyfile(src_upd, dest / rel_upd)
+            elif item['repositorio'].lower() == 'tribo-os/saci':
+                src_arq = API_DIR / 'saci_files/servidor/arquivos.py'
+                dst_arq = dest / 'servidor/arquivos.py'
+                if src_arq.is_file() and dst_arq.parent.is_dir():
+                    shutil.copyfile(src_arq, dst_arq)
             for p in dest.rglob('*'):
                 p.chmod(0o755 if p.is_dir() else 0o644)
             (staging / mount).symlink_to(ver_dir_name)

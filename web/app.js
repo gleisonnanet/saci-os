@@ -603,7 +603,8 @@ setStep(0);
     }
     if (step === 3 && !validateUser()) return;
     const routes = ['language','welcome','location','account','disk','licenses'];
-    const inputs = [{locale},{},{timezone:value('timezone')},{
+    const selectedProfiles = [...document.querySelectorAll('input[name="appProfile"]:checked')].map(el => el.value);
+    const inputs = [{locale},{app_profiles:selectedProfiles},{timezone:value('timezone')},{
       keyboard:value('keyboard'),password:field('password').value,username:value('userName'),full_name:value('fullName'),hostname:value('computerName'),
       uid:Number(value('accountUid')) || null,primary_group:value('primaryGroup'),
       extra_groups:value('extraGroups'),login_class:value('loginClass'),shell:value('loginShell'),

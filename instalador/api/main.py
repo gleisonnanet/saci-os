@@ -240,9 +240,14 @@ async def setup():
 async def language(value: Language):
     return await advance('language',value.model_dump())
 
+class Welcome(BaseModel):
+    app_profiles: list[str] = Field(default_factory=lambda: ['desktop'])
+
 @app.post('/api/setup/welcome')
-async def welcome():
-    return await advance('welcome',{})
+async def welcome(value: Welcome | None = None):
+    valid = {'desktop', 'design', 'video', 'audio', 'office', 'dev', 'cad', 'gaming'}
+    profs = [p for p in (value.app_profiles if value else ['desktop']) if p in valid]
+    return await advance('welcome', {'app_profiles': profs})
 
 @app.post('/api/setup/location')
 async def location(value: Location):
