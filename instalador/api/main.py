@@ -517,22 +517,30 @@ for slug, ident in {'logs': 'tribo-os--95a37114e4a640cb86b18c6c4b0c9aac', 'confi
 
 app.mount('/login', StaticFiles(directory=ui/'app/paje/login', html=True), name='login')
 DESKTOP_PKG_ID = 'tribo-os--7a3c9e12b4f05d81a2c6e8f0914b3d22'
+TERMINAL_PKG_ID = 'tribo-os--46e84829dab14474aef30cfd8e479756'
+SYSTEM_OVERRIDES = (
+    ('app/paje/', DESKTOP_PKG_ID),
+    ('terminal/', TERMINAL_PKG_ID),
+)
 
 class DesktopFiles(StaticFiles):
     async def get_response(self, path, scope):
-        if path.startswith('app/paje/'):
-            rel = path[len('app/paje/'):] or 'index.html'
-            pkg_root = webapps.INSTALLED / DESKTOP_PKG_ID
-            try:
-                if pkg_root.is_dir():
-                    base = pkg_root.resolve(strict=True)
-                    candidate = (base / rel).resolve(strict=True)
-                    if candidate.is_relative_to(base) and candidate.is_file():
-                        from fastapi.responses import FileResponse
-                        headers = {'Cache-Control': 'no-cache'} if candidate.suffix in {'.html', '.js', '.mjs', '.css', '.json'} else None
-                        return FileResponse(candidate, headers=headers)
-            except OSError:
-                pass
+        for prefix, pkg_id in SYSTEM_OVERRIDES:
+            if path == prefix.rstrip('/') or path.startswith(prefix):
+                rel = path[len(prefix):] if path.startswith(prefix) else ''
+                rel = rel or 'index.html'
+                pkg_root = webapps.INSTALLED / pkg_id
+                try:
+                    if pkg_root.is_dir():
+                        base = pkg_root.resolve(strict=True)
+                        candidate = (base / rel).resolve(strict=True)
+                        if candidate.is_relative_to(base) and candidate.is_file():
+                            from fastapi.responses import FileResponse
+                            headers = {'Cache-Control': 'no-cache'} if candidate.suffix in {'.html', '.js', '.mjs', '.css', '.json'} else None
+                            return FileResponse(candidate, headers=headers)
+                except OSError:
+                    pass
+                break
         response = await super().get_response(path, scope)
         # Revalidar o shell mesmo quando o Firefox mantém o perfil entre boots.
         if path.endswith(('.js', '.mjs', '.css', '.html')) or response.headers.get('content-type', '').startswith('text/html'):
