@@ -96,9 +96,12 @@ def _port_open(port: int) -> bool:
         return False
 
 
+SEARCH_PATH = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+
+
 def _is_installed(spec: dict[str, Any]) -> bool:
     if spec.get("check_bin"):
-        return bool(shutil.which(spec["check_bin"]))
+        return bool(shutil.which(spec["check_bin"], path=SEARCH_PATH))
     if spec.get("check_path"):
         return Path(spec["check_path"]).exists()
     return False
@@ -106,7 +109,7 @@ def _is_installed(spec: dict[str, Any]) -> bool:
 
 def _is_running(spec: dict[str, Any]) -> bool:
     if spec["id"] == "podman":
-        return bool(shutil.which("podman"))
+        return bool(shutil.which("podman", path=SEARCH_PATH))
     return _port_open(int(spec.get("port") or 0))
 
 

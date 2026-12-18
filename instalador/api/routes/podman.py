@@ -8,8 +8,15 @@ from pydantic import BaseModel
 router = APIRouter(prefix="/api/system/podman", tags=["Podman"])
 
 
+SEARCH_PATH = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+
+
+def _find_podman() -> str | None:
+    return shutil.which("podman", path=SEARCH_PATH)
+
+
 def _podman(*args: str, timeout: int = 30) -> str:
-    exe = shutil.which("podman")
+    exe = _find_podman()
     if not exe:
         raise HTTPException(503, "Podman não instalado no sistema (instale com: sudo pkg install -y podman-suite).")
     proc = subprocess.run([exe, *args], capture_output=True, text=True, timeout=timeout)
@@ -20,7 +27,7 @@ def _podman(*args: str, timeout: int = 30) -> str:
 
 @router.get("/status")
 def podman_status():
-    exe = shutil.which("podman")
+    exe = _find_podman()
     if not exe:
         return {"installed": False, "version": None}
     try:
