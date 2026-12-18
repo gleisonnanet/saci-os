@@ -126,7 +126,53 @@
             <label class="field"><span data-i18n="password">Senha</span><input id="password" type="password" autocomplete="new-password" required></label>
             <label class="field"><span data-i18n="confirmPassword">Confirme a senha</span><input id="passwordConfirm" type="password" autocomplete="new-password" required></label>
             <label class="field"><span data-i18n="keyboard">Teclado</span>
-              <select id="keyboard"><option value="br">Português (Brasil)</option><option value="us">English (US)</option><option value="es">Español</option></select>
+              <select id="keyboard" data-tribo-picker="1" data-picker-title="Layout de teclado">
+                <option value="br">Português (Brasil · ABNT2)</option>
+                <option value="us">English (US)</option>
+                <option value="pt">Português (Portugal)</option>
+                <option value="es">Español (España)</option>
+                <option value="latam">Español (Latinoamérica)</option>
+                <option value="gb">English (UK)</option>
+                <option value="ca">Français / English (Canada)</option>
+                <option value="fr">Français (AZERTY)</option>
+                <option value="de">Deutsch (QWERTZ)</option>
+                <option value="it">Italiano</option>
+                <option value="nl">Nederlands</option>
+                <option value="be">Belgique / België</option>
+                <option value="ch">Schweiz / Suisse</option>
+                <option value="at">Deutsch (Österreich)</option>
+                <option value="pl">Polski</option>
+                <option value="ru">Русский (Russian)</option>
+                <option value="ua">Українська (Ukrainian)</option>
+                <option value="jp">日本語 (Japanese)</option>
+                <option value="kr">한국어 (Korean)</option>
+                <option value="se">Svenska</option>
+                <option value="no">Norsk</option>
+                <option value="dk">Dansk</option>
+                <option value="fi">Suomi</option>
+                <option value="is">Íslenska</option>
+                <option value="ie">English (Ireland)</option>
+                <option value="cz">Čeština</option>
+                <option value="sk">Slovenčina</option>
+                <option value="hu">Magyar</option>
+                <option value="ro">Română</option>
+                <option value="bg">Български</option>
+                <option value="gr">Ελληνικά (Greek)</option>
+                <option value="tr">Türkçe</option>
+                <option value="il">עברית (Hebrew)</option>
+                <option value="ara">العربية (Arabic)</option>
+                <option value="hr">Hrvatski</option>
+                <option value="si">Slovenščina</option>
+                <option value="rs">Српски (Serbian)</option>
+                <option value="lt">Lietuvių</option>
+                <option value="lv">Latviešu</option>
+                <option value="ee">Eesti</option>
+                <option value="by">Беларуская</option>
+                <option value="kz">Қазақша</option>
+                <option value="in">India</option>
+                <option value="th">ไทย (Thai)</option>
+                <option value="vn">Tiếng Việt</option>
+              </select>
             </label>
           </div>
           <p id="accessSummary" class="privacy-note" role="status"></p>
@@ -135,7 +181,7 @@
             <div class="form-grid">
               <label class="field"><span data-i18n="uidLabel">UID</span><input id="accountUid" type="number" min="1000" max="60000" value="1001" required></label>
               <label class="field"><span data-i18n="primaryGroup">Grupo principal</span><input id="primaryGroup" pattern="[a-z_][a-z0-9_-]*" required></label>
-              <label class="field"><span data-i18n="extraGroups">Grupos adicionais</span><input id="extraGroups" value="wheel, video, operator"></label>
+              <label class="field"><span data-i18n="extraGroups">Grupos adicionais</span><input id="extraGroups" value="wheel, video, operator, dialer, network, realtime, webcamd, podman, docker"></label>
               <label class="field"><span data-i18n="loginClass">Classe de login</span><input id="loginClass" value="default" pattern="[a-zA-Z0-9_-]+"></label>
               <label class="field"><span>Shell</span><select id="loginShell"><option>/bin/sh</option><option>/bin/csh</option><option>/bin/tcsh</option></select></label>
               <label class="field"><span data-i18n="homePath">Diretório pessoal</span><input id="homePath" required pattern="/home/[a-zA-Z0-9_-]+"></label>
@@ -279,6 +325,6 @@
   <div class="screen-footnote"><span class="lock-icon">⌑</span><span data-i18n="footerNote">O resumo completo será exibido antes de qualquer instalação.</span><span class="version">Tribo OS · 0.1 visual prototype</span></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <dialog id="monitorDialog"><tribo-monitor></tribo-monitor><button type="button" id="monitorClose" aria-label="Fechar / Close / Cerrar">×</button></dialog>
-<script type="module">import "/app/paje/js/components/TriboMonitor.js";const d=document.querySelector("#monitorDialog");document.querySelector("#monitorOpen").onclick=()=>{d.showModal();d.querySelector("tribo-monitor").refresh()};document.querySelector("#monitorClose").onclick=()=>d.close();</script>
+<script type="module">import "/paje-ui/js/tribo-framework.js";import "/app/paje/js/components/TriboMonitor.js";const d=document.querySelector("#monitorDialog");document.querySelector("#monitorOpen").onclick=()=>{d.showModal();d.querySelector("tribo-monitor").refresh()};document.querySelector("#monitorClose").onclick=()=>d.close();</script>
 </body>
 </html>

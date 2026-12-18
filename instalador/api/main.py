@@ -113,13 +113,13 @@ class Account(BaseModel):
     hostname: str = Field(min_length=1, max_length=63, pattern=r'^[a-zA-Z0-9][a-zA-Z0-9-]*$')
     uid: int | None = Field(default=None, ge=1000, le=60000)
     primary_group: str = ''
-    extra_groups: str = 'wheel,video,operator'
+    extra_groups: str = 'wheel,video,operator,dialer,network,realtime,webcamd,podman,docker'
     login_class: str = 'default'
     shell: str = '/bin/sh'
     home: str = ''
     mode: str = ''
     locked: bool = False
-    keyboard: Literal['br','us','es'] = 'us'
+    keyboard: str = Field(default='br', min_length=2, max_length=16, pattern=r'^[a-z]{2,3}(?:-[a-z0-9]{2,8})?$')
 
 class SetupAccount(Account):
     password: SecretStr = Field(min_length=8, max_length=128)
