@@ -274,6 +274,20 @@ def get_service(service_id: str) -> dict[str, Any]:
 def install_service(service_id: str, body: InstallReq | None = None) -> dict[str, Any]:
     if service_id not in CATALOG:
         raise HTTPException(404, "Serviço não encontrado.")
+    pw = (body.password if body else "").strip()
+    if not pw:
+        raise HTTPException(403, "Informe a senha de administrador (sudo) para instalar pacotes do sistema.")
+    account_file = Path("/etc/saci-session-user")
+    if account_file.is_file():
+        account = account_file.read_text(encoding="utf-8").strip()
+        try:
+            from partition_admin import verify_password
+            if not verify_password(account, pw):
+                raise HTTPException(403, "Senha de administrador incorreta.")
+        except HTTPException:
+            raise
+        except Exception as exc:
+            raise HTTPException(500, f"Erro ao verificar credenciais: {exc}")
     with _lock:
         cur = _jobs.get(service_id)
         if cur and cur.get("state") == "running":
