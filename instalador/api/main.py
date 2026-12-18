@@ -39,7 +39,6 @@ async def session_boundary(request, call_next):
     app_api = (
         path == '/api/volumes'
         or path.startswith('/api/apps/')
-        or path.startswith('/api/system/podman')
         or path.startswith('/api/paje/app-services')
     )
     origin_hdr = request.headers.get('origin')

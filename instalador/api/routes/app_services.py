@@ -26,63 +26,10 @@ APPS_DIR = Path("/usr/tribo/apps")
 SERVICES_DIR = Path("/usr/tribo/services")
 RC_DIR = Path("/usr/local/etc/rc.d")
 
-CATALOG: dict[str, dict[str, Any]] = {
-    "dbgate": {
-        "id": "dbgate",
-        "name": "Tribo DB (DbGate)",
-        "description": "Servidor web local DbGate para PostgreSQL, MySQL, MariaDB, SQLite, MongoDB e Redis.",
-        "port": 17966,
-        "url": "http://127.0.0.1:17966",
-        "packages": ["node22", "npm"],
-        "rc_name": "tribo_dbgate",
-        "check_path": "/usr/tribo/services/dbgate/node_modules/.bin/dbgate-serve",
-        "setup_cmd": (
-            "mkdir -p /usr/tribo/services/dbgate && "
-            "cd /usr/tribo/services/dbgate && "
-            "npm install --no-audit --no-fund dbgate-serve"
-        ),
-        "start_exec": "/usr/tribo/services/dbgate/node_modules/.bin/dbgate-serve --port 17966",
-    },
-    "snappymail": {
-        "id": "snappymail",
-        "name": "Tribo Mail (SnappyMail)",
-        "description": "Servidor web PHP local para o cliente de e-mail IMAP/SMTP SnappyMail.",
-        "port": 8086,
-        "url": "http://127.0.0.1:8086",
-        "packages": ["php83", "php83-curl", "php83-dom", "php83-mbstring", "php83-zlib", "php83-iconv", "php83-xml"],
-        "rc_name": "tribo_snappymail",
-        "check_path": "/usr/tribo/services/snappymail/index.php",
-        "setup_cmd": (
-            "mkdir -p /usr/tribo/services/snappymail && "
-            "cd /usr/tribo/services/snappymail && "
-            "if [ ! -f index.php ]; then "
-            "fetch -o /tmp/snappymail.tar.gz https://snappymail.eu/repository/latest.tar.gz && "
-            "tar -xzf /tmp/snappymail.tar.gz -C /usr/tribo/services/snappymail && "
-            "rm -f /tmp/snappymail.tar.gz; fi"
-        ),
-        "start_exec": "/usr/local/bin/php -S 127.0.0.1:8086 -t /usr/tribo/services/snappymail",
-    },
-    "podman": {
-        "id": "podman",
-        "name": "Tribo Podman",
-        "description": "Runtime de containers sem daemon (Podman + compatibilidade Linux no FreeBSD).",
-        "port": 0,
-        "url": "",
-        "packages": ["podman-suite"],
-        "rc_name": "linux",
-        "check_bin": "podman",
-        "setup_cmd": (
-            "sysrc linux_enable=YES >/dev/null 2>&1 || true; "
-            "service linux start >/dev/null 2>&1 || true; "
-            "kldload fdescfs linprocfs linsysfs >/dev/null 2>&1 || true; "
-            "mkdir -p /compat/linux/proc /compat/linux/sys /compat/linux/dev/shm; "
-            "mount -t linprocfs linprocfs /compat/linux/proc 2>/dev/null || true; "
-            "mount -t linsysfs linsysfs /compat/linux/sys 2>/dev/null || true; "
-            "mount -t fdescfs fdescfs /dev/fd 2>/dev/null || true"
-        ),
-        "start_exec": "",
-    },
-}
+# O sistema operacional não mantém catálogo fixo de aplicativos.
+# Cada aplicativo em /usr/tribo/apps/<app-id>/ declara suas próprias dependências
+# e serviço de boot em servico.json (ou tribo.json["servico"]).
+CATALOG: dict[str, dict[str, Any]] = {}
 
 _jobs: dict[str, dict[str, Any]] = {}
 _lock = threading.Lock()
