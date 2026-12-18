@@ -228,7 +228,7 @@ async def dispatch_worker(ident: str, path: str, request: Request):
     if account_module(ident) and not remote_write and not remote_read and (not request.client or request.client.host != '127.0.0.1' or request.url.hostname != '127.0.0.1'):
         raise HTTPException(403)
     if account_module(ident) and not remote_write and request.method not in ('GET','HEAD'):
-        if request.headers.get('origin') != request.app.state.media_origin or request.headers.get('content-type','').split(';')[0] != 'application/json':
+        if request.headers.get('origin') not in (request.app.state.media_origin, str(request.base_url).rstrip('/')) or request.headers.get('content-type','').split(';')[0] != 'application/json':
             raise HTTPException(403)
     root = registry_entry(ident)
     parts = []
