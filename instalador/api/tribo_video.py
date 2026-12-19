@@ -5,6 +5,12 @@ import re
 import shutil
 import subprocess
 import sys
+from tempfile import NamedTemporaryFile
+
+VIDEO_PROFILE = Path('/etc/tribo-video.json')
+NVIDIA_TRIAL = Path('/var/db/tribo-nvidia-trial.json')
+QUARANTINE = Path('/var/db/tribo-xorg-quarantine')
+PCI_KEYS = ('slot', 'vendor', 'device')
 
 VENDORS = {'8086':('i915kms',), '1002':('amdgpu','radeonkms'), '10de':('nvidia-modeset',)}
 VIRTUAL = {('15ad','0405'): 'vmware', ('1b36','0100'):'qxl'}
@@ -72,13 +78,11 @@ def install(root, media):
         card['ready'] = False
         print('Vídeo:',card['slot'],card['vendor'],card['device'],driver,flush=True)
         try:
-            if driver=='firmware':
+            if driver in ('firmware', 'nvidia-modeset'):
                 continue
             if kernel != manifest['kernel']:
                 raise RuntimeError('ABI '+kernel)
-            if driver=='nvidia-modeset':
-                package('nvidia-driver')
-            elif driver in ('qxl','vmware'):
+            if driver in ('qxl','vmware'):
                 package('xf86-video-'+driver)
             else:
                 package('drm-612-kmod')
@@ -91,28 +95,121 @@ def install(root, media):
     (root/'etc/tribo-video.json').write_text(json.dumps(cards,indent=2)+'\n')
 
 
-def activate():
+def present_cards():
+    return list(devices(subprocess.check_output(['/usr/sbin/pciconf', '-l'], text=True, timeout=5), {}))
+
+
+def same_card(left, right):
+    return all(left.get(key) == right.get(key) for key in PCI_KEYS)
+
+
+def nvidia_target(cards, *, ready=False):
+    present = present_cards()
+    matches = [card for card in cards if card['driver'] == 'nvidia-modeset'
+               and (not ready or card.get('ready')) and any(same_card(card, gpu) for gpu in present)]
+    if len(matches) != 1:
+        raise ValueError('A ativação requer uma única placa NVIDIA compatível identificada pelo PCI.')
+    return matches[0]
+
+
+def write_atomic(path, data, mode=0o600):
+    with NamedTemporaryFile('w', dir=path.parent, delete=False) as temp:
+        temporary = Path(temp.name)
+        try:
+            temp.write(data)
+            temp.flush()
+            temporary.chmod(mode)
+            temporary.replace(path)
+        finally:
+            temporary.unlink(missing_ok=True)
+
+
+def stage_nvidia():
+    card = nvidia_target(json.loads(VIDEO_PROFILE.read_text()))
+    write_atomic(NVIDIA_TRIAL, json.dumps({key: card[key] for key in PCI_KEYS}) + '\n')
+
+
+def activate_nvidia_trial():
+    claimed = NVIDIA_TRIAL.with_suffix('.started')
+    NVIDIA_TRIAL.replace(claimed)
+    try:
+        target = json.loads(claimed.read_text())
+    finally:
+        claimed.unlink(missing_ok=True)
+    cards = json.loads(VIDEO_PROFILE.read_text())
+    card = nvidia_target(cards)
+    if not same_card(card, target):
+        raise ValueError('A placa NVIDIA mudou desde a instalação do pacote.')
+    card['ready'] = True
+    write_atomic(VIDEO_PROFILE, json.dumps(cards, indent=2) + '\n', 0o644)
+    if QUARANTINE.exists():
+        write_atomic(QUARANTINE, ''.join(mode + '\n' for mode in QUARANTINE.read_text().splitlines() if mode != 'nvidia'))
+    activate('nvidia')
+
+
+def nvidia_xorg_config():
+    card = nvidia_target(json.loads(VIDEO_PROFILE.read_text()), ready=True)
+    address = re.search(r'@pci(\d+):(\d+):(\d+):(\d+):$', card['slot'])
+    if address is None:
+        raise ValueError('Endereço PCI NVIDIA inválido.')
+    domain, bus, device, function = map(int, address.groups())
+    bus_id = f'{bus}@{domain}' if domain else str(bus)
+    print(f'''Section "ServerFlags"
+    Option "AutoAddGPU" "false"
+    Option "AutoBindGPU" "false"
+EndSection
+Section "Device"
+    Identifier "TriboNVIDIA"
+    Driver "nvidia"
+    BusID "PCI:{bus_id}:{device}:{function}"
+EndSection
+Section "Screen"
+    Identifier "TriboScreen"
+    Device "TriboNVIDIA"
+EndSection''')
+
+
+def activate(preferred=None):
     if subprocess.run(['/bin/kenv','-q','tribo_video_basic'],stdout=subprocess.DEVNULL).returncode==0:
         return
-    cards = json.loads(Path('/etc/tribo-video.json').read_text())
+    cards = json.loads(VIDEO_PROFILE.read_text())
+    try:
+        blocked = set(QUARANTINE.read_text().splitlines())
+    except FileNotFoundError:
+        blocked = set()
+    allowed = {'kms', 'nvidia', 'vmware', 'qxl'} - blocked
+    if preferred is not None:
+        allowed.intersection_update({preferred})
+    else:
+        try:
+            last_good = Path('/var/db/tribo-xorg-last-good').read_text().strip()
+        except FileNotFoundError:
+            last_good = ''
+        if last_good == 'nvidia':
+            allowed.intersection_update({'nvidia'})
+        else:
+            allowed.discard('nvidia')
     # Recheck PCI addresses on each boot, including disks moved to another computer.
-    report = subprocess.check_output(['/usr/sbin/pciconf','-l'],text=True)
-    present = list(devices(report,{}))
+    present = present_cards()
+    ready_modes = set()
     for card in cards:
-        if not card['ready'] or not any(all(card[k]==p[k] for k in ('slot','vendor','device')) for p in present):
+        if not card['ready'] or not any(same_card(card, gpu) for gpu in present):
             continue
         driver = card['driver']
-        if driver not in VENDORS.get(card['vendor'],()):
-            if VIRTUAL.get((card['vendor'],card['device'])) != driver:
-                print('Driver incompatível:',driver,file=sys.stderr)
+        mode = 'nvidia' if driver == 'nvidia-modeset' else driver if driver in ('qxl','vmware') else 'kms'
+        if mode not in allowed:
             continue
+        if driver not in VENDORS.get(card['vendor'],()) and VIRTUAL.get((card['vendor'],card['device'])) != driver:
+            print('Driver incompatível:',driver,file=sys.stderr)
+            continue
+        ready_modes.add(mode)
         if driver in ('amdgpu','radeonkms','i915kms','nvidia-modeset'):
-            subprocess.run(['/sbin/kldload','-n',driver],timeout=25)
-    if Path('/dev/dri/card0').exists():
+            subprocess.run(['/sbin/kldload','-n',driver], stdout=sys.stderr, timeout=25)
+    if 'kms' in ready_modes and Path('/dev/dri/card0').exists():
         print('kms')
-    elif Path('/dev/nvidia0').exists():
+    elif 'nvidia' in ready_modes and Path('/dev/nvidia0').exists():
         print('nvidia')
-    elif len(cards)==1 and cards[0]['ready'] and any(
+    elif len(cards)==1 and cards[0]['ready'] and cards[0]['driver'] in allowed and any(
             v['driver']==cards[0]['driver'] and v['driver'] in ('vmware','qxl')
             and v['slot']==cards[0]['slot'] for v in present):
         print(cards[0]['driver'])
@@ -120,6 +217,10 @@ def activate():
 
 if __name__=='__main__':
     if sys.argv[1]=='activate':
-        activate()
+        activate(*sys.argv[2:])
+    elif sys.argv[1]=='nvidia-trial':
+        activate_nvidia_trial()
+    elif sys.argv[1]=='nvidia-xorg':
+        nvidia_xorg_config()
     else:
         install(Path(sys.argv[1]),Path(sys.argv[2]))

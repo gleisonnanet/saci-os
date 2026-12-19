@@ -102,29 +102,33 @@ async def start(instance, root, ident):
     parent, child = socket.socketpair()
     try:
         opts = {}
+        workspace_module = account_module(ident)
         if os.geteuid() == 0:
             user = pwd.getpwnam('nobody')
-            if account_module(ident):
+            if workspace_module:
                 # Linked development code comes from the host-controlled read-only mount.
-                trusted = Path(__file__).with_name('saci_files')
-                inputs = ['paje.json','requirements.txt','servidor/arquivos.py']
                 import webapps
                 linked = (root == webapps.SHARE/'app'/ident
                           and root.resolve() == root
                           and os.path.ismount(webapps.SHARE)
                           and os.statvfs(webapps.SHARE).f_flag & os.ST_RDONLY)
-                if not linked and not all((root/name).is_file() and (root/name).read_bytes()==(trusted/name).read_bytes() for name in inputs):
-                    raise ValueError('O módulo de arquivos diverge da implementação da edição.')
+                if not linked:
+                    receipt = root / '.origem-git.json'
+                    origin = registry.validate(json.loads(receipt.read_text()))
+                    if (root.parent != webapps.INSTALLED.resolve() or not root.name.startswith('.versao-')
+                            or any(p.stat().st_uid != 0 or p.stat().st_mode & 0o022 for p in (root, receipt))
+                            or origin['id'] != registry.POLICY['owners'][registry.POLICY['account_service']]
+                            or origin['publicador'] != 'tribo-os' or origin.get('repositorio') != 'tribo-os/saci'):
+                        raise ValueError('Origem não autorizada para o módulo de arquivos.')
                 account = Path('/etc/saci-session-user').read_text().strip()
                 user = pwd.getpwnam(account)
                 if user.pw_uid < 1000 or user.pw_uid == 65534:
                     raise ValueError('Conta de desktop inválida.')
-                if not linked:
-                    root = trusted
             opts.update(user=user.pw_uid, group=user.pw_gid, extra_groups=[])
         instance.proc = await asyncio.create_subprocess_exec(
             sys.executable, '-I', '-B', str(Path(__file__).with_name('domain_worker.py')),
-            str(child.fileno()), str(root), pass_fds=(child.fileno(),), **opts,
+            str(child.fileno()), str(root), *(['workspace'] if workspace_module else []),
+            pass_fds=(child.fileno(),), **opts,
             env={'PATH':'/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin', 'LANG':'C.UTF-8'})
         instance.reader, instance.writer = await asyncio.open_connection(sock=parent, limit=2*LIMIT)
         ready = json.loads(await instance.reader.readline())

@@ -3,6 +3,7 @@ import tribo_registry as registry
 import subprocess
 import hashlib
 import logging
+import socket
 import time
 from urllib.error import HTTPError, URLError
 from urllib.request import Request
@@ -43,17 +44,19 @@ def registry_revision():
 
 
 def open_url(url):
-    for attempt in range(3):
+    # An early request can race the first DHCP lease and DNS update.
+    for attempt, delay in enumerate((1, 3, 6, 0)):
         try:
             return urlopen(url, timeout=20)
         except HTTPError as error:
-            if error.code not in (429, 500, 502, 503, 504) or attempt==2:
+            if error.code not in (429, 500, 502, 503, 504) or attempt >= 2:
                 raise
             error.close()
-        except (TimeoutError, URLError):
-            if attempt==2:
+        except (TimeoutError, URLError) as error:
+            dns = isinstance(getattr(error, 'reason', None), socket.gaierror)
+            if not delay or (attempt >= 2 and not dns):
                 raise
-        time.sleep(0.5 * 2**attempt)
+        time.sleep(delay)
 
 
 def open_source(path, revision=None):
@@ -156,6 +159,8 @@ def refresh(root):
                 item.update({k:app[k] for k in ('id','uuid','tipo','servicos','dependencias','permissoes','entrada','modulo')})
                 if app.get('icone') == 'icon.svg':
                     item['icone']='icon.svg'
+                if 'protegido' in app:
+                    item['protegido']=app['protegido']
                 if 'mimeTypes' in app:
                     item['mimeTypes']=app['mimeTypes']
                 registry.validate(item)
@@ -213,7 +218,7 @@ def unpack(ident, entry, dest):
                 raise ValueError('Destino incompatível')
             # O catálogo assinado do servidor é a fonte da verdade para metadados
             changed=False
-            for k in ('versao','tipo','entrada','modulo','servicos','dependencias','permissoes'):
+            for k in ('versao','tipo','entrada','modulo','servicos','dependencias','permissoes','protegido'):
                 if k in entry and manifest.get(k)!=entry[k]:
                     manifest[k]=entry[k]
                     changed=True

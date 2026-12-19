@@ -1,202 +1,115 @@
-"""Instala aplicativos atualizados direto do GitHub conforme os perfis escolhidos no instalador."""
+"""Verify essential packages before formatting and install selected apps on disk."""
 from __future__ import annotations
 
-import hashlib
 import json
 import shutil
-import stat
-import subprocess
+import socket
+import ssl
 import sys
-import tempfile
-import urllib.request
-import zipfile
-from pathlib import Path, PurePosixPath
+from pathlib import Path
+from tempfile import mkdtemp
+from urllib.error import HTTPError, URLError
 
-CATALOG_SOURCE = Path('/usr/local/share/saci-installer/catalog-source.json')
-EXCLUDED_IDS = {
-    'tribo-os--0994a33d769446219139ab86a46902b2',  # Tupã (obsoleto)
-    'tribo-os--41abbdce7d3d41998fb20832fb757ef0',  # Pausa (obsoleto)
-}
+import git_catalog
+import tribo_registry as registry
 
-# Mapeamento de perfis do instalador -> palavras-chave de categoria/nome/repositório do catálogo GitHub
-PROFILE_MATCHERS: dict[str, tuple[str, ...]] = {
-    'desktop': ('utilit', 'internet', 'notas', 'caderno', 'snappymail', 'mail', 'keep', 'chat', 'suporte', 'texto'),
-    'design': ('design', 'gráf', 'graf', 'vetor', 'vector', 'photo', 'inkscape', 'svgedit', 'drawio', 'stencil', 'material', 'figcraft', 'designcraft'),
+PROFILE_MATCHERS = {
+    'desktop': ('utilit', 'internet', 'notas', 'caderno', 'mail', 'keep', 'chat', 'suporte', 'texto'),
+    'design': ('design', 'gráf', 'graf', 'vetor', 'vector', 'photo', 'inkscape', 'svgedit', 'drawio', 'stencil'),
     'video': ('vídeo', 'video', 'multim', 'editor', 'media', 'cinema'),
-    'audio': ('áudio', 'audio', 'música', 'musica', 'som', 'sound', 'beethoven', 'estúdio', 'estudio'),
+    'audio': ('áudio', 'audio', 'música', 'musica', 'som', 'beethoven', 'soundcraft'),
     'office': ('escrit', 'office', 'doc', 'wordcraft', 'gridcraft', 'deckcraft', 'pdfcraft', 'planilha'),
-    'dev': ('desenvolv', 'dev', 'code', 'podman', 'dbgate', 'ide', 'git', 'pascal', 'logs', 'jurupari', 'boitata'),
-    'cad': ('3d', 'cad', 'engenh', 'solidcraft', 'lightcraft', 'cadcraft', 'model'),
+    'dev': ('desenvolv', 'dev', 'code', 'podman', 'dbgate', 'ide', 'git', 'pascal', 'logs'),
+    'cad': ('3d', 'cad', 'engenh', 'solidcraft', 'lightcraft', 'model'),
     'gaming': ('game', 'gaming', 'jogo', 'entreten', 'emul'),
 }
+OBSOLETE = {'tribo-os--0994a33d769446219139ab86a46902b2', 'tribo-os--41abbdce7d3d41998fb20832fb757ef0'}
 
 
-def _download_raw(repo: str, ref: str, relpath: str, timeout: int = 45) -> bytes:
-    url = f'https://raw.githubusercontent.com/{repo}/{ref}/{relpath}'
-    req = urllib.request.Request(url, headers={'Cache-Control': 'no-cache', 'User-Agent': 'TriboOS-Installer/1.0'})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return resp.read()
+def prepare(root: Path, plan: dict) -> None:
+    profiles = set((plan.get('welcome') or {}).get('app_profiles', ()))
+    tokens = [token for profile in profiles for token in PROFILE_MATCHERS.get(profile, ())]
+    print('Verificando o catálogo assinado do GitHub', flush=True)
+    git_catalog.refresh(root)
+    entries = git_catalog.entries(root)
+    by_id = {item.get('id'): (mount, item) for mount, item in entries.items()}
+    providers = {service: mount for mount, app in entries.items() for service in app.get('servicos', ())}
+    driver_mounts = {mount for mount, app in entries.items()
+                     if app.get('categoria', '').casefold() in {'driver', 'drivers'}}
+    installed = set()
 
-
-def _matches_profiles(app: dict, profiles: list[str]) -> bool:
-    hay = ' '.join([
-        str(app.get('nome', '')),
-        str(app.get('categoria', '')),
-        str(app.get('descricao', '')),
-        str(app.get('repositorio', '')),
-    ]).lower()
-    for prof in profiles:
-        tokens = PROFILE_MATCHERS.get(prof, ())
-        if any(tok in hay for tok in tokens):
-            return True
-    return False
-
-
-def main() -> int:
-    if len(sys.argv) < 2:
-        return 0
-    target = Path(sys.argv[1])
-    setup_file = target / 'etc/saci-setup.json'
-    if not setup_file.is_file():
-        return 0
-
-    try:
-        plan = json.loads(setup_file.read_text(encoding='utf-8'))
-    except Exception:
-        return 0
-
-    profiles = list((plan.get('welcome') or {}).get('app_profiles') or [])
-    if not profiles:
-        print('Nenhum perfil extra de aplicativos selecionado; apenas apps essenciais instalados.')
-        return 0
-
-    if not CATALOG_SOURCE.is_file():
-        print('Aviso: catalog-source.json ausente; instalação online adiada para a Loja.')
-        return 0
-
-    apps_dir = target / 'usr/tribo/apps'
-    apps_dir.mkdir(parents=True, exist_ok=True)
-    cat_file = apps_dir / '.catalogo-git.json'
-    indexed = {}
-    if cat_file.is_file():
+    def install(mount, visiting=frozenset()):
+        if mount in driver_mounts:
+            raise ValueError('Pacote fora dos perfis da instalação: ' + entries[mount]['nome'])
+        if mount in installed:
+            return
+        if mount in visiting:
+            raise ValueError('Dependência circular em ' + mount)
+        app = entries[mount]
+        for dep in app.get('dependencias', ()):
+            if dep not in providers:
+                raise ValueError('Dependência indisponível: ' + dep)
+            install(providers[dep], visiting | {mount})
+        registry.check_dependencies(root, app)
+        print(f"  {app['nome']} {app['versao']} · baixando e verificando", flush=True)
+        destination = Path(mkdtemp(prefix='.versao-', dir=root))
         try:
-            indexed = json.loads(cat_file.read_text(encoding='utf-8'))
-        except Exception:
-            indexed = {}
+            git_catalog.unpack(mount, app, destination)
+            destination.chmod(0o755)
+            for member in destination.rglob('*'):
+                member.chmod(0o755 if member.is_dir() else 0o644)
+            (root / mount).symlink_to(destination.name)
+        except BaseException:
+            shutil.rmtree(destination)
+            raise
+        installed.add(mount)
 
-    source_cfg = json.loads(CATALOG_SOURCE.read_text(encoding='utf-8'))
-    reg_repo = source_cfg['repository']
-    key_sha256 = source_cfg.get('key_sha256', '')
-
-    print(f'Buscando última versão dos aplicativos no GitHub para os perfis: {", ".join(profiles)}...')
-    try:
-        pub_data = json.loads(_download_raw(reg_repo, 'main', 'publicadores.json', timeout=20))
-    except Exception as exc:
-        print(f'Sem conexão com o GitHub ({exc}) — os aplicativos podem ser instalados depois pela Loja.')
-        return 0
-
-    sys.path.insert(0, '/usr/local/share/saci-installer')
-    try:
-        import tribo_registry as registry
-    except Exception as exc:
-        print(f'Aviso: tribo_registry indisponível ({exc}).')
-        return 0
-
-    installed_count = 0
-    for record in pub_data.get('publicadores', []):
-        owner = record['github'].lower()
-        cat_repo = record['catalogo']
-        if owner == reg_repo.split('/')[0] and key_sha256:
-            if hashlib.sha256(record['chave_publica'].encode()).hexdigest() != key_sha256:
-                print('Aviso: chave pública divergente em publicadores.json; pulando.')
+    print('Baixando os aplicativos essenciais do GitHub', flush=True)
+    for ident in registry.POLICY['essenciais']:
+        if ident not in by_id:
+            raise ValueError('Aplicativo essencial ausente do catálogo: ' + ident)
+        mount, app = by_id[ident]
+        if app.get('publicador') != 'tribo-os':
+            raise ValueError('Publicador não autorizado para aplicativo essencial')
+        install(mount)
+    if profiles:
+        print('Baixando os aplicativos dos perfis selecionados do GitHub', flush=True)
+        for mount, app in entries.items():
+            if mount in installed or mount in driver_mounts or app.get('tipo') != 'web' or app.get('id') in OBSOLETE:
                 continue
-        release = record.get('commit', 'main')
-        try:
-            manifest = _download_raw(cat_repo, release, 'aplicativos.json', timeout=25)
-            signature = _download_raw(cat_repo, release, 'aplicativos.sig', timeout=25)
-        except Exception as exc:
-            print(f'Aviso: falha ao baixar catálogo {cat_repo} ({exc}).')
-            continue
-
-        with tempfile.TemporaryDirectory() as tmp:
-            key = Path(tmp) / 'key.pem'
-            sig = Path(tmp) / 'catalog.sig'
-            key.write_text(record['chave_publica'])
-            sig.write_bytes(signature)
-            res = subprocess.run(
-                ['openssl', 'dgst', '-sha256', '-verify', str(key), '-signature', str(sig)],
-                input=manifest, capture_output=True, timeout=15,
-            )
-            if res.returncode:
-                print(f'Aviso: assinatura inválida em {cat_repo}; pulando.')
+            label = ' '.join(app.get(field, '') for field in ('nome', 'categoria', 'repositorio')).lower()
+            if profiles != PROFILE_MATCHERS.keys() and not any(token in label for token in tokens):
                 continue
-
-        catalog = json.loads(manifest)
-        for app in catalog.get('apps', []):
-            if app.get('tipo') == 'sistema' or app.get('id') in EXCLUDED_IDS:
-                continue
-            if not _matches_profiles(app, profiles):
-                continue
-            fields = ('nome', 'categoria', 'descricao', 'versao', 'licenca', 'sha256')
-            item = {k: app[k] for k in fields}
-            item.update(publicador=owner, repositorio=app['repositorio'], commit=app['commit'])
-            item.update({k: app[k] for k in ('id', 'uuid', 'tipo', 'servicos', 'dependencias', 'permissoes', 'entrada', 'modulo')})
-            if app.get('icone') == 'icon.svg':
-                item['icone'] = 'icon.svg'
-            if 'mimeTypes' in app:
-                item['mimeTypes'] = app['mimeTypes']
             try:
-                registry.validate(item)
-                mount = registry.mount_name(item)
-            except Exception:
-                continue
-            if mount in indexed:
-                continue
+                install(mount)
+            except Exception as error:
+                raise ValueError(f"Falha ao preparar {app['nome']}: {error}") from error
+    (root / '.catalogo-git.json').chmod(0o644)
+    print(f'{len(installed)} aplicativo(s) verificado(s) para a instalação.', flush=True)
 
-            zip_name = f"{item['id']}-{item['sha256']}.zip"
-            print(f"  ↓ Baixando {item['nome']} ({item['versao']}) do GitHub...")
-            try:
-                raw_zip = _download_raw(item['repositorio'], item['commit'], f'pacotes/{zip_name}', timeout=90)
-                if hashlib.sha256(raw_zip).hexdigest() != item['sha256']:
-                    print(f"  ! SHA-256 divergente em {item['nome']}; pulando.")
-                    continue
-                ver_dir_name = f".versao-{mount}-{item['sha256'][:12]}"
-                dest = apps_dir / ver_dir_name
-                if dest.exists():
-                    shutil.rmtree(dest)
-                dest.mkdir(mode=0o755)
-                with tempfile.NamedTemporaryFile(suffix='.zip') as zf_tmp:
-                    zf_tmp.write(raw_zip)
-                    zf_tmp.flush()
-                    with zipfile.ZipFile(zf_tmp.name) as archive:
-                        for info in archive.infolist():
-                            rel = PurePosixPath(info.filename)
-                            if rel.is_absolute() or not rel.parts or any(p.startswith('.') for p in rel.parts) or stat.S_ISLNK(info.external_attr >> 16):
-                                raise ValueError(f'Caminho inválido: {info.filename}')
-                            out_path = dest / rel
-                            if info.is_dir():
-                                out_path.mkdir(parents=True, exist_ok=True)
-                            else:
-                                out_path.parent.mkdir(parents=True, exist_ok=True)
-                                with archive.open(info) as inp, out_path.open('wb') as out:
-                                    shutil.copyfileobj(inp, out)
-                (dest / '.origem-git.json').write_text(json.dumps(item, ensure_ascii=False))
-                for p in dest.rglob('*'):
-                    p.chmod(0o755 if p.is_dir() else 0o644)
-                link = apps_dir / mount
-                if link.is_symlink() or link.exists():
-                    link.unlink()
-                link.symlink_to(ver_dir_name)
-                indexed[mount] = item
-                installed_count += 1
-            except Exception as exc:
-                print(f"  ! Falha ao instalar {item['nome']} ({exc}); disponível na Loja depois.")
 
-    cat_file.write_text(json.dumps(indexed, ensure_ascii=False))
-    cat_file.chmod(0o644)
-    print(f'Instalação online via GitHub concluída: {installed_count} aplicativo(s) adicionado(s).')
-    return 0
+def preparation_error(error: Exception) -> str:
+    source = error.__cause__ or error
+    if isinstance(source, HTTPError):
+        return 'github'
+    reason = source.reason if isinstance(source, URLError) else source
+    if isinstance(reason, socket.gaierror):
+        return 'dns'
+    if isinstance(reason, ssl.SSLCertVerificationError):
+        return 'certificate'
+    if isinstance(source, (URLError, TimeoutError, ConnectionError)):
+        return 'connection'
+    return 'packages'
 
 
 if __name__ == '__main__':
-    raise SystemExit(main())
+    try:
+        plan = json.load(sys.stdin)
+        prepare(Path(sys.argv[1]), plan)
+    except Exception as error:
+        print(f'Falha ao preparar os aplicativos do GitHub antes de alterar o disco: {error}', file=sys.stderr)
+        print(f'TRIBO_PREPARE_ERROR={preparation_error(error)}', file=sys.stderr)
+        raise SystemExit(12)
+    finally:
+        if sys.stdin.seekable():
+            sys.stdin.seek(0)

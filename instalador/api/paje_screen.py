@@ -301,13 +301,14 @@ def activate_video_driver(request: Request, body: DriverAuthPayload):
         if not verify_password(account, body.senha.get_secret_value()):
             raise HTTPException(403, "Senha de administrador incorreta.")
         set_firmware_limit("auto")
-        Path("/var/db/tribo-video-attempt").unlink(missing_ok=True)
+        for name in ("tribo-video-attempt", "tribo-xorg-quarantine", "tribo-xorg-safe-reboot"):
+            Path("/var/db", name).unlink(missing_ok=True)
         script = Path(__file__).with_name("tribo_video.py")
         if script.is_file():
             res = subprocess.run(["/usr/local/bin/python3.12", str(script), "activate"],
                                  capture_output=True, text=True, timeout=30)
             if res.stdout.strip() in ("kms", "nvidia"):
-                Path("/var/run/tribo-switch-request").write_text("driver\n")
+                Path("/var/run/tribo-switch-request").write_text(f"driver:{res.stdout.strip()}\n")
                 subprocess.Popen(["/usr/bin/pkill", "-TERM", "-x", "Xorg"])
                 return {"ok": True, "driver": res.stdout.strip(), "recarregando": True}
         return {"ok": True, "driver": "auto", "recarregando": False}

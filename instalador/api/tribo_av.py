@@ -20,6 +20,7 @@ verified = Path('/var/db/tribo-video-confirmed.json')
 boot = Path(os.environ.get('TRIBO_BOOT_DIR', '/nonexistent')) / 'av-test'
 seconds = 20
 log = logging.getLogger('tribo.hardware')
+recovery = Path(__file__).with_name('tribo-xorg-recovery.sh')
 
 
 def write(path, value):
@@ -52,14 +53,17 @@ def signature(screens):
 
 
 def fallback(reason):
-    # The next boot skips activation while the persistent attempt file exists.
-    # Never reboot from the fallback path, even if the display remains absent.
-    if not attempt.exists() or not boot.exists():
+    if not attempt.exists():
         return
-    boot.unlink()
+    try:
+        mode = (boot.parent / 'x-mode').read_text().strip()
+        boot.unlink()
+    except FileNotFoundError:
+        return
     write(attempt, {'reason':reason})
-    log.error('Tribo: %s. Retornando ao vídeo básico.', reason)
-    subprocess.run(['/sbin/shutdown','-r','now'],check=True)
+    log.error('Tribo: %s. Restaurando o vídeo anterior.', reason)
+    subprocess.run(['/bin/sh', '-c', '. "$1"; tribo_video_quarantine "$2"; tribo_video_reboot_once "$2"',
+                    'tribo-video', str(recovery), mode])
 
 
 def watch():
@@ -74,6 +78,7 @@ def watch():
         elif time.monotonic()-start > 65:
             try:
                 if screen.active_ports(screen.topology()):
+                    finish()
                     return
             except (OSError, RuntimeError, ValueError, subprocess.SubprocessError):
                 pass
@@ -89,7 +94,13 @@ def local(request):
 
 
 def finish():
-    boot.unlink(missing_ok=True)
+    try:
+        mode = (boot.parent / 'x-mode').read_text().strip()
+        boot.unlink()
+    except FileNotFoundError:
+        return
+    subprocess.run(['/bin/sh', '-c', '. "$1"; tribo_video_remember "$2"',
+                    'tribo-video', str(recovery), mode], check=True)
     attempt.unlink(missing_ok=True)
 
 
@@ -183,6 +194,8 @@ def retry(request: Request):
     if not attempt.exists() or boot.exists():
         raise HTTPException(409)
     attempt.unlink()
+    for name in ('tribo-xorg-quarantine', 'tribo-xorg-safe-reboot'):
+        (attempt.parent / name).unlink(missing_ok=True)
     return {'stage':'next-boot'}
 
 

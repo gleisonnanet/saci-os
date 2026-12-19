@@ -21,5 +21,13 @@
     "text.editor": "tribo-os--745f573323af47c3b08c627032592b34",
     "development.code": "tribo-os--d433d4a086a6484da28c165dc90c0586"
   },
-  "account_service": "workspace.files"
+  "account_service": "workspace.files",
+  "essenciais": [
+    "tribo-os--7a3c9e12b4f05d81a2c6e8f0914b3d22",
+    "tribo-os--1d896a7847da4ce6a3f21f912ba36992",
+    "tribo-os--8e6f7fc32da7419b9ee162a591b4b1b6",
+    "tribo-os--8eba6dd7f1bd48818b8fdc5072cee5aa",
+    "tribo-os--2dcf40fce3594620abee5b001143aa4a",
+    "tribo-os--46e84829dab14474aef30cfd8e479756"
+  ]
 }

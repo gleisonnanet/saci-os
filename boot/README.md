@@ -22,8 +22,7 @@ Substitua mantendo os nomes; a ISO copia esses arquivos para
 Menu: Enter inicia, F1/D alterna o diagnóstico quando a sequência
 de tecla é reconhecida pelo firmware (D sempre disponível), Esc abre o
 console nativo e as opções de recuperação permanecem disponíveis.
-Digite `menu` no prompt para retornar ao menu. O indicador do loader
-acompanha eventos reais de carregamento do kernel e dos módulos.
+Digite `menu` no prompt para retornar ao menu.
 O splash nativo é estático; depois que o Xorg está disponível, o vídeo H.264 em loop mantém a imagem enquanto dez segmentos animam a atividade. A reprodução é redimensionada à saída real e a imagem estática continua disponível como fallback. O indicador de atividade
 vai e volta, e os marcos reais são: interface gráfica, API respondendo,
 navegador iniciado e primeiro quadro do desktop/instalador. F1 ou Esc
@@ -79,8 +78,9 @@ textual e nenhuma miniatura é desenhada.
 A configuração padrão da VM usa firmware UEFI; a opção BIOS de compatibilidade
 continua disponível por `TRIBO_FIRMWARE=BIOS`. No boot automático silencioso,
 o arquivo de configuração de rc captura a saída dos serviços em
-`/tmp/tribo-rc.log`. O menu de diagnóstico desativa esse comportamento, e o
-splash X11 disponibiliza o log com F1. Se o armazenamento temporário não
-estiver acessível, a saída continua no console. O loader e o kernel nativos
+`/tmp/tribo-rc.log`, incluindo a saída do DHCP quando ele é iniciado durante o
+boot. O menu de diagnóstico habilita a saída no console, e o splash X11
+disponibiliza os logs com F1 ou Esc. Na mídia, o DHCP escreve a configuração de
+DNS na área gravável que atende `/etc/resolv.conf`. O loader e o kernel nativos
 continuam intactos. A identidade do instalador utiliza `web/tribo-mark.svg`, que
 pode ser substituída independentemente dos ícones dos aplicativos.

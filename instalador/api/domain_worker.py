@@ -52,7 +52,7 @@ def load():
     if not isinstance(router,APIRouter):
         raise TypeError('O módulo precisa exportar um APIRouter.')
     app=FastAPI(docs_url=None,redoc_url=None,openapi_url=None)
-    if root.resolve() == Path(__file__).with_name("saci_files").resolve():
+    if sys.argv[3:] == ['workspace']:
         from servidor.seletor import picker
         from servidor.etiquetas import router as etiquetas
         from servidor.miniaturas import router as miniaturas

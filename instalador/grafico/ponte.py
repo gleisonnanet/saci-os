@@ -1,6 +1,7 @@
 """Ponte local da conta gráfica. Cada conexão possui um único grupo de processos."""
 import asyncio
 import configparser
+import json
 import sqlite3
 from contextlib import closing
 import re
@@ -19,11 +20,12 @@ import socket
 import tempfile
 
 from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 import uvicorn
 
 ROOT = Path(__file__).resolve().parent
+TERMINAL_ID = 'tribo-os--46e84829dab14474aef30cfd8e479756'
 PROGRAMS = {'firefox': '/usr/local/lib/firefox/firefox'}
 XPRA = '/usr/local/bin/xpra'
 desktop = 'http://127.0.0.1:8000'
@@ -294,8 +296,8 @@ async def terminal_socket(ws: WebSocket, name: str):
             await ws.close(code=1008)
             return
         from terminal_web import run
-        await run(ws, name)
-    except (ValueError, TimeoutError, WebSocketDisconnect):
+        await run(ws, name, terminal_package())
+    except (OSError, ValueError, TimeoutError, WebSocketDisconnect):
         return
     finally:
         with suppress(RuntimeError, WebSocketDisconnect):
@@ -306,7 +308,41 @@ ui_css = ROOT.parent/'ui/paje-ui/css'
 if not ui_css.is_dir():
     ui_css = ROOT.parents[1]/'web/paje-ui/css'
 app.mount('/paje-ui/css', StaticFiles(directory=ui_css))
-app.mount('/terminal', StaticFiles(directory=ROOT/'terminal', html=True))
+
+
+def terminal_package():
+    apps = Path('/var/db/saci-webapps').resolve(strict=True)
+    package = (apps / TERMINAL_ID).resolve(strict=True)
+    if package.parent != apps or package.stat().st_uid != 0:
+        raise ValueError('Local inválido do Terminal')
+    receipt = json.loads((package / '.origem-git.json').read_text())
+    if receipt.get('id') != TERMINAL_ID or receipt.get('publicador') != 'tribo-os':
+        raise ValueError('Origem inválida do Terminal')
+    return package
+
+
+@app.get('/terminal', include_in_schema=False)
+def terminal_home():
+    return RedirectResponse('/terminal/')
+
+
+@app.get('/terminal/{asset:path}', include_in_schema=False)
+def terminal_asset(asset: str):
+    rel = Path(asset or 'index.html')
+    if any(part.startswith('.') or part == 'servidor' for part in rel.parts) or rel.suffix not in {
+        '.html', '.css', '.js', '.json', '.svg', '.png', '.woff', '.woff2', '.ttf', '.wasm', '.map',
+    }:
+        raise HTTPException(404)
+    try:
+        package = terminal_package()
+        file = (package / rel).resolve(strict=True)
+        if not file.is_relative_to(package) or not file.is_file():
+            raise ValueError()
+    except (OSError, ValueError):
+        if not asset:
+            return FileResponse(ui_css.parent.parent/'terminal-indisponivel.html', status_code=503)
+        raise HTTPException(404) from None
+    return FileResponse(file, headers={'Cache-Control': 'no-cache'})
 
 app.mount('/cliente', StaticFiles(directory=ROOT/'cliente',html=True))
 

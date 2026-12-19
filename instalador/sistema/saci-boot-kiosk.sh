@@ -8,6 +8,7 @@ rm -f /tmp/.saci-writable-check
 mkdir -p /tmp/bsdinstall_etc
 TRIBO_BOOT_DIR=$(mktemp -d /tmp/tribo-boot.XXXXXX) || exit 1
 export TRIBO_BOOT_DIR
+. /usr/local/share/saci-installer/tribo-xorg-recovery.sh
 # A interface administrativa fica em loopback. O assistente habilita HTTPS de instalação separadamente.
 if [ -f /etc/saci-desktop ]; then
     rm -f /var/run/tribo-session-active /var/run/tribo-switch-request
@@ -53,33 +54,61 @@ if [ -f /etc/saci-desktop ]; then
         --app-dir /usr/local/share/saci-installer --host 127.0.0.1 --port 8001 >>/tmp/saci-apps.log 2>&1 &
 fi
 video=''
-# A session reload must not switch an active DRM framebuffer to scfb.
-# Only reuse a pending KMS selection from this kernel boot.
-bootid=$(sysctl -n kern.boottime | awk '{print $4}' | tr -cd '0-9')
-if [ -f /etc/saci-desktop ] && [ -c /dev/dri/card0 ] && [ -n "$bootid" ] &&
-   [ "$(cat /var/db/tribo-video-attempt 2>/dev/null)" = "{\"reason\":\"driver\",\"boot\":\"$bootid\"}" ]; then
-    video=kms
-    echo '{}' > "$TRIBO_BOOT_DIR/av-test"
-elif [ -f /etc/saci-desktop ] && [ -f /etc/tribo-video.json ] && [ ! -e /var/db/tribo-video-attempt ]; then
-    # A failed GPU initialization must not force the same driver on the next boot.
-    printf '{"reason":"driver","boot":"%s"}\n' "$bootid"  >/var/db/tribo-video-attempt
-    video=$(/usr/local/bin/python3.12 /usr/local/share/saci-installer/tribo_video.py activate 2>>/var/log/tribo-video.log) || video=''
-    if [ -n "$video" ]; then
-        echo '{}' > "$TRIBO_BOOT_DIR/av-test"
-    else
-        rm -f /var/db/tribo-video-attempt
+loaded_video_mode()
+{
+    local known
+    known=$(cat "$tribo_video_state/tribo-xorg-last-good" 2>/dev/null)
+    case "$known" in
+        kms) [ ! -c /dev/dri/card0 ] || printf '%s\n' kms ;;
+        nvidia) [ ! -c /dev/nvidia0 ] || printf '%s\n' nvidia ;;
+    esac
+}
+
+if [ -f /etc/saci-desktop ]; then
+    attempt=/var/db/tribo-video-attempt
+    bootid=$(sysctl -n kern.boottime | awk '{print $4}' | tr -cd '0-9')
+    if /bin/kenv -q tribo_video_basic >/dev/null 2>&1; then
+        video=firmware
+    elif [ -f /var/db/tribo-nvidia-trial.json ]; then
+        printf '{"reason":"driver","boot":"%s"}\n' "$bootid" >"$attempt"
+        video=$(/usr/local/bin/python3.12 "$tribo_graphics_runtime/tribo_video.py" nvidia-trial 2>>/var/log/tribo-video.log) || video=''
+        if [ "$video" = nvidia ]; then
+            echo '{}' >"$TRIBO_BOOT_DIR/av-test"
+        else
+            tribo_video_quarantine nvidia
+            printf '{"reason":"O módulo NVIDIA não iniciou. Vídeo básico preservado."}\n' >"$attempt"
+            video=firmware
+        fi
+    elif [ -f "$attempt" ]; then
+        if [ -n "$bootid" ] && [ "$(cat "$attempt")" = "{\"reason\":\"driver\",\"boot\":\"$bootid\"}" ]; then
+            video=$(loaded_video_mode)
+            if [ -n "$video" ] && ! tribo_video_blocked "$video"; then
+                echo '{}' >"$TRIBO_BOOT_DIR/av-test"
+            fi
+        else
+            video=firmware
+            previous=$(cat "$tribo_video_state/tribo-xorg-last-good" 2>/dev/null)
+            if tribo_video_mode_valid "$previous" && [ "$previous" != firmware ] && ! tribo_video_blocked "$previous"; then
+                restored=$(/usr/local/bin/python3.12 "$tribo_graphics_runtime/tribo_video.py" activate "$previous" 2>>/var/log/tribo-video.log)
+                [ "$restored" != "$previous" ] || video=$previous
+            fi
+        fi
+    elif [ -f /etc/tribo-video.json ]; then
+        printf '{"reason":"driver","boot":"%s"}
+' "$bootid" >"$attempt"
+        video=$(/usr/local/bin/python3.12 "$tribo_graphics_runtime/tribo_video.py" activate 2>>/var/log/tribo-video.log) || video=''
+        if [ -n "$video" ]; then
+            echo '{}' >"$TRIBO_BOOT_DIR/av-test"
+        else
+            rm -f "$attempt"
+        fi
     fi
+else
+    video=firmware
 fi
 api_host=127.0.0.1
 [ ! -f /etc/saci-desktop ] || api_host=0.0.0.0
 while :; do
-if [ -f /etc/saci-desktop ] && [ -z "$video" ]; then
-    if [ -c /dev/dri/card0 ]; then
-        video=kms
-    elif [ -c /dev/nvidia0 ]; then
-        video=nvidia
-    fi
-fi
 ulimit -c 0
 HOME=$(mktemp -d /tmp/tribo-xinit.XXXXXX) || exit 1
 export HOME
@@ -92,43 +121,118 @@ else
     /usr/local/bin/uvicorn main:app --app-dir /usr/local/share/saci-installer --no-proxy-headers --host "$api_host" --port 8000 >>/tmp/saci-installer.log 2>&1 &
 fi
 api_pid=$!
-if [ -f "$TRIBO_BOOT_DIR/av-test" ] && [ -z "${av_started:-}" ]; then
-    av_started=yes
-    /usr/local/bin/python3.12 /usr/local/share/saci-installer/tribo_av.py >> /tmp/saci-installer.log 2>&1 &
-fi
 echo "$api_pid" >/tmp/saci-installer-api.pid
-config=/usr/local/share/saci-installer/xorg-bios.conf
+firmware_config=$tribo_graphics_runtime/xorg-bios.conf
 set --
 if [ "$(sysctl -n machdep.bootmethod 2>/dev/null || :)" = UEFI ]; then
-    config=/usr/local/share/saci-installer/xorg-uefi.conf
+    firmware_config=$tribo_graphics_runtime/xorg-uefi.conf
     set -- -background none
 fi
-firmware_config=$config
-case "$video" in
-    kms) config=/usr/local/share/saci-installer/xorg-kms.conf ;;
-    nvidia|qxl|vmware)
-        config="$TRIBO_BOOT_DIR/video.conf"
-        printf 'Section "Device"\n Identifier "Tribo"\n Driver "%s"\nEndSection\n' "$video" >"$config"
+firmware_configs=$TRIBO_BOOT_DIR/xorg-basic.d
+nvidia_configs=$TRIBO_BOOT_DIR/xorg-nvidia.d
+mkdir -p "$nvidia_configs"
+mkdir -p "$firmware_configs"
+if [ -r /usr/local/etc/X11/xorg.conf.d/90-saci-keyboard.conf ]; then
+    cp /usr/local/etc/X11/xorg.conf.d/90-saci-keyboard.conf "$firmware_configs/"
+    cp /usr/local/etc/X11/xorg.conf.d/90-saci-keyboard.conf "$nvidia_configs/"
+fi
+if [ -f /usr/local/etc/libmap.d/nvidia.conf ]; then
+    printf 'Section "Module"\n Disable "glx"\nEndSection\n' >"$firmware_configs/99-tribo-no-glx.conf"
+fi
+
+start_graphics() {
+    if [ -f /etc/saci-desktop ]; then
+        case "$TRIBO_VIDEO_MODE" in
+            firmware) set -- -configdir "$firmware_configs" -modulepath /usr/local/lib/xorg/modules "$@" ;;
+            nvidia) set -- -configdir "$nvidia_configs" "$@" ;;
+        esac
+    fi
+    /usr/local/bin/xinit "$tribo_graphics_runtime/saci-xsession.sh" -- /usr/local/bin/Xorg :0 -config "$config" "$@" vt1 -keeptty -nolisten tcp -s 0 -logfile /tmp/saci-xorg.log >>/tmp/saci-xinit.log 2>&1
+}
+
+previous=$(cat "$tribo_video_state/tribo-xorg-last-good" 2>/dev/null)
+candidates=$(tribo_video_candidates "$video" "$previous")
+recovery_mode=
+status=1
+for mode in $candidates; do
+    TRIBO_VIDEO_MODE=$mode
+    TRIBO_X_ATTEMPT=$(mktemp -d "$TRIBO_BOOT_DIR/xorg.XXXXXX") || break
+    export TRIBO_VIDEO_MODE TRIBO_X_ATTEMPT
+    touch "$TRIBO_X_ATTEMPT/active"
+    printf '%s
+' "$mode" >"$TRIBO_BOOT_DIR/x-mode"
+    case "$mode" in
+        firmware) config=$firmware_config ;;
+        kms) config=$tribo_graphics_runtime/xorg-kms.conf ;;
+        nvidia)
+            config="$TRIBO_X_ATTEMPT/video.conf"
+            /usr/local/bin/python3.12 "$tribo_graphics_runtime/tribo_video.py" nvidia-xorg >"$config" 2>>/var/log/tribo-video.log || config=''
+            ;;
+        qxl|vmware)
+            config="$TRIBO_X_ATTEMPT/video.conf"
+            printf 'Section "Device"
+ Identifier "Tribo"
+ Driver "%s"
+EndSection
+' "$mode" >"$config"
+            ;;
+    esac
+    if [ "$mode" = "$video" ] && [ "$mode" != firmware ] && [ -f "$TRIBO_BOOT_DIR/av-test" ]; then
+        /usr/local/bin/python3.12 "$tribo_graphics_runtime/tribo_av.py" >>/tmp/saci-installer.log 2>&1 &
+    else
+        rm -f "$TRIBO_BOOT_DIR/av-test"
+    fi
+    printf '
+Tribo: iniciando Xorg (%s)
+' "$mode" >>/tmp/saci-xinit.log
+    [ -n "$config" ] && start_graphics "$@"
+    status=$?
+    rm -f "$TRIBO_X_ATTEMPT/active" "$TRIBO_BOOT_DIR/av-test"
+    if [ -f /var/run/tribo-switch-request ] ||
+       { [ "$status" -eq 0 ] && [ -f "$TRIBO_X_ATTEMPT/started" ]; }; then
+        break
+    fi
+    [ "$status" -ne 0 ] || status=1
+    if [ -f /etc/saci-desktop ]; then
+        (umask 077; printf '\n%s — Xorg (%s), código %s\n' "$(date -Iseconds)" "$mode" "$status";
+            [ -z "$config" ] || tail -n 80 /tmp/saci-xorg.log 2>/dev/null) >>/var/log/tribo-xorg-failure.log
+    fi
+    if [ ! -f /etc/saci-desktop ] || [ "$mode" = firmware ]; then
+        break
+    fi
+    recovery_mode=$mode
+    tribo_video_quarantine "$mode"
+    printf '{"reason":"Xorg falhou em %s; restaurando o vídeo."}
+' "$mode" >"$attempt"
+    if [ -f /var/run/tribo-session-active ]; then
+        export TRIBO_REQUIRE_LOGIN=1
+    fi
+    rm -f /var/run/tribo-session-active
+done
+if [ ! -f /var/run/tribo-switch-request ]; then
+    if [ "$status" -ne 0 ] && [ -n "$recovery_mode" ]; then
+        tribo_video_reboot_once "$recovery_mode" || :
+    fi
+    break
+fi
+switch=$(cat /var/run/tribo-switch-request)
+case "$switch" in
+    driver:kms|driver:nvidia)
+        video=${switch#driver:}
+        printf '{"reason":"driver","boot":"%s"}
+' "$bootid" >"$attempt"
+        echo '{}' >"$TRIBO_BOOT_DIR/av-test"
         ;;
 esac
-start_graphics() {
-    /usr/local/bin/xinit /usr/local/share/saci-installer/saci-xsession.sh -- /usr/local/bin/Xorg :0 -config "$config" "$@" vt1 -keeptty -nolisten tcp -s 0 -logfile /tmp/saci-xorg.log >>/tmp/saci-xinit.log 2>&1
-}
-start_graphics "$@"
-status=$?
-if [ "$status" -ne 0 ] && [ "$config" != "$firmware_config" ]; then
-    config=$firmware_config
-    start_graphics "$@"
-    status=$?
-fi
-[ -f /var/run/tribo-switch-request ] || break
 rm -f /var/run/tribo-session-active /var/run/tribo-switch-request
 kill "$api_pid" 2>/dev/null
 wait "$api_pid" 2>/dev/null
 export TRIBO_REQUIRE_LOGIN=1
 done
 if [ "$status" -ne 0 ]; then
-    printf "\nTribo OS: graphical startup failed (%s).\n" "$status" > /dev/console
-    tail -n 40 /tmp/saci-xinit.log > /dev/console 2>/dev/null || :
+    printf '\nTribo OS: graphical startup failed (%s).\n' "$status" >>/tmp/saci-xinit.log
+    if [ "$(/bin/kenv -q boot_verbose 2>/dev/null)" = YES ]; then
+        tail -n 40 /tmp/saci-xinit.log > /dev/console 2>/dev/null || :
+    fi
 fi
 exit "$status"

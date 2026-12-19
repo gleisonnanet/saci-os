@@ -19,8 +19,8 @@ from starlette.responses import Response
 from qrcodegen import QrCode
 
 PORT = 8443
-ASSETS = {'/', '/index.html', '/style.css', '/timezones-data.js', '/app.js',
-          '/tribo-mark.svg', '/world-map.svg'}
+ASSETS = {'/', '/index.html', '/style.css', '/timezones-data.js', '/app.js', '/monitor.js',
+          '/tribo-mark.svg', '/world-map.svg', '/paje-ui/css/tokens.css', '/paje-ui/css/elements.css'}
 STEPS = {'', '/language', '/welcome', '/location', '/account', '/disk/options',
          '/disk', '/licenses', '/events', '/back', '/install', '/install/status', '/reboot'}
 

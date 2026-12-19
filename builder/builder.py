@@ -160,7 +160,7 @@ def build(mode, job):
                 # Mapeia automaticamente todos os arquivos do núcleo em instalador/api/
                 api_mapped = []
                 for item in sorted((INST / "api").iterdir()):
-                    if item.name == "__pycache__":
+                    if item.name in {"__pycache__", "saci_files"}:
                         continue
                     if item.is_file() and item.suffix in (".py", ".json", ".c"):
                         api_mapped.append((item, runtime + item.name))
@@ -169,9 +169,8 @@ def build(mode, job):
                 mapped = [
                     (INST/"sistema/loader.conf.midia", "/boot/loader.conf"),
                     (INST/"sistema/rc.conf.midia", "/etc/rc.conf"),
+                    (INST/"sistema/resolvconf.midia.conf", "/etc/resolvconf.conf"),
                     (REPO/"boot/rc-silent.sh", "/etc/tribo-rc-silent.sh"),
-                    (INST/"pacotes-video", "/usr/freebsd-dist/video"),
-                    (INST/"pacotes-graficos", "/usr/freebsd-dist/graphical"),
                     (REPO/"marca/gfx-saci.lua", "/boot/lua/gfx-saci.lua"),
                     (REPO/"boot/images", "/boot/images/tribo"),
                     (REPO/"boot/gfx-tribo.lua", "/boot/lua/gfx-tribo.lua"),
@@ -199,6 +198,7 @@ def build(mode, job):
                     (INST/"runtime/python312/_sqlite3.cpython-312.so", "/usr/local/lib/python3.12/site-packages/_sqlite3.cpython-312.so"),
                     (INST/"runtime/python312/PSFL", "/usr/local/share/licenses/saci-python-sqlite/PSFL"),
                     (INST/"sistema/saci-xsession.sh", runtime + "saci-xsession.sh"),
+                    (INST/"sistema/tribo-xorg-recovery.sh", runtime + "tribo-xorg-recovery.sh"),
                     (REPO/"web", runtime + "ui"),
                     (INST/"sistema/saci-boot-kiosk.sh", "/usr/local/sbin/saci-boot-kiosk.sh"),
                     (INST/"sistema/saci-install-lab.sh", "/usr/local/sbin/saci-install-lab"),
@@ -211,15 +211,14 @@ def build(mode, job):
                 from libs_tribo import bundle
                 libraries = bundle()
                 mapped.extend((file, '/usr/freebsd-dist/'+file.name) for file in libraries)
-                panel = REPO.parent / 'tribo-os/configuracoes/servidor/painel'
-                if not (panel/'api.py').is_file():
-                    raise FileNotFoundError(panel)
-                mapped.extend((f,runtime+'painel/'+f.name) for f in panel.glob('*.py'))
                 for source_file, destination in mapped:
                     args.extend(["-map", source_file, destination])
                 # Start with an empty app tree even when the source ISO includes demos.
                 args.extend(["-rm_r", runtime + "ui/app", "--",
-                             "-map", REPO/"web/app/paje", runtime + "ui/app/paje",
+                             "-mkdir", runtime + "ui/app/paje", "--",
+                             "-map", REPO/"web/app/paje/login", runtime + "ui/app/paje/login",
+                             "-map", REPO/"web/app/paje/icons", runtime + "ui/app/paje/icons",
+                             "-map", REPO/"web/app/paje/vendor", runtime + "ui/app/paje/vendor",
                              "-map", INST/"grafico/terminal/vendor/vs", runtime + "ui/paje-ui/vendor/vs",
                              "-map", INST/"api/routes", runtime + "routes",
                              "-rm_r", runtime + "ui/filemanager", "--",
@@ -236,24 +235,26 @@ def build(mode, job):
             with tempfile.TemporaryDirectory(dir=path) as tmp:
                 verify = Path(tmp)
                 if mode == "saci":
-                    from tribo_apps import prepare as prepare_apps
-                    prepare_apps(CACHE/'tribo-git', verify)
-                    args.extend(["-rm_r",runtime+"ui/loja","--",
-                                 "-map",verify/"loja",runtime+"ui/loja",
-                                 "-map",REPO.parent/"tribo-os/loja/index.html",runtime+"ui/loja/index.html",
-                                 "-map",REPO.parent/"tribo-os/loja/catalogo.js",runtime+"ui/loja/catalogo.js",
-                                 "-map",REPO.parent/"tribo-os/loja/catalogo.css",runtime+"ui/loja/catalogo.css",
-                                 "-map",verify/"loja-origem.json",runtime+"loja-origem.json",
-                                 "-map",verify/"webapps.tar","/usr/freebsd-dist/webapps.tar",
-                                 "-rm_r","/paje/apps","--","-mkdir","/paje/apps","--"])
-                    for optional in ("configuracoes","ide","chat"):
-                        args.extend(["-rm_r", runtime+"ui/app/paje/"+optional, "--"])
-                    for source in (verify/"servidor").iterdir():
-                        if not (INST/"api"/source.name).exists():
-                            args.extend(["-map",source,runtime+source.name])
+                    args.extend(["-rm_r", runtime+"ui/loja", "/paje/apps", "--", "-mkdir", "/paje/apps", "--"])
+                    args.extend(["-rm_r", runtime+"grafico/terminal", "--"])
+                    for asset in ("index.html", "app.js", "style.css", "timezones-data.js", "world-map.svg"):
+                        args.extend(["-rm", runtime+"ui/"+asset, "--"])
                     args.extend(["-chown_r","0",runtime,"/paje/apps","--",
                                  "-chgrp_r","0",runtime,"/paje/apps","--",
                                  "-chmod_r","go-w",runtime,"/paje/apps","--"])
+                    video = verify/"video"
+                    video.mkdir()
+                    video_source = INST/"pacotes-video"
+                    video_manifest = json.loads((video_source/"manifest.json").read_text())
+                    video_manifest["packages"] = {
+                        name: item for name, item in video_manifest["packages"].items() if "nvidia" not in name
+                    }
+                    for name, item in video_manifest["packages"].items():
+                        if any("nvidia" in dep for dep in item["deps"]):
+                            raise ValueError(f"Pacote de vídeo depende da NVIDIA: {name}")
+                        os.link(video_source/(name+".pkg"), video/(name+".pkg"))
+                    (video/"manifest.json").write_text(json.dumps(video_manifest))
+                    args.extend(["-map", video, "/usr/freebsd-dist/video"])
                     native_images = verify / "tribo-native-images"
                     cmd("python3", REPO/"boot/prepare_images.py", REPO/"boot/images", native_images, log=log)
                     args.extend(["-map", native_images, "/boot/images/tribo/native"])
@@ -298,6 +299,36 @@ def build(mode, job):
                                   "libyuv", "libavif", "libimagequant", "libraqm",
                                   "py312-olefile", "py312-pillow"}
                     manifest = json.loads((INST / "pacotes-graficos/manifest.json").read_text())
+                    optional_tools = {
+                        "code-server", "clamav", "llama-cpp", "tor", "hunspell",
+                        "npm-node22", "yarn-node22", "podman", "buildah", "skopeo",
+                        "postgresql16-client", "redis", "gmake", "cmake",
+                    }
+                    rows = {row["name"]: row for row in manifest["packages"]}
+                    required = set()
+                    def keep_package(name):
+                        if name in required or name not in rows:
+                            return
+                        required.add(name)
+                        metadata = json.loads(subprocess.check_output([
+                            "tar", "-xOf", str(INST/"pacotes-graficos"/rows[name]["file"]), "+COMPACT_MANIFEST"
+                        ]))
+                        for dependency in metadata.get("deps", {}):
+                            keep_package(dependency)
+                    for name in (set(manifest["roots"]) - optional_tools) | live_names:
+                        keep_package(name)
+                    if required & optional_tools:
+                        raise ValueError("Pacote opcional exigido pelo ambiente-base: "+", ".join(sorted(required & optional_tools)))
+                    manifest["packages"] = [row for row in manifest["packages"] if row["name"] in required]
+                    for key in ("roots", "resolved_roots"):
+                        manifest[key] = [name for name in manifest[key] if name in required]
+                    print(f"{len(required)} pacotes para o ambiente-base; aplicativos obtidos da Loja", file=log)
+                    graphical = verify/"graphical"
+                    graphical.mkdir()
+                    (graphical/"manifest.json").write_text(json.dumps(manifest))
+                    for row in manifest["packages"]:
+                        os.link(INST/"pacotes-graficos"/row["file"], graphical/row["file"])
+                    args.extend(["-map", graphical, "/usr/freebsd-dist/graphical"])
                     selected = {row["name"]: row for row in manifest["packages"] if row["name"] in live_names}
                     if set(selected) != live_names:
                         raise ValueError("Dependências da interface de boot não encontradas")
@@ -310,6 +341,8 @@ def build(mode, job):
                 args.extend(["-map", efi, "/boot/tribo-efi.img"])
                 cmd(*args, "-boot_image", "any", "discard",
                     "-boot_image", "any", "system_area=/dev/zero",
+                    "-append_partition", "2", "0xef", efi,
+                    "-boot_image", "any", "appended_part_as=gpt",
                     "-boot_image", "any", "bin_path=/boot/cdboot",
                     "-boot_image", "any", "emul_type=no_emulation",
                     "-boot_image", "any", "next", "-boot_image", "any",
@@ -322,8 +355,21 @@ def build(mode, job):
                 if mode == "saci" and sha(verify/"dist/pkg-registry.sqlite") != sha(registry):
                     raise ValueError("Registro de pacotes divergente após a gravação da ISO")
                 if mode == "saci":
-                    if sha(verify/"dist/webapps.tar") != sha(verify/"webapps.tar"):
-                        raise ValueError("Pacote de aplicativos divergente após a gravação da ISO")
+                    if (verify/"dist/webapps.tar").exists():
+                        raise ValueError("A ISO contém um pacote de aplicativos")
+                    tree = subprocess.check_output(
+                        ["xorriso", "-indev", str(partial), "-find", runtime, "--", "-find", "/paje/apps", "--"],
+                        text=True, stderr=log,
+                    )
+                    paths = {line.strip("'") for line in tree.splitlines()}
+                    excluded = ("ui/loja", "ui/filemanager", "ui/app/saci", "ui/app/paje/configuracoes",
+                                "ui/app/paje/js", "ui/app/paje/index.html", "ui/index.html", "ui/app.js",
+                                "ui/style.css", "ui/timezones-data.js", "ui/world-map.svg", "grafico/terminal",
+                                "painel", "saci_files")
+                    if any(path.startswith('/paje/apps/') or any(
+                            path == runtime+name or path.startswith(runtime+name+'/') for name in excluded)
+                           for path in paths):
+                        raise ValueError("A ISO contém um aplicativo que deve vir do GitHub")
                     for library in libraries:
                         if sha(library) != sha(verify/'dist'/library.name):
                             raise ValueError(f'Biblioteca divergente na ISO: {library.name}')
@@ -331,6 +377,12 @@ def build(mode, job):
                     files = {'main.py': INST/'api/main.py', 'tribo_web.py': INST/'api/tribo_web.py',
                              'tribo_server.py': INST/'api/tribo_server.py', 'store.py': INST/'api/store.py',
                              'tribo_config.py': INST/'api/tribo_config.py',
+                             'install_github_apps.py': INST/'api/install_github_apps.py',
+                             'installer_bootstrap.py': INST/'api/installer_bootstrap.py',
+                             'ui/installer-bootstrap.html': REPO/'web/installer-bootstrap.html',
+                             'grafico/ponte.py': INST/'grafico/ponte.py',
+                             'tribo-policy.json': INST/'api/tribo-policy.json',
+                             'tribo-xorg-recovery.sh': INST/'sistema/tribo-xorg-recovery.sh',
                              'tribo_loader.py': INST/'api/tribo_loader.py',
                              'tribo_runner.py': INST/'api/tribo_runner.py',
                              'tribo_caderno.py': INST/'api/tribo_caderno.py',

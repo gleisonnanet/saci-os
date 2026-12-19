@@ -12,6 +12,8 @@ def validate(app):
     uid = UUID(app['uuid'])
     if str(uid) != app['uuid'] or app['id'] != app['publicador']+'--'+uid.hex:
         raise ValueError('Identidade divergente')
+    if 'protegido' in app and type(app['protegido']) is not bool:
+        raise ValueError('Proteção inválida')
     if app['tipo'] not in ('web','sistema') or app['entrada'] != 'index.html':
         raise ValueError('Tipo ou entrada inválida')
     for key in ('servicos','dependencias','permissoes'):
@@ -26,6 +28,14 @@ def validate(app):
 
 def mount_name(app):
     return POLICY['mounts'].get(app['id'],app['id'])
+
+def protected(mount, entry=None, installed=None):
+    if mount in POLICY['mounts'].values():
+        return True
+    if any(mount == POLICY['mounts'].get(ident, ident) for ident in POLICY.get('essenciais', ())):
+        return True
+    return any(app and app.get('protegido') is True for app in (entry, installed))
+
 
 def bindings(root):
     resolved = {}

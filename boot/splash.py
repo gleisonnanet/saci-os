@@ -145,7 +145,7 @@ def tick():
     if diagnostic and elapsed-last_log>=.5:
         last_log=elapsed
         chunks = []
-        for path in ("/var/run/dmesg.boot","/tmp/tribo-rc.log","/tmp/saci-installer.log","/tmp/saci-xorg.log","/tmp/saci-firefox.log"):
+        for path in ("/var/run/dmesg.boot","/tmp/tribo-rc.log","/tmp/saci-installer.log","/var/log/tribo-video.log","/var/log/tribo-xorg-failure.log","/tmp/saci-xinit.log","/tmp/saci-xorg.log","/tmp/saci-firefox.log"):
             try: chunks.append(path+"\n"+Path(path).read_text(errors="replace")[-9000:])
             except OSError: pass
         log.configure(state="normal")

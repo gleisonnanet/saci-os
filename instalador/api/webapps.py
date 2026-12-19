@@ -97,7 +97,7 @@ def catalog():
             except (OSError, ValueError):
                 pass
         apps.append({'erro_execucao':runtime_error,'erro_instalacao':failed,'id':key,'nome':(entry or installed_git or {}).get('nome',key.capitalize()),
-                     'base':key in registry.POLICY['mounts'].values(),'disponivel':key in available,'git':entry,'git_instalado':installed_git,'copia_instalada':key in installed,
+                     'base':registry.protected(key, entry, installed_git),'protegido':registry.protected(key, entry, installed_git),'disponivel':key in available,'git':entry,'git_instalado':installed_git,'copia_instalada':key in installed,
                      'modo':'desenvolvimento' if key in linked else 'instalado' if key in installed else None})
     return {'compartilhado':source.is_dir(),'apps':apps}
 
@@ -325,13 +325,18 @@ def manage(ident: str, action: str, request: Request):
             raise HTTPException(409, 'Aplicativo indisponível na pasta compartilhada.')
         if action in ('instalar','vincular','usar-copia') and getattr(request.state,'tribo_admin',''):
             raise HTTPException(403,'Desenvolvimento apenas no console local.')
-        if action=='remover' and ident in registry.POLICY['mounts'].values():
-            raise HTTPException(409,'Componente da instalação base.')
+        entry = git_catalog.entries(INSTALLED).get(ident)
+        receipt = dest/'.origem-git.json'
+        try:
+            installed_entry = json.loads(receipt.read_text()) if receipt.is_file() else None
+        except (OSError, ValueError):
+            installed_entry = None
+        if action in ('remover','vincular') and registry.protected(ident, entry, installed_entry):
+            raise HTTPException(409,'Este aplicativo é protegido pelo Tribo OS.')
         if action == 'git':
             stage = Path(mkdtemp(prefix='.versao-', dir=INSTALLED))
             temp_link = INSTALLED/(ident+'.novo')
             try:
-                entry = git_catalog.entries(INSTALLED).get(ident)
                 if not entry:
                     raise HTTPException(404,'Aplicativo ausente no índice Git.')
                 if 'publicador' in entry:
@@ -459,7 +464,7 @@ for name in ['paje-ui','paje-branding']:
     static.mount('/live/'+name,StaticFiles(directory=str(UI/name),check_dir=False))
     static.mount('/'+name,StaticFiles(directory=str(UI/name),check_dir=False))
 
-MONACO = Path(__file__).parent/'grafico/terminal/vendor/vs'
+MONACO = UI/'paje-ui/vendor/vs'
 static.mount('/vendor/vs',StaticFiles(directory=str(MONACO),check_dir=False))
 
 @static.api_route('/api/caderno/{tail:path}', methods=['GET','HEAD','PUT','POST','PATCH','DELETE'])

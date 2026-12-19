@@ -172,10 +172,31 @@ class Selection(BaseModel):
     operacao: str = "instalar"
 
 
+def nvidia_package_pair(pkg):
+    abi = subprocess.check_output(['/usr/bin/uname', '-K'], text=True, timeout=5).strip()
+    rows = subprocess.check_output([pkg, 'rquery', '-U', '%n %v', 'nvidia-driver', 'nvidia-kmod'],
+                                   text=True, timeout=20).splitlines()
+    candidates = [row.split() for row in rows]
+    drivers = {version for name, version in candidates if name == 'nvidia-driver'
+               and re.fullmatch(r'\d+\.\d+(?:\.\d+)?(?:_\d+)?(?:,\d+)?', version)}
+    if len(drivers) != 1 or not abi.isdecimal():
+        raise ValueError('Não há uma versão única do driver NVIDIA para este repositório e kernel.')
+    driver, = drivers
+    release = re.match(r'\d+(?:\.\d+)+', driver)[0]
+    pattern = re.compile(re.escape(f'{release}.{abi}') + r'(?:_(\d+))?(?:,([0-9]+))?')
+    matching = [match for name, version in candidates if name == 'nvidia-kmod'
+                and (match := pattern.fullmatch(version))]
+    if not matching:
+        raise ValueError(f'O repositório não oferece um módulo NVIDIA {release} para o ABI {abi}.')
+    kmod = max(matching, key=lambda match: (int(match[2] or 0), int(match[1] or 0)))[0]
+    return f'nvidia-driver-{driver}', f'nvidia-kmod-{kmod}'
+
+
 def install(selection, packages, operation="instalar"):
     env = dict(os.environ, ASSUME_ALWAYS_YES='yes', GIT_TERMINAL_PROMPT='0')
+    nvidia = operation == 'instalar' and 'nvidia-driver' in packages
     progress = {'componentes': selection, 'operacao': operation, 'etapa': 0,
-                'total': 2 + int('ports' in selection) + int('linux' in selection)}
+                'total': 2 + int(nvidia) + int('ports' in selection) + int('linux' in selection)}
     try:
         with (ROOT/'instalacao.log').open('a') as log:
             def stage(title):
@@ -198,8 +219,22 @@ def install(selection, packages, operation="instalar"):
             else:
                 stage('Atualizando o índice de pacotes')
                 run(pkg,'update','-f')
+                if nvidia:
+                    from tribo_video import NVIDIA_TRIAL, VIDEO_PROFILE, nvidia_target, stage_nvidia
+                    nvidia_target(json.loads(VIDEO_PROFILE.read_text()))
+                    driver, kmod = nvidia_package_pair(pkg)
+                    packages = [driver if name == 'nvidia-driver' else name for name in packages]
+                    packages.append(kmod)
+                    # Disarm a previous request before changing its packages.
+                    NVIDIA_TRIAL.unlink(missing_ok=True)
                 stage(('Atualizando ' if operation == 'atualizar' else 'Instalando ')+', '.join(packages))
-                run(pkg,'install','-y',*packages)
+                if nvidia:
+                    run(pkg,'install','-y','-U',*packages)
+                    stage('Preparando teste de vídeo NVIDIA no próximo reinício')
+                    stage_nvidia()
+                    print('O teste usa o endereço PCI da placa e preserva o último modo de vídeo funcional.', file=log, flush=True)
+                else:
+                    run(pkg,'install','-y',*packages)
             if 'ports' in selection:
                 stage('Sincronizando a coleção de Ports')
                 git = '/usr/local/bin/git'

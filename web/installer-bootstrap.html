@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instalação do Tribo OS</title>
+<style>
+  html { color-scheme: dark; font: 16px system-ui; background: #101724; color: #eef3fa; }
+  main { max-width: 32rem; margin: 22vh auto 0; padding: 1.5rem; text-align: center; }
+  img { width: 72px; }
+  h1 { font-size: 1.6rem; }
+  button { padding: .6rem 1rem; cursor: pointer; }
+</style>
+<main>
+  <img src="/tribo-mark.svg" alt="">
+  <h1>Instalação do Tribo OS</h1>
+  <p id="status" role="status">Baixando o assistente de instalação…</p>
+  <button type="button" hidden>Tentar novamente</button>
+</main>
+<script>
+  const status = document.querySelector('#status');
+  const retry = document.querySelector('button');
+  async function prepare() {
+    retry.hidden = true;
+    status.textContent = 'Baixando o assistente de instalação…';
+    try {
+      const response = await fetch('/api/installer/bootstrap', {method: 'POST'});
+      if (!response.ok) throw new Error();
+      location.reload();
+    } catch {
+      status.textContent = 'Não foi possível baixar o assistente do GitHub. Confira a conexão e tente novamente.';
+      retry.hidden = false;
+    }
+  }
+  retry.addEventListener('click', prepare);
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    fetch('/api/boot/ready', {method: 'POST', headers: {'X-Tribo-Boot': 'ready'}}).catch(() => {});
+    prepare();
+  }));
+</script>
+</html>

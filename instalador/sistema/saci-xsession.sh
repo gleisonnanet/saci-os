@@ -1,6 +1,28 @@
 #!/bin/sh
 # Firefox is the only X client; no desktop or window manager is started.
 # Installed accounts are selected and validated by the greeter below.
+if [ -n "${TRIBO_X_ATTEMPT:-}" ]; then
+    touch "$TRIBO_X_ATTEMPT/started"
+    if [ -f /etc/saci-desktop ] && [ ! -f "$TRIBO_BOOT_DIR/av-test" ]; then
+        (
+            . /usr/local/share/saci-installer/tribo-xorg-recovery.sh
+            # xinit starts this client only after X accepts connections.
+            # Record a mode after an output remains usable past early startup.
+            sleep 5
+            for retry in 1 2 3 4 5; do
+                [ -f "$TRIBO_X_ATTEMPT/active" ] || exit 0
+                if /usr/bin/timeout 3 /usr/local/bin/xrandr --current 2>/dev/null |
+                    awk '$2 == "connected" && $0 ~ /[0-9]+x[0-9]+[+-][0-9]+[+-][0-9]+/ {active=1} END {exit !active}'; then
+                    if [ -f "$TRIBO_X_ATTEMPT/active" ]; then
+                        tribo_video_remember "$TRIBO_VIDEO_MODE"
+                    fi
+                    exit 0
+                fi
+                sleep 1
+            done
+        ) &
+    fi
+fi
 if [ ! -f /etc/saci-desktop ]; then
     session_user=kiosk
     session_group=$(id -gn "$session_user") || exit 1

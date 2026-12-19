@@ -35,7 +35,7 @@ def workspace_folder(workspace, folder):
     return target
 
 
-async def run(ws, name):
+async def run(ws, name, package):
     if os.geteuid() == 0 or not re.fullmatch(r'[a-zA-Z0-9_-]{1,32}', name):
         await ws.close(code=1008)
         return
@@ -76,8 +76,8 @@ async def run(ws, name):
             os.chdir(start)
             env = {k: os.environ[k] for k in ('LANG','LC_ALL','PATH') if k in os.environ}
             env.update(PATH=search_path, HOME=str(home), WORKSPACE=str(workspace), XDG_CONFIG_HOME=str(home/'.config'), XDG_CACHE_HOME=str(home/'.cache'), XDG_DATA_HOME=str(home/'.local/share'), XDG_STATE_HOME=str(home/'.local/state'), USER=account.pw_name, LOGNAME=account.pw_name,
-                       ENV=str(Path(__file__).resolve().parent/'terminal/profile.sh'), SHELL=shell, TERM='xterm-256color')
-            argv = [tmux,'-f',str(Path(__file__).resolve().parent/'terminal/tmux.conf'),'-L','paje','new-session','-A','-s',target,'-c',str(start),shell] if tmux else [shell,'-i']
+                       ENV=str(package/'profile.sh'), SHELL=shell, TERM='xterm-256color')
+            argv = [tmux,'-f',str(package/'tmux.conf'),'-L','paje','new-session','-A','-s',target,'-c',str(start),shell] if tmux else [shell,'-i']
             os.execve(argv[0],argv,env)
         finally:
             os._exit(127)

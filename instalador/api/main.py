@@ -21,6 +21,8 @@ from desktop_auth import authorized, router as session_router
 app.include_router(session_router)
 from install_remote import attach as attach_remote
 attach_remote(app)
+from installer_bootstrap import router as bootstrap_router, wizard_asset
+app.include_router(bootstrap_router)
 
 @app.middleware('http')
 async def session_boundary(request, call_next):
@@ -40,6 +42,7 @@ async def session_boundary(request, call_next):
         path == '/api/volumes'
         or path.startswith('/api/apps/')
         or path.startswith('/api/paje/app-services')
+        or path.startswith('/api/nvidia-smi/')
     )
     origin_hdr = request.headers.get('origin')
     if (app_api and request.method == 'OPTIONS'
@@ -240,12 +243,12 @@ async def language(value: Language):
     return await advance('language',value.model_dump())
 
 class Welcome(BaseModel):
-    app_profiles: list[str] = Field(default_factory=lambda: ['desktop'])
+    app_profiles: list[str] = Field(default_factory=list)
 
 @app.post('/api/setup/welcome')
 async def welcome(value: Welcome | None = None):
     valid = {'desktop', 'design', 'video', 'audio', 'office', 'dev', 'cad', 'gaming'}
-    profs = [p for p in (value.app_profiles if value else ['desktop']) if p in valid]
+    profs = [p for p in (value.app_profiles if value else []) if p in valid]
     return await advance('welcome', {'app_profiles': profs})
 
 @app.post('/api/setup/location')
@@ -363,7 +366,7 @@ async def install(request: Request, choices: InstallChoices = InstallChoices(), 
     expected = tokens.get(locale, {}).get(mode)
     if not choices.acknowledged or not expected or choices.confirmation.strip().upper() != expected:
         raise HTTPException(422, 'Confirm the exact disk plan')
-    if installation is not None:
+    if installation is not None and installation.poll() != 12:
         raise HTTPException(409,'Already started')
     if password is None:
         raise HTTPException(422,'Enter the account password again')
@@ -379,7 +382,6 @@ async def install(request: Request, choices: InstallChoices = InstallChoices(), 
             env['TRIBO_ROOT_GB'] = str(int(configuration['disk']['root_gb']))
         installation = subprocess.Popen(['/bin/sh','/usr/local/sbin/saci-install-lab',
                                          mode, configuration['disk']['name'], configuration['disk']['identity']],stdin=plan,stdout=log,stderr=subprocess.STDOUT,env=env)
-    password = None
     return {'started':True}
 
 reboot_requested = False
@@ -420,10 +422,22 @@ def desktop_power(request: Request, value: PowerAction):
 
 @app.get('/api/setup/install/status')
 def install_status():
+    global password
     receipt = Path('/var/log/saci-install.log')
     if installation is None and Path('/etc/saci-desktop').is_file() and receipt.is_file():
-        return {'started': True, 'exit': 0, 'log': receipt.read_text(errors='replace')[-2000:]}
-    return {'started': installation is not None,'exit': installation.poll() if installation else None,'log':Path('/tmp/saci-install.log').read_text(errors='replace')[-2000:] if installation else ''}
+        return {'started': True, 'exit': 0, 'retryable': False, 'log': receipt.read_text(errors='replace')[-2000:]}
+    exit_code = installation.poll() if installation else None
+    log = Path('/tmp/saci-install.log').read_text(errors='replace')[-2000:] if installation else ''
+    problem = None
+    if exit_code == 12:
+        match = re.search(r'^TRIBO_PREPARE_ERROR=(dns|github|connection|certificate|packages)$', log, re.M)
+        if match:
+            problem = match[1]
+            log = log[:match.start()].rstrip()
+    if installation and ((exit_code is not None and exit_code != 12) or 'Preparando partições GPT' in log):
+        password = None
+    return {'started': installation is not None, 'exit': exit_code,
+            'retryable': exit_code == 12 and password is not None, 'problem': problem, 'log': log}
 
 ui = Path(__file__).resolve().parent / 'ui'
 
@@ -441,6 +455,24 @@ from system_settings import router as settings_router
 app.include_router(settings_router)
 if Path('/etc/saci-desktop').is_file():
     try:
+        import json
+        import sys
+        from importlib.util import module_from_spec, spec_from_file_location
+        from tribo_config import APPS_DIR
+
+        ident = 'tribo-os--8e6f7fc32da7419b9ee162a591b4b1b6'
+        apps_root = APPS_DIR.resolve(strict=True)
+        package = (apps_root / ident).resolve(strict=True)
+        receipt = json.loads((package / '.origem-git.json').read_text())
+        if (package.parent != apps_root or package.stat().st_uid != 0
+                or receipt.get('id') != ident or receipt.get('publicador') != 'tribo-os'):
+            raise ValueError('Origem inválida do pacote Configurações')
+        panel = package / 'servidor/painel'
+        spec = spec_from_file_location('painel', panel / '__init__.py',
+                                      submodule_search_locations=[str(panel)])
+        module = module_from_spec(spec)
+        sys.modules['painel'] = module
+        spec.loader.exec_module(module)
         from painel.api import router as panel_router
         app.include_router(panel_router)
         from painel.backup import start_scheduler, stop_scheduler
@@ -467,6 +499,8 @@ app.include_router(webapps_router)
 app.include_router(store_router)
 app.include_router(ports_router)
 app.include_router(screen_router)
+from tribo_nvidia_control import router as nvidia_control_router
+app.include_router(nvidia_control_router)
 from tribo_av import router as av_router
 app.include_router(av_router)
 from tribo_loader import router as app_loader_router, autoload_core_routes
@@ -519,28 +553,40 @@ app.mount('/login', StaticFiles(directory=ui/'app/paje/login', html=True), name=
 from webapps import INSTALLED as WEBAPPS_INSTALLED
 
 DESKTOP_PKG_ID = 'tribo-os--7a3c9e12b4f05d81a2c6e8f0914b3d22'
-TERMINAL_PKG_ID = 'tribo-os--46e84829dab14474aef30cfd8e479756'
+LOJA_PKG_ID = 'tribo-os--1d896a7847da4ce6a3f21f912ba36992'
 SYSTEM_OVERRIDES = (
+    ('loja/', LOJA_PKG_ID),
     ('app/paje/', DESKTOP_PKG_ID),
-    ('terminal/', TERMINAL_PKG_ID),
 )
 
 class DesktopFiles(StaticFiles):
     async def get_response(self, path, scope):
+        installer_response = wizard_asset(path)
+        if installer_response is not None:
+            return installer_response
+        if path in ('', '.') and Path('/etc/saci-desktop').is_file():
+            from fastapi.responses import RedirectResponse
+            return RedirectResponse('/desktop/')
         for prefix, pkg_id in SYSTEM_OVERRIDES:
             if path == prefix.rstrip('/') or path.startswith(prefix):
                 rel = path[len(prefix):] if path.startswith(prefix) else ''
                 rel = rel or 'index.html'
+                if any(part.startswith('.') or part == 'servidor' for part in Path(rel).parts) or Path(rel).suffix in ('.py', '.pyc'):
+                    raise HTTPException(404)
                 pkg_root = WEBAPPS_INSTALLED / pkg_id
                 try:
                     if pkg_root.is_dir():
+                        import json
+                        receipt = json.loads((pkg_root / '.origem-git.json').read_text())
+                        if receipt.get('id') != pkg_id or receipt.get('publicador') != 'tribo-os':
+                            break
                         base = pkg_root.resolve(strict=True)
                         candidate = (base / rel).resolve(strict=True)
                         if candidate.is_relative_to(base) and candidate.is_file():
                             from fastapi.responses import FileResponse
                             headers = {'Cache-Control': 'no-cache'} if candidate.suffix in {'.html', '.js', '.mjs', '.css', '.json'} else None
                             return FileResponse(candidate, headers=headers)
-                except OSError:
+                except (OSError, ValueError):
                     pass
                 break
         response = await super().get_response(path, scope)

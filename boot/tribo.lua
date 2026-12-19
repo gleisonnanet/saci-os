@@ -1,8 +1,6 @@
 -- Optional local loader presentation. Do not replace the native boot routine.
 local core = require("core")
 local menu = require("menu")
-local config = require("config")
-local hook = require("hook")
 local screen = require("screen")
 local lang = loader.getenv("tribo_locale") or "en-US"
 local messages = {
@@ -29,16 +27,20 @@ if screen_width > 0 and screen_height > 0 then
     loader.setenv("splash", "/boot/images/tribo/native/" .. kind .. "-" .. native_width .. ".png")
     loader.setenv("shutdown_splash", "/boot/images/tribo/native/shutdown-" .. native_width .. ".png")
 end
-local diagnostic = false
-local graphical = false
-local function stage(n)
-    if diagnostic or graphical then return end
-    -- A count of observed loader milestones, not a percentage of OS startup.
-    pcall(function()
-        screen.setcursor(4, 24)
-        printc("[" .. string.rep("=", n*8) .. string.rep("-", (3-n)*8) .. "] " .. m[n])
-        screen.defcursor()
-    end)
+local function enabled(name)
+    return (loader.getenv(name) or ""):lower() == "yes"
+end
+local diagnostic = enabled("boot_verbose")
+local function set_diagnostic(value)
+    diagnostic = value
+    core.setVerbose(value)
+    loader.setenv("boot_mute", value and "NO" or "YES")
+end
+local native_boot = core.boot
+core.boot = function(...)
+    local verbose = enabled("boot_verbose") or enabled("boot_single") or enabled("boot_askname")
+    loader.setenv("boot_mute", verbose and "NO" or "YES")
+    return native_boot(...)
 end
 local entries = menu.welcome.all_entries
 entries.multi_user.name = function()
@@ -47,11 +49,7 @@ end
 entries.vendor = {
     entry_type = core.MENU_ENTRY,
     name = function() return m[4] .. " [F1/D]: " .. (diagnostic and m[5] or m[6]) end,
-    func = function()
-        diagnostic = not diagnostic
-        core.setVerbose(diagnostic)
-        loader.setenv("boot_mute", diagnostic and "NO" or "YES")
-    end,
+    func = function() set_diagnostic(not diagnostic) end,
     alias = {"d", "D"},
 }
 -- Keep the normal loader available for BIOS, recovery, and all graphics failures.
@@ -125,21 +123,22 @@ local function selector()
     end
     screen.clear()
     if not draw() then return false end
-    graphical = true
     local function launch()
         core.setSingleUser(false)
         -- Mute only the native loader during a graphical, non-diagnostic boot.
         -- The stock UEFI loader still passes the framebuffer and RB_MUTE to
         -- the kernel. If loading returns, restore the console for recovery.
         local console = loader.getenv("console")
-        local quiet = not diagnostic and console ~= nil
+        local quiet = not enabled("boot_verbose") and console ~= nil
         if quiet then loader.setenv("console", "nullconsole") end
         local ok, reason = pcall(core.boot)
         if quiet then loader.setenv("console", console) end
-        graphical = false
-        screen.clear()
-        print("Tribo OS: startup did not complete. Use diagnostics or the loader console.")
-        if not ok then print(tostring(reason)) end
+        if not ok then loader.setenv("tribo_boot_error", tostring(reason)) end
+        if diagnostic then
+            screen.clear()
+            print("Tribo OS: startup did not complete. Use diagnostics or the loader console.")
+            if not ok then print(tostring(reason)) end
+        end
         return false
     end
     while true do
@@ -148,9 +147,9 @@ local function selector()
             local key = read_key()
             deadline = nil
             if key == 27 then
+                set_diagnostic(true)
                 loader.setenv("autoboot_delay","NO")
                 screen.clear()
-                graphical = false
                 return true
             elseif key == "f1" or key == string.byte("d") or key == string.byte("D") then
                 entries.vendor.func()
@@ -162,17 +161,16 @@ local function selector()
                 elseif chosen == 2 then entries.vendor.func()
                 elseif chosen == 3 then
                     loader.setenv("autoboot_delay","NO")
-                    graphical = false
                     native_menu()
                     return true
                 else
+                    set_diagnostic(true)
                     loader.setenv("autoboot_delay","NO")
                     screen.clear()
-                    graphical = false
                     return true
                 end
             end
-            if not draw() then graphical = false; return false end
+            if not draw() then return false end
         end
         loader.delay(50000)
     end
@@ -181,13 +179,5 @@ menu.run = function()
     local ok, used = pcall(selector)
     if ok and used then return end
     if not ok then loader.setenv("tribo_selector_error", tostring(used)) end
-    graphical = false
     return native_menu()
 end
-local loadelf = config.loadelf
-config.loadelf = function(...)
-    stage(1)
-    return loadelf(...)
-end
-hook.register("kernel.loaded", function() stage(2) end)
-hook.register("modules.loaded", function() stage(3) end)

@@ -158,3 +158,55 @@
   --paje-color-primary: #FF9900;
   --paje-color-border: #FFFFFF;
 }
+
+/* === TRIBO DESIGN SYSTEM COMPILED BEGIN === */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+:root {
+  --paje-color-primary: #0882BF;
+  --paje-color-primary-dark: #065A84;
+  --paje-color-on-primary: #FFFFFF;
+  --paje-color-secondary: #0284C7;
+  --paje-color-on-secondary: #0F172A;
+  --paje-color-tertiary: #632BD4;
+  --paje-color-on-tertiary: #FFFFFF;
+  --paje-color-accent: #632BD4;
+  --paje-color-bg: #111517;
+  --paje-color-surface: #1C2326;
+  --paje-color-surface-alt: #252E32;
+  --paje-color-surface-elevated: #2E383E;
+  --paje-color-surface-hover: #364349;
+  --paje-color-border: #3D4B52;
+  --paje-color-border-subtle: #2B363B;
+  --paje-color-text: #F1F3F4;
+  --paje-color-text-muted: #A4B1B7;
+  --paje-color-text-inverse: #111517;
+  --paje-font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --paje-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --paje-radius-sm: 4px;
+  --paje-radius-md: 8px;
+  --paje-radius-lg: 11px;
+  --paje-radius-xl: 14px;
+}
+
+:root[data-theme="light"] {
+  --paje-color-primary: #0882BF;
+  --paje-color-primary-dark: #05537A;
+  --paje-color-on-primary: #FFFFFF;
+  --paje-color-secondary: #417995;
+  --paje-color-on-secondary: #FFFFFF;
+  --paje-color-tertiary: #5826BA;
+  --paje-color-on-tertiary: #FFFFFF;
+  --paje-color-accent: #5826BA;
+  --paje-color-bg: #F6F8F9;
+  --paje-color-surface: #FFFFFF;
+  --paje-color-surface-alt: #EDF1F2;
+  --paje-color-surface-elevated: #FFFFFF;
+  --paje-color-surface-hover: #E1E7EA;
+  --paje-color-border: #D0D8DC;
+  --paje-color-border-subtle: #E2E7E9;
+  --paje-color-text: #1A2023;
+  --paje-color-text-muted: #576B75;
+  --paje-color-text-inverse: #FFFFFF;
+}
+/* === TRIBO DESIGN SYSTEM COMPILED END === */

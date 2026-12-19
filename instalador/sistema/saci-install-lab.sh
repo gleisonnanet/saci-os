@@ -1,7 +1,8 @@
 #!/bin/sh
-# Offline BIOS/UEFI + UFS root + ZFS personal storage on an explicitly tagged QEMU test disk.
+# BIOS/UEFI + UFS root + ZFS personal storage, with verified GitHub packages.
 set -eu
-export PATH=/sbin:/bin:/usr/sbin:/usr/bin
+# Package hooks inside the target also use tools from /usr/local.
+export PATH=/sbin:/bin:/usr/sbin:/usr/bin:/usr/local/sbin:/usr/local/bin
 mode=${1:?Missing confirmed disk plan}
 disk=${2:?Missing target}
 identity=${3:?Missing target identity}
@@ -64,6 +65,8 @@ cleanup() {
     umount "$target/home" 2>/dev/null || :
     umount "$target" 2>/dev/null || :
     rmdir "$target" 2>/dev/null || :
+    umount "$work/apps" 2>/dev/null || :
+    rmdir "$work/apps" 2>/dev/null || :
     rm -f "$meta" "$work/zpool.cache"
     rmdir "$work" 2>/dev/null || :
 }
@@ -94,6 +97,9 @@ if [ "$mode" != erase ]; then
     if [ "$homefs" = zfs ]; then zpool export "$pool"; pool_active=no; else umount "$target/home"; fi
     umount "$target"
 fi
+mkdir "$work/apps"
+mount -t tmpfs -o mode=0755,size=3g tmpfs "$work/apps"
+/usr/local/bin/python3.12 /usr/local/share/saci-installer/install_github_apps.py "$work/apps"
 echo "Preparando partições GPT"
 if [ "$mode" = erase ]; then
     check_target
@@ -256,14 +262,9 @@ if [ -d "$target/usr/local/share/saci-installer" ] && [ ! -L "$target/usr/local/
 fi
 rm -rf "$target/var/db/saci-webapps"
 ln -s ../../usr/tribo/apps "$target/var/db/saci-webapps"
-if [ -f "$dist/webapps.tar" ]; then
-    echo "Instalando aplicativos oficiais em $DISTRO_ROOT/apps"
-    tar -xpf "$dist/webapps.tar" -C "$target$DISTRO_ROOT/apps"
-fi
+echo "Instalando os aplicativos do GitHub no disco preparado"
+cp -a "$work/apps/." "$target$DISTRO_ROOT/apps/"
 /usr/local/bin/python3.12 "$profile" apply "$target" "$meta"
-if [ -f /usr/local/share/saci-installer/install_github_apps.py ]; then
-    /usr/local/bin/python3.12 /usr/local/share/saci-installer/install_github_apps.py "$target" || echo "Aviso: instalação online de apps GitHub adiada para a Loja."
-fi
 if [ "$homefs" = zfs ]; then
     echo "Configurando compactação LZ4 das bibliotecas S3"
     # Only empty directories become datasets; preserved files are never hidden.
@@ -376,7 +377,7 @@ AllowGroups wheel\
 PasswordAuthentication yes
 ' "$target/etc/ssh/sshd_config"
 fi
-printf 'sshd_enable="YES"\navahi_daemon_enable="YES"\ntribo_code_enable="YES"\ntribo_ai_enable="NO"\ntribo_lfm2_enable="NO"\n' >> "$target/etc/rc.conf"
+printf 'sshd_enable="YES"\navahi_daemon_enable="YES"\ntribo_code_enable="NO"\ntribo_ai_enable="NO"\ntribo_lfm2_enable="NO"\n' >> "$target/etc/rc.conf"
 echo "Sincronizando o disco"
 sync
 if [ "$mode" = preserve_workspace ]; then
