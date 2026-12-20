@@ -2,14 +2,12 @@
 import asyncio
 import base64
 import hashlib
-import grp
 import json
 import logging
 import os
 from pathlib import Path
 import pwd
 import socket
-import stat
 import sys
 from datetime import datetime, timezone
 from tempfile import NamedTemporaryFile
@@ -100,36 +98,10 @@ async def invalidate(ident):
             await old.close()
 
 
-def workspace_xorg(user):
-    """Pass only the active desktop account's Xorg settings to its trusted worker."""
-    try:
-        marker = Path('/var/run/tribo-display-auth')
-        marker_info = marker.lstat()
-        if not stat.S_ISREG(marker_info.st_mode) or marker_info.st_uid != 0 or marker_info.st_mode & 0o077:
-            return {}, []
-        authority = Path(marker.read_text().strip())
-        info = authority.lstat()
-        if (not authority.is_absolute() or not stat.S_ISREG(info.st_mode)
-                or info.st_uid != user.pw_uid or info.st_mode & 0o077):
-            return {}, []
-    except (OSError, ValueError):
-        return {}, []
-    groups = []
-    try:
-        video = grp.getgrnam('video')
-        if user.pw_name in video.gr_mem and video.gr_gid != user.pw_gid:
-            groups.append(video.gr_gid)
-    except KeyError:
-        pass
-    return {'DISPLAY': ':0', 'XAUTHORITY': str(authority)}, groups
-
-
 async def start(instance, root, ident):
     parent, child = socket.socketpair()
     try:
         opts = {}
-        env = {'PATH':'/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin', 'LANG':'C.UTF-8'}
-        media_groups = []
         workspace_module = account_module(ident)
         if os.geteuid() == 0:
             user = pwd.getpwnam('nobody')
@@ -152,14 +124,12 @@ async def start(instance, root, ident):
                 user = pwd.getpwnam(account)
                 if user.pw_uid < 1000 or user.pw_uid == 65534:
                     raise ValueError('Conta de desktop inválida.')
-                graphics, media_groups = workspace_xorg(user)
-                env.update(graphics)
-            opts.update(user=user.pw_uid, group=user.pw_gid, extra_groups=media_groups)
+            opts.update(user=user.pw_uid, group=user.pw_gid, extra_groups=[])
         instance.proc = await asyncio.create_subprocess_exec(
             sys.executable, '-I', '-B', str(Path(__file__).with_name('domain_worker.py')),
             str(child.fileno()), str(root), *(['workspace'] if workspace_module else []),
             pass_fds=(child.fileno(),), **opts,
-            env=env)
+            env={'PATH':'/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin', 'LANG':'C.UTF-8'})
         instance.reader, instance.writer = await asyncio.open_connection(sock=parent, limit=2*LIMIT)
         ready = json.loads(await instance.reader.readline())
         if 'error' in ready:
@@ -248,10 +218,6 @@ async def dispatch(ident: str, path: str, request: Request):
 async def dispatch_worker(ident: str, path: str, request: Request):
     if ident.startswith('service-'):
         ident=provider(ident[8:])
-    if account_module(ident) and path.startswith('gravacao/'):
-        if (request.url.scheme != 'http' or request.url.netloc != '127.0.0.1:8000'
-                or not request.client or request.client.host != '127.0.0.1'):
-            raise HTTPException(403, 'A gravação está disponível na sessão gráfica local.')
     remote_music = getattr(request.state,'tribo_music_write',False) and ident==provider('media.music')
     remote_text = (getattr(request.state,'tribo_text_write',False) and account_module(ident)
                    and path=='edit' and request.method=='POST')
