@@ -225,9 +225,9 @@ async def dispatch_worker(ident: str, path: str, request: Request):
                    and account_module(ident) and request.method=='POST')
     remote_labels = (getattr(request.state,'tribo_note_labels',False) and ident==provider('workspace.files')
                      and path=='etiquetas/aplicar' and request.method=='POST')
-    remote_book = (getattr(request.state,'tribo_book_write',False) and account_module(ident)
-                   and path=='pacotes/leitura' and request.method=='POST')
-    remote_write = remote_music or remote_text or remote_code or remote_labels or remote_book
+    remote_workspace_action = (path in ('pacotes/leitura','relatorios/abertura') and request.method=='POST'
+                               and account_module(ident) and getattr(request.state,'tribo_workspace_action',None)==path)
+    remote_write = remote_music or remote_text or remote_code or remote_labels or remote_workspace_action
     remote_read = getattr(request.state,'tribo_app_read',False) and request.method in ('GET','HEAD')
     if not remote_write and not remote_read and request.headers.get('origin') not in (None, request.app.state.media_origin, str(request.base_url).rstrip('/')):
         raise HTTPException(403)

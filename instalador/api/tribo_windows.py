@@ -197,6 +197,11 @@ def attach(app, identity, cookie, sessions):
         path=request.url.path
         origin=request.headers.get('origin')
         if origin and origin!='https://'+request.url.netloc:return Response(status_code=403)
+        if path=='/api/loja/apps/compatibilidade' and request.method=='GET':
+            request.state.tribo_compatibility=True
+            response=await call_next(request)
+            response.headers['Cache-Control']='private, no-store'
+            return response
         writing=request.method not in ('GET','HEAD')
         if writing:
             allowed={
@@ -208,8 +213,10 @@ def attach(app, identity, cookie, sessions):
             if (origin!='https://'+request.url.netloc
                 or request.headers.get('content-type','').split(';')[0]!='application/json'):
                 return Response(status_code=403)
-            if request.method=='POST' and path=='/api/apps/service-workspace.files/pacotes/leitura':
-                request.state.tribo_book_write=True
+            workspace_actions={'/api/apps/service-workspace.files/pacotes/leitura':'pacotes/leitura',
+                               '/api/apps/service-workspace.files/relatorios/abertura':'relatorios/abertura'}
+            if request.method=='POST' and path in workspace_actions:
+                request.state.tribo_workspace_action=workspace_actions[path]
             elif allowed and path.startswith(prefix) and re.fullmatch(allowed,path[len(prefix):]):
                 request.state.tribo_music_write=True
             else:

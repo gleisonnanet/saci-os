@@ -170,12 +170,70 @@ DEFAULT_ICONS={'epub':'ebook','pdf':'pdf','txt':'text','csv':'csv','svg':'vector
                'glb':'3d-model','obj':'3d-model','blend':'3d-model'}
 
 
+MIME_NAME = re.compile(r'[a-z0-9][a-z0-9!#$&^_.+-]{0,63}/[a-z0-9][a-z0-9!#$&^_.+-]{0,63}')
+EXTENSION = re.compile(r'[a-z0-9][a-z0-9_+-]{0,23}')
+MIME_GROUPS = {'audio':'audio', 'video':'video', 'image':'image', 'model':'model'}
+
+
+def effective_file_types(preferences):
+    definitions = {mime: (group, extensions.split()) for mime, (group, extensions) in FILE_TYPES.items()}
+    used = {extension for _, extensions in definitions.values() for extension in extensions}
+    custom = preferences.get('customTypes')
+    if not isinstance(custom, dict):
+        return definitions
+    for mime, extensions in custom.items():
+        if (mime not in definitions and MIME_NAME.fullmatch(mime)
+                and isinstance(extensions, list) and 0 < len(extensions) <= 12
+                and all(isinstance(ext, str) and EXTENSION.fullmatch(ext) and ext not in used for ext in extensions)):
+            group = MIME_GROUPS.get(mime.split('/', 1)[0], 'document')
+            definitions[mime] = (group, list(dict.fromkeys(extensions)))
+            used.update(extensions)
+    return definitions
+
+
+def supports_mime(manifest, mime):
+    offered = manifest.get('mimeTypes')
+    return isinstance(offered, list) and (mime in offered or mime.split('/', 1)[0]+'/*' in offered)
+
+
+def change_file_type(model, state, key, action, extensions):
+    mime = key.strip().lower()
+    prefs = state.setdefault('associations', {})
+    custom = prefs.setdefault('customTypes', {})
+    if action == 'remove':
+        if mime in FILE_TYPES:
+            raise HTTPException(409, 'Este tipo MIME faz parte do sistema.')
+        if mime not in custom:
+            raise HTTPException(404, 'Tipo MIME personalizado não encontrado.')
+        del custom[mime]
+        for group in ('defaults', 'icons'):
+            prefs.get(group, {}).pop(mime, None)
+        return
+    if action != 'add' or not MIME_NAME.fullmatch(mime):
+        raise HTTPException(422, 'Informe um tipo MIME no formato tipo/subtipo.')
+    if mime in model['types'] or mime in custom:
+        raise HTTPException(409, 'Este tipo MIME já existe.')
+    if not isinstance(extensions, list) or not 0 < len(extensions) <= 12 or not all(isinstance(item,str) for item in extensions):
+        raise HTTPException(422, 'Informe de uma a doze extensões de arquivo.')
+    extensions = list(dict.fromkeys(item.strip().lower().lstrip('.') for item in extensions))
+    if not all(EXTENSION.fullmatch(ext) for ext in extensions):
+        raise HTTPException(422, 'Extensão inválida.')
+    reserved = {ext for item in model['types'].values() for ext in item['extensions']}
+    duplicate = sorted(set(extensions) & reserved)
+    if duplicate:
+        raise HTTPException(409, 'Extensão já cadastrada: ' + ', '.join('.'+ext for ext in duplicate))
+    if len(custom) >= 256:
+        raise HTTPException(409, 'Limite de tipos MIME personalizados atingido.')
+    custom[mime] = extensions
+
+
 def file_handlers():
     from tribo_controls import config,lock as profile_lock
     icons=sorted(p.stem for p in (UI/'app/paje/icons/system/mimetypes').glob('mime-*.svg')
                  if re.fullmatch('mime-[a-z0-9-]+',p.stem))
     with profile_lock:
         preferences=config().get('associations',{})
+    definitions=effective_file_types(preferences)
     apps=[]
     if os.access('/usr/local/bin/firefox',os.X_OK) or os.access('/usr/local/lib/firefox/firefox',os.X_OK):
         apps.append(dict(id='externo-firefox',name='Firefox',types=['browser']))
@@ -187,18 +245,15 @@ def file_handlers():
             manifest=json.loads((directory/'tribo.json').read_text())
             if receipt['publicador']!='tribo-os' or registry.mount_name(receipt)!=directory.name or manifest['id']!=receipt['id']:
                 continue
-            offered=manifest.get('mimeTypes',[])
-            if not isinstance(offered,list):
-                continue
-            accepted=[mime for mime in FILE_TYPES if mime in offered or mime.split('/')[0]+'/*' in offered]
+            accepted=[mime for mime in definitions if supports_mime(manifest, mime)]
             if accepted:
                 apps.append(dict(id=directory.name,name=manifest['nome'],types=accepted))
         except (OSError,ValueError,KeyError,TypeError):
             continue
     types={}
-    for mime,(group,ext) in FILE_TYPES.items():
-        icon='mime-'+DEFAULT_ICONS.get(ext.split()[0],group)
-        types[mime]=dict(group=group,extensions=ext.split(),icon=icon)
+    for mime,(group,extensions) in definitions.items():
+        icon='mime-'+DEFAULT_ICONS.get(extensions[0],group)
+        types[mime]=dict(group=group,extensions=extensions,icon=icon,custom=mime not in FILE_TYPES)
     choices={key:[a['id'] for a in apps if key in a['types']] for key in ['browser',*types]}
     preferred_reader = registry.POLICY['owners'].get('reading.epub')
     epub_choices = choices['application/epub+zip']
@@ -224,6 +279,22 @@ def associations(request:Request):
     return file_handlers()
 
 
+@router.get('/compatibilidade')
+def compatible_apps(request: Request, nome: str = ''):
+    if not getattr(request.state,'tribo_compatibility',False):
+        check_local(request)
+    if not nome or len(nome)>255 or '/' in nome or '\\' in nome:
+        raise HTTPException(400, 'Informe o nome de um arquivo.')
+    extension=Path(nome).suffix.lower().removeprefix('.')
+    mime=next((kind for kind, item in file_handlers()['types'].items() if extension in item['extensions']),None)
+    apps=[]
+    if mime:
+        for ident,item in git_catalog.entries(INSTALLED).items():
+            if valid(ident) and supports_mime(item,mime):
+                apps.append({'id':ident,'nome':item.get('nome') or ident})
+    return {'mime':mime,'apps':sorted(apps,key=lambda app:app['nome'].casefold())}
+
+
 @router.post('/associacoes')
 def associate(request:Request, change:dict):
     from tribo_controls import config,save,lock as profile_lock
@@ -234,6 +305,11 @@ def associate(request:Request, change:dict):
         kind,key,value=(change.get(k) for k in ('kind','key','value'))
         if not all(isinstance(v,str) for v in (kind,key,value)):
             raise HTTPException(422,'invalid_association')
+        if kind=='type':
+            state=config()
+            change_file_type(model,state,key,value,change.get('extensions'))
+            save(state)
+            return file_handlers()
         if kind=='icons' and key in model['types']:
             options=model['icons']
         elif kind=='defaults' and key in model['choices']:

@@ -41,6 +41,7 @@ async def session_boundary(request, call_next):
     app_api = (
         path == '/api/volumes'
         or path.startswith(('/api/apps/','/api/leitor/'))
+        or path == '/api/loja/apps/compatibilidade'
         or path.startswith('/api/paje/app-services')
         or path.startswith('/api/nvidia-smi/')
     )
