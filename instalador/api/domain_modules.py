@@ -248,6 +248,10 @@ async def dispatch(ident: str, path: str, request: Request):
 async def dispatch_worker(ident: str, path: str, request: Request):
     if ident.startswith('service-'):
         ident=provider(ident[8:])
+    if account_module(ident) and path.startswith('gravacao/'):
+        if (request.url.scheme != 'http' or request.url.netloc != '127.0.0.1:8000'
+                or not request.client or request.client.host != '127.0.0.1'):
+            raise HTTPException(403, 'A gravação está disponível na sessão gráfica local.')
     remote_music = getattr(request.state,'tribo_music_write',False) and ident==provider('media.music')
     remote_text = (getattr(request.state,'tribo_text_write',False) and account_module(ident)
                    and path=='edit' and request.method=='POST')
