@@ -14,7 +14,7 @@ import domain_modules
 
 peers = {}
 kiosk = {}
-ALLOWED = {'workspace.files','storage.manager','system.diagnostics','audio.library','video.player','text.editor','development.code'}
+ALLOWED = {'workspace.files','storage.manager','system.diagnostics','audio.library','video.player','text.editor','development.code','reading.epub'}
 READ = re.compile(r'(service-workspace\.files/(home|pastas|git-history|item|media|conteudo|analysis|volumes|remotos|seletor(?:/arquivo)?)|service-media\.music/musica/(perfil|faixas|detalhes|audio|capa|playlists|criacoes(?:/[0-9a-f-]{36})?)|service-storage\.manager/(inventory|analysis/[\w.-]+|cleanup)|service-system\.diagnostics/diagnostico)')
 
 def available(ident):
@@ -31,6 +31,9 @@ def available(ident):
         return False
 
 def attach(app, identity, cookie, sessions):
+    from tribo_leitor import router as reader
+    app.include_router(reader)
+
     @app.websocket('/api/tribo/windows')
     async def windows(ws:WebSocket):
         local=ws.url.scheme=='ws'
@@ -140,7 +143,8 @@ def attach(app, identity, cookie, sessions):
 
     @app.middleware('http')
     async def app_origin(request:Request,call_next):
-        if request.url.path.startswith('/api/caderno/'):
+        reading = request.url.path.startswith('/api/leitor/')
+        if reading or request.url.path.startswith('/api/caderno/'):
             from tribo_caderno import proxy
             if request.scope['server'][1]==8000:
                 if request.url.netloc!='127.0.0.1:8000' or not request.client or request.client.host!='127.0.0.1':
@@ -158,6 +162,29 @@ def attach(app, identity, cookie, sessions):
             else:
                 return Response(status_code=403)
             if not name or not stamp or not valid():return Response(status_code=401)
+            if reading:
+                owner = webapps.registry.POLICY['owners'].get('reading.epub')
+                if not owner or not available(owner):return Response(status_code=403)
+                origin = request.headers.get('origin')
+                app_origin = ('http://127.0.0.1:8001' if request.scope['server'][1] == 8000
+                              else 'https://'+request.url.netloc)
+                if origin not in (None, app_origin):return Response(status_code=403)
+                if request.method not in ('GET','HEAD') and origin != app_origin:
+                    return Response(status_code=403)
+                if request.method == 'POST':
+                    if request.headers.get('content-type','').split(';')[0] != 'application/json':
+                        return Response(status_code=415)
+                    try:
+                        if not 0 <= int(request.headers.get('content-length','-1')) <= 16384:
+                            return Response(status_code=413)
+                    except ValueError:return Response(status_code=400)
+                request.state.tribo_reader_account = name
+                response = await call_next(request)
+                response.headers['Cache-Control'] = 'private, no-store'
+                if origin == 'http://127.0.0.1:8001':
+                    response.headers['Access-Control-Allow-Origin'] = origin
+                    response.headers['Access-Control-Allow-Credentials'] = 'true'
+                return response
             if not available(webapps.registry.POLICY['owners']['text.editor']):return Response(status_code=403)
             return await proxy(request,name,stamp,valid)
         if request.scope['server'][1]!=8446:return await call_next(request)

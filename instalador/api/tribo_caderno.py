@@ -1,5 +1,6 @@
 """Private, session-gated SilverBullet space. Never relay a browser cookie."""
-import asyncio, json, re
+import asyncio, json, os, pwd, re, sqlite3
+from contextlib import closing
 from pathlib import Path
 from urllib.parse import quote
 import httpx
@@ -12,6 +13,22 @@ CONFIG=Path('/var/db/tribo-caderno.json')
 lock=asyncio.Lock()
 client=None
 ticket=None
+
+def preferences(user, data=None):
+    uid = pwd.getpwnam(user).pw_uid
+    directory = Path('/var/db/tribo-texto')
+    directory.mkdir(mode=0o700, exist_ok=True)
+    path = directory / f'{uid}.sqlite3'
+    fd = os.open(path, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+    os.close(fd)
+    with closing(sqlite3.connect(path, timeout=5)) as db, db:
+        db.execute('CREATE TABLE IF NOT EXISTS preferences (id INTEGER PRIMARY KEY CHECK (id=1), '
+                   'font INTEGER NOT NULL, files INTEGER NOT NULL)')
+        if data is not None:
+            db.execute('INSERT OR REPLACE INTO preferences VALUES (1, ?, ?)', (data['font'], data['files']))
+        row = db.execute('SELECT font, files FROM preferences WHERE id=1').fetchone()
+        return {'font': row[0], 'files': bool(row[1])} if row else {'font': 16, 'files': True}
+
 
 async def proxy(request,user,stamp,valid):
     global client,ticket
@@ -36,6 +53,26 @@ async def proxy(request,user,stamp,valid):
     if request.headers.get('sec-fetch-site','same-origin') not in ('same-origin','none'):
         return Response(status_code=403)
     if request.headers.get('sec-fetch-dest')=='serviceworker':return Response(status_code=403)
+    if path=='.tribo/preferencias':
+        data=None
+        if request.method=='POST':
+            if request.headers.get('content-type','').split(';')[0]!='application/json':
+                return Response(status_code=415)
+            try:
+                raw=bytearray()
+                async for block in request.stream():
+                    raw.extend(block)
+                    if len(raw)>1024:return Response(status_code=413)
+                data=json.loads(raw)
+                if (not isinstance(data,dict) or type(data.get('font')) is not int
+                        or not 12<=data['font']<=32 or type(data.get('files')) is not bool):
+                    return Response(status_code=422)
+            except ValueError:return Response(status_code=400)
+        elif request.method!='GET':
+            return Response(status_code=405)
+        result=await asyncio.to_thread(preferences,user,data)
+        if not valid():return Response(status_code=401)
+        return Response(json.dumps(result),media_type='application/json',headers={'Cache-Control':'private, no-store'})
     if path=='.tribo/etiquetas/notas':
         import domain_modules
         if request.method!='GET':return Response(status_code=405)

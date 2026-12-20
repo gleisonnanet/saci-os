@@ -38,7 +38,7 @@ async def session_boundary(request, call_next):
             return JSONResponse({'detail':'guest_network_only'},status_code=403)
     app_api = (
         path == '/api/volumes'
-        or path.startswith('/api/apps/')
+        or path.startswith(('/api/apps/','/api/leitor/'))
         or path.startswith('/api/paje/app-services')
     )
     origin_hdr = request.headers.get('origin')
