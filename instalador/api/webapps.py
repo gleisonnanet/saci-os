@@ -161,13 +161,14 @@ FILE_TYPES = {
     'image/webp': ('image','webp'), 'image/gif': ('image','gif'),
     'image/svg+xml': ('image','svg'), 'image/avif': ('image','avif'),
     'application/pdf': ('document','pdf'), 'text/plain': ('document','txt'),
+    'application/epub+zip': ('document','epub'),
     'text/markdown': ('document','md markdown'), 'text/csv': ('document','csv'),
     'application/vnd.oasis.opendocument.text': ('document','odt'),
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ('document','docx'),
     'model/gltf+json': ('model','gltf'), 'model/gltf-binary': ('model','glb'),
     'model/obj': ('model','obj'), 'application/x-blender': ('model','blend'),
 }
-DEFAULT_ICONS={'pdf':'pdf','txt':'text','csv':'csv','svg':'vector','gltf':'3d-model',
+DEFAULT_ICONS={'epub':'ebook','pdf':'pdf','txt':'text','csv':'csv','svg':'vector','gltf':'3d-model',
                'glb':'3d-model','obj':'3d-model','blend':'3d-model'}
 
 
