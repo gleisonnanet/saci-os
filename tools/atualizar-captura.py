@@ -99,7 +99,7 @@ def apply(folder, verify):
         print('O módulo de captura já está nesta versão.')
         return
     if verify:
-        print('Instalação compatível. A verificação não alterou arquivos.')
+        print('Instalação compatível. A verificação não alterou o Firefox.')
         return
     trusted_directory(BACKUPS)
     backup = Path(mkdtemp(prefix='tribo-capture-', dir=BACKUPS))
@@ -139,9 +139,10 @@ def restore(backup):
         current, _ = read(BASE / name)
         if digest(data) != entry['old'] or digest(current) not in (entry['old'], entry['new']):
             raise ValueError(f'{name} mudou depois da atualização. A restauração foi interrompida.')
-        if entry['mode'] not in (0o444, 0o600, 0o640, 0o644, 0o660):
+        mode = entry['mode']
+        if not isinstance(mode, int) or not 0 <= mode <= 0o777 or mode & 0o022:
             raise ValueError('Permissões do backup inválidas.')
-        previous[name] = (data, entry['mode'])
+        previous[name] = (data, mode)
     for name in PATHS:
         data, mode = previous[name]
         atomic(BASE / name, data, mode)
