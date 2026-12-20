@@ -23,10 +23,10 @@ def fold(value):
 
 
 def book_path(value):
-    if not value.lower().endswith('.epub') or len(value) > 2048 or len(value) < 6 or any(
+    if not value.startswith('Books/') or not value.lower().endswith('.epub') or len(value.split('/')) < 3 or len(value) > 2048 or any(
         not part or part.startswith(('.', '@')) or re.search(r'[\\\x00-\x1f]', part) for part in value.split('/')
     ):
-        raise HTTPException(400, 'Selecione um EPUB do Workspace.')
+        raise HTTPException(400, 'Selecione um EPUB organizado na biblioteca Livros.')
     return value
 
 
