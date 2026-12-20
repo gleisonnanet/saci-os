@@ -7,7 +7,6 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import shutil
 import stat
 import subprocess
 import sys
@@ -166,7 +165,7 @@ def main():
     mode.add_argument('--aplicar', action='store_true')
     mode.add_argument('--restaurar', type=Path, metavar='BACKUP')
     args = parser.parse_args()
-    if sys.platform != 'freebsd' or os.geteuid() != 0:
+    if not sys.platform.startswith('freebsd') or os.geteuid() != 0:
         parser.error('Execute no Tribo OS instalado, com sudo.')
     os.umask(0o077)
     try:
@@ -181,7 +180,7 @@ def main():
 
 PATCHES = {'instalador/api/domain_modules.py': 'diff --git a/instalador/api/domain_modules.py '
                                      'b/instalador/api/domain_modules.py\n'
-                                     'index 02187e6..58ce533 100644\n'
+                                     'index 02187e6..f3e679c 100644\n'
                                      '--- a/instalador/api/domain_modules.py\n'
                                      '+++ b/instalador/api/domain_modules.py\n'
                                      '@@ -225,7 +225,9 @@ async def dispatch_worker(ident: str, '
@@ -195,13 +194,13 @@ PATCHES = {'instalador/api/domain_modules.py': 'diff --git a/instalador/api/doma
                                      "request.method=='POST')\n"
                                      '-    remote_write = remote_music or remote_text or remote_code '
                                      'or remote_labels\n'
-                                     '+    remote_book = '
-                                     "(getattr(request.state,'tribo_book_write',False) and "
-                                     'account_module(ident)\n'
-                                     "+                   and path=='pacotes/leitura' and "
-                                     "request.method=='POST')\n"
+                                     '+    remote_workspace_action = (path in '
+                                     "('pacotes/leitura','relatorios/abertura') and "
+                                     "request.method=='POST'\n"
+                                     '+                               and account_module(ident) and '
+                                     "getattr(request.state,'tribo_workspace_action',None)==path)\n"
                                      '+    remote_write = remote_music or remote_text or remote_code '
-                                     'or remote_labels or remote_book\n'
+                                     'or remote_labels or remote_workspace_action\n'
                                      '     remote_read = '
                                      "getattr(request.state,'tribo_app_read',False) and "
                                      "request.method in ('GET','HEAD')\n"
@@ -211,16 +210,17 @@ PATCHES = {'instalador/api/domain_modules.py': 'diff --git a/instalador/api/doma
                                      "str(request.base_url).rstrip('/')):\n"
                                      '         raise HTTPException(403)\n',
  'instalador/api/main.py': 'diff --git a/instalador/api/main.py b/instalador/api/main.py\n'
-                           'index 0210e9e..6d93ed9 100644\n'
+                           'index 0210e9e..6ed4139 100644\n'
                            '--- a/instalador/api/main.py\n'
                            '+++ b/instalador/api/main.py\n'
-                           '@@ -40,7 +40,7 @@ async def session_boundary(request, call_next):\n'
+                           '@@ -40,7 +40,8 @@ async def session_boundary(request, call_next):\n'
                            '             return '
                            "JSONResponse({'detail':'guest_network_only'},status_code=403)\n"
                            '     app_api = (\n'
                            "         path == '/api/volumes'\n"
                            "-        or path.startswith('/api/apps/')\n"
                            "+        or path.startswith(('/api/apps/','/api/leitor/'))\n"
+                           "+        or path == '/api/loja/apps/compatibilidade'\n"
                            "         or path.startswith('/api/paje/app-services')\n"
                            "         or path.startswith('/api/nvidia-smi/')\n"
                            '     )\n',
@@ -569,7 +569,7 @@ PATCHES = {'instalador/api/domain_modules.py': 'diff --git a/instalador/api/doma
                                    "+    return {'ok': True}\n",
  'instalador/api/tribo_windows.py': 'diff --git a/instalador/api/tribo_windows.py '
                                     'b/instalador/api/tribo_windows.py\n'
-                                    'index 23888db..fa9085f 100644\n'
+                                    'index 23888db..62813ad 100644\n'
                                     '--- a/instalador/api/tribo_windows.py\n'
                                     '+++ b/instalador/api/tribo_windows.py\n'
                                     '@@ -14,7 +14,7 @@ import domain_modules\n'
@@ -655,7 +655,24 @@ PATCHES = {'instalador/api/domain_modules.py': 'diff --git a/instalador/api/doma
                                     '             return await proxy(request,name,stamp,valid)\n'
                                     "         if request.scope['server'][1]!=8446:return await "
                                     'call_next(request)\n'
-                                    '@@ -178,11 +205,15 @@ def attach(app, identity, cookie, '
+                                    '@@ -170,6 +197,11 @@ def attach(app, identity, cookie, '
+                                    'sessions):\n'
+                                    '         path=request.url.path\n'
+                                    "         origin=request.headers.get('origin')\n"
+                                    '         if origin and '
+                                    "origin!='https://'+request.url.netloc:return "
+                                    'Response(status_code=403)\n'
+                                    "+        if path=='/api/loja/apps/compatibilidade' and "
+                                    "request.method=='GET':\n"
+                                    '+            request.state.tribo_compatibility=True\n'
+                                    '+            response=await call_next(request)\n'
+                                    "+            response.headers['Cache-Control']='private, "
+                                    "no-store'\n"
+                                    '+            return response\n'
+                                    "         writing=request.method not in ('GET','HEAD')\n"
+                                    '         if writing:\n'
+                                    '             allowed={\n'
+                                    '@@ -178,11 +210,17 @@ def attach(app, identity, cookie, '
                                     'sessions):\n'
                                     "                 'DELETE':r'playlists/[0-9]+',\n"
                                     '             }.get(request.method)\n'
@@ -668,9 +685,14 @@ PATCHES = {'instalador/api/domain_modules.py': 'diff --git a/instalador/api/doma
                                     "request.headers.get('content-type','').split(';')[0]!='application/json'):\n"
                                     '                 return Response(status_code=403)\n'
                                     '-            request.state.tribo_music_write=True\n'
-                                    "+            if request.method=='POST' and "
-                                    "path=='/api/apps/service-workspace.files/pacotes/leitura':\n"
-                                    '+                request.state.tribo_book_write=True\n'
+                                    '+            '
+                                    "workspace_actions={'/api/apps/service-workspace.files/pacotes/leitura':'pacotes/leitura',\n"
+                                    '+                               '
+                                    "'/api/apps/service-workspace.files/relatorios/abertura':'relatorios/abertura'}\n"
+                                    "+            if request.method=='POST' and path in "
+                                    'workspace_actions:\n'
+                                    '+                '
+                                    'request.state.tribo_workspace_action=workspace_actions[path]\n'
                                     '+            elif allowed and path.startswith(prefix) and '
                                     're.fullmatch(allowed,path[len(prefix):]):\n'
                                     '+                request.state.tribo_music_write=True\n'
@@ -680,10 +702,10 @@ PATCHES = {'instalador/api/domain_modules.py': 'diff --git a/instalador/api/doma
                                     "             if path.startswith('/api/'):\n"
                                     '                 request.state.tribo_app_read=True\n',
  'instalador/api/webapps.py': 'diff --git a/instalador/api/webapps.py b/instalador/api/webapps.py\n'
-                              'index c5554f6..20d8653 100644\n'
+                              'index c5554f6..444d68e 100644\n'
                               '--- a/instalador/api/webapps.py\n'
                               '+++ b/instalador/api/webapps.py\n'
-                              '@@ -159,13 +159,14 @@ FILE_TYPES = {\n'
+                              '@@ -159,22 +159,81 @@ FILE_TYPES = {\n'
                               "     'image/webp': ('image','webp'), 'image/gif': ('image','gif'),\n"
                               "     'image/svg+xml': ('image','svg'), 'image/avif': "
                               "('image','avif'),\n"
@@ -707,10 +729,124 @@ PATCHES = {'instalador/api/domain_modules.py': 'diff --git a/instalador/api/doma
                               "'glb':'3d-model','obj':'3d-model','blend':'3d-model'}\n"
                               ' \n'
                               ' \n'
-                              '@@ -199,13 +200,19 @@ def file_handlers():\n'
-                              "         icon='mime-'+DEFAULT_ICONS.get(ext.split()[0],group)\n"
+                              '+MIME_NAME = '
+                              "re.compile(r'[a-z0-9][a-z0-9!#$&^_.+-]{0,63}/[a-z0-9][a-z0-9!#$&^_.+-]{0,63}')\n"
+                              "+EXTENSION = re.compile(r'[a-z0-9][a-z0-9_+-]{0,23}')\n"
+                              "+MIME_GROUPS = {'audio':'audio', 'video':'video', 'image':'image', "
+                              "'model':'model'}\n"
+                              '+\n'
+                              '+\n'
+                              '+def effective_file_types(preferences):\n'
+                              '+    definitions = {mime: (group, extensions.split()) for mime, '
+                              '(group, extensions) in FILE_TYPES.items()}\n'
+                              '+    used = {extension for _, extensions in definitions.values() for '
+                              'extension in extensions}\n'
+                              "+    custom = preferences.get('customTypes')\n"
+                              '+    if not isinstance(custom, dict):\n'
+                              '+        return definitions\n'
+                              '+    for mime, extensions in custom.items():\n'
+                              '+        if (mime not in definitions and MIME_NAME.fullmatch(mime)\n'
+                              '+                and isinstance(extensions, list) and 0 < '
+                              'len(extensions) <= 12\n'
+                              '+                and all(isinstance(ext, str) and '
+                              'EXTENSION.fullmatch(ext) and ext not in used for ext in '
+                              'extensions)):\n'
+                              "+            group = MIME_GROUPS.get(mime.split('/', 1)[0], "
+                              "'document')\n"
+                              '+            definitions[mime] = (group, '
+                              'list(dict.fromkeys(extensions)))\n'
+                              '+            used.update(extensions)\n'
+                              '+    return definitions\n'
+                              '+\n'
+                              '+\n'
+                              '+def supports_mime(manifest, mime):\n'
+                              "+    offered = manifest.get('mimeTypes')\n"
+                              '+    return isinstance(offered, list) and (mime in offered or '
+                              "mime.split('/', 1)[0]+'/*' in offered)\n"
+                              '+\n'
+                              '+\n'
+                              '+def change_file_type(model, state, key, action, extensions):\n'
+                              '+    mime = key.strip().lower()\n'
+                              "+    prefs = state.setdefault('associations', {})\n"
+                              "+    custom = prefs.setdefault('customTypes', {})\n"
+                              "+    if action == 'remove':\n"
+                              '+        if mime in FILE_TYPES:\n'
+                              "+            raise HTTPException(409, 'Este tipo MIME faz parte do "
+                              "sistema.')\n"
+                              '+        if mime not in custom:\n'
+                              "+            raise HTTPException(404, 'Tipo MIME personalizado não "
+                              "encontrado.')\n"
+                              '+        del custom[mime]\n'
+                              "+        for group in ('defaults', 'icons'):\n"
+                              '+            prefs.get(group, {}).pop(mime, None)\n'
+                              '+        return\n'
+                              "+    if action != 'add' or not MIME_NAME.fullmatch(mime):\n"
+                              "+        raise HTTPException(422, 'Informe um tipo MIME no formato "
+                              "tipo/subtipo.')\n"
+                              "+    if mime in model['types'] or mime in custom:\n"
+                              "+        raise HTTPException(409, 'Este tipo MIME já existe.')\n"
+                              '+    if not isinstance(extensions, list) or not 0 < len(extensions) '
+                              '<= 12 or not all(isinstance(item,str) for item in extensions):\n'
+                              "+        raise HTTPException(422, 'Informe de uma a doze extensões de "
+                              "arquivo.')\n"
+                              "+    extensions = list(dict.fromkeys(item.strip().lower().lstrip('.') "
+                              'for item in extensions))\n'
+                              '+    if not all(EXTENSION.fullmatch(ext) for ext in extensions):\n'
+                              "+        raise HTTPException(422, 'Extensão inválida.')\n"
+                              "+    reserved = {ext for item in model['types'].values() for ext in "
+                              "item['extensions']}\n"
+                              '+    duplicate = sorted(set(extensions) & reserved)\n'
+                              '+    if duplicate:\n'
+                              "+        raise HTTPException(409, 'Extensão já cadastrada: ' + ', "
+                              "'.join('.'+ext for ext in duplicate))\n"
+                              '+    if len(custom) >= 256:\n'
+                              "+        raise HTTPException(409, 'Limite de tipos MIME "
+                              "personalizados atingido.')\n"
+                              '+    custom[mime] = extensions\n'
+                              '+\n'
+                              '+\n'
+                              ' def file_handlers():\n'
+                              '     from tribo_controls import config,lock as profile_lock\n'
+                              '     icons=sorted(p.stem for p in '
+                              "(UI/'app/paje/icons/system/mimetypes').glob('mime-*.svg')\n"
+                              "                  if re.fullmatch('mime-[a-z0-9-]+',p.stem))\n"
+                              '     with profile_lock:\n'
+                              "         preferences=config().get('associations',{})\n"
+                              '+    definitions=effective_file_types(preferences)\n'
+                              '     apps=[]\n'
+                              "     if os.access('/usr/local/bin/firefox',os.X_OK) or "
+                              "os.access('/usr/local/lib/firefox/firefox',os.X_OK):\n"
                               '         '
+                              "apps.append(dict(id='externo-firefox',name='Firefox',types=['browser']))\n"
+                              '@@ -186,26 +245,29 @@ def file_handlers():\n'
+                              '             '
+                              "manifest=json.loads((directory/'tribo.json').read_text())\n"
+                              "             if receipt['publicador']!='tribo-os' or "
+                              'registry.mount_name(receipt)!=directory.name or '
+                              "manifest['id']!=receipt['id']:\n"
+                              '                 continue\n'
+                              "-            offered=manifest.get('mimeTypes',[])\n"
+                              '-            if not isinstance(offered,list):\n'
+                              '-                continue\n'
+                              '-            accepted=[mime for mime in FILE_TYPES if mime in offered '
+                              "or mime.split('/')[0]+'/*' in offered]\n"
+                              '+            accepted=[mime for mime in definitions if '
+                              'supports_mime(manifest, mime)]\n'
+                              '             if accepted:\n'
+                              '                 '
+                              "apps.append(dict(id=directory.name,name=manifest['nome'],types=accepted))\n"
+                              '         except (OSError,ValueError,KeyError,TypeError):\n'
+                              '             continue\n'
+                              '     types={}\n'
+                              '-    for mime,(group,ext) in FILE_TYPES.items():\n'
+                              "-        icon='mime-'+DEFAULT_ICONS.get(ext.split()[0],group)\n"
+                              '-        '
                               'types[mime]=dict(group=group,extensions=ext.split(),icon=icon)\n'
+                              '+    for mime,(group,extensions) in definitions.items():\n'
+                              "+        icon='mime-'+DEFAULT_ICONS.get(extensions[0],group)\n"
+                              '+        '
+                              'types[mime]=dict(group=group,extensions=extensions,icon=icon,custom=mime '
+                              'not in FILE_TYPES)\n'
                               "     choices={key:[a['id'] for a in apps if key in a['types']] for "
                               "key in ['browser',*types]}\n"
                               '+    preferred_reader = '
@@ -737,7 +873,48 @@ PATCHES = {'instalador/api/domain_modules.py': 'diff --git a/instalador/api/doma
                               'next(iter(options),None)\n'
                               "         item['icon']=overrides.get(mime,item['icon'])\n"
                               '     return '
-                              'dict(apps=apps,types=types,icons=icons,choices=choices,defaults=defaults,overrides=overrides)\n',
+                              'dict(apps=apps,types=types,icons=icons,choices=choices,defaults=defaults,overrides=overrides)\n'
+                              '@@ -217,6 +279,22 @@ def associations(request:Request):\n'
+                              '     return file_handlers()\n'
+                              ' \n'
+                              ' \n'
+                              "+@router.get('/compatibilidade')\n"
+                              "+def compatible_apps(request: Request, nome: str = ''):\n"
+                              "+    if not getattr(request.state,'tribo_compatibility',False):\n"
+                              '+        check_local(request)\n'
+                              "+    if not nome or len(nome)>255 or '/' in nome or '\\\\' in nome:\n"
+                              "+        raise HTTPException(400, 'Informe o nome de um arquivo.')\n"
+                              "+    extension=Path(nome).suffix.lower().removeprefix('.')\n"
+                              '+    mime=next((kind for kind, item in '
+                              "file_handlers()['types'].items() if extension in "
+                              "item['extensions']),None)\n"
+                              '+    apps=[]\n'
+                              '+    if mime:\n'
+                              '+        for ident,item in git_catalog.entries(INSTALLED).items():\n'
+                              '+            if valid(ident) and supports_mime(item,mime):\n'
+                              "+                apps.append({'id':ident,'nome':item.get('nome') or "
+                              'ident})\n'
+                              "+    return {'mime':mime,'apps':sorted(apps,key=lambda "
+                              "app:app['nome'].casefold())}\n"
+                              '+\n'
+                              '+\n'
+                              " @router.post('/associacoes')\n"
+                              ' def associate(request:Request, change:dict):\n'
+                              '     from tribo_controls import config,save,lock as profile_lock\n'
+                              '@@ -227,6 +305,11 @@ def associate(request:Request, change:dict):\n'
+                              '         kind,key,value=(change.get(k) for k in '
+                              "('kind','key','value'))\n"
+                              '         if not all(isinstance(v,str) for v in (kind,key,value)):\n'
+                              "             raise HTTPException(422,'invalid_association')\n"
+                              "+        if kind=='type':\n"
+                              '+            state=config()\n'
+                              '+            '
+                              "change_file_type(model,state,key,value,change.get('extensions'))\n"
+                              '+            save(state)\n'
+                              '+            return file_handlers()\n'
+                              "         if kind=='icons' and key in model['types']:\n"
+                              "             options=model['icons']\n"
+                              "         elif kind=='defaults' and key in model['choices']:\n",
  'web/paje-ui/js/core/WorkspacePicker.js': 'diff --git a/web/paje-ui/js/core/WorkspacePicker.js '
                                            'b/web/paje-ui/js/core/WorkspacePicker.js\n'
                                            'index d5e0dcd..92d644e 100644\n'
@@ -767,13 +944,13 @@ PATCHES = {'instalador/api/domain_modules.py': 'diff --git a/instalador/api/doma
                                            "pick({accept='',multiple=false,pathsOnly=false}={}) {\n"
                                            "     const host=document.createElement('div')\n"}
 
-RELEASE_DIGESTS = {'instalador/api/domain_modules.py': 'd81d3c150b191a7aa45fe682e2cef8c12e0c9468066004bfced3ea6e1b3c9f97',
- 'instalador/api/main.py': 'add7625c918b9e4b00a46f5c3181ea380c0d1b4495052230f1fad0e241d03cff',
+RELEASE_DIGESTS = {'instalador/api/domain_modules.py': 'd0fd0fe1d90ba06d95c9d24b546c565e20b56daec5cf8e3f17eb080166922f98',
+ 'instalador/api/main.py': '2b7e37cdc1dfd64e1c124d0f0b8505edb22eda6d7ad2d2e56e0180fb6f1276a6',
  'instalador/api/tribo-policy.json': '10a1204e5f65ffa737917f34adbfda69a334d0480d1babff10d0d7a6721a9241',
  'instalador/api/tribo_caderno.py': 'fa1de5c8d78ff71af0a613a423e0ccb7ac9073c42f2c4075811a246799df882b',
  'instalador/api/tribo_leitor.py': '6a6b7b515bca646ace1853919d38a6a9d8884dfd9cd7d3041f921287f8aafa88',
- 'instalador/api/tribo_windows.py': '8e7f587647703c1fd31113b503de04d35ccfcfd4399e33db47d24dfd0484a155',
- 'instalador/api/webapps.py': 'ec127db18cb9fae010edee05ac91da37e15f9c8958070cd45a61a0b3765826c6',
+ 'instalador/api/tribo_windows.py': 'f732635b465fb4b590c75d17ffe33c1c88f6ad1fd23332189bc566c192ce2d96',
+ 'instalador/api/webapps.py': '618ef2ed805b08abbc858e20eb699fa28b57ed3afd5f3892f79db8abf23a0b26',
  'web/paje-ui/js/core/WorkspacePicker.js': 'b2ef288a3477a25146ae0c6209815d80b28393784f1c02e13b0a30909f33fa09'}
 
 if __name__ == '__main__':
