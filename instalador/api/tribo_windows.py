@@ -205,11 +205,15 @@ def attach(app, identity, cookie, sessions):
                 'DELETE':r'playlists/[0-9]+',
             }.get(request.method)
             prefix='/api/apps/service-media.music/musica/'
-            if (not allowed or not path.startswith(prefix) or not re.fullmatch(allowed,path[len(prefix):])
-                or origin!='https://'+request.url.netloc
+            if (origin!='https://'+request.url.netloc
                 or request.headers.get('content-type','').split(';')[0]!='application/json'):
                 return Response(status_code=403)
-            request.state.tribo_music_write=True
+            if request.method=='POST' and path=='/api/apps/service-workspace.files/pacotes/leitura':
+                request.state.tribo_book_write=True
+            elif allowed and path.startswith(prefix) and re.fullmatch(allowed,path[len(prefix):]):
+                request.state.tribo_music_write=True
+            else:
+                return Response(status_code=403)
         try:
             if path.startswith('/api/'):
                 request.state.tribo_app_read=True
