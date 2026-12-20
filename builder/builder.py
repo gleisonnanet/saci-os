@@ -192,6 +192,7 @@ def build(mode, job):
                     (INST/"sistema/tribo.service", runtime + "tribo.service"),
                     (INST/"sistema/tribo-services.sh", runtime + "tribo-services.sh"),
                     (INST/"quiosque/paje.cfg", "/usr/local/lib/firefox/paje.cfg"),
+                    (INST/"quiosque/capture", "/usr/local/lib/firefox/tribo-capture"),
                     (INST/"quiosque/paje-prefs.js", "/usr/local/lib/firefox/defaults/pref/paje-prefs.js"),
                     (INST/"grafico", runtime + "grafico"),
                     (INST/"ports.sqlite", runtime + "ports.sqlite"),

@@ -30,6 +30,11 @@ async def session_boundary(request, call_next):
         # tribo_web authenticated this request before the kiosk boundary.
         return await call_next(request)
     path = request.url.path
+    # The login stylesheet already uses these bundled public font faces.
+    bundled_fonts = {'inter', 'jetbrainsmono', 'manrope', 'outfit', 'lora', 'firacode'}
+    if request.method in ('GET', 'HEAD') and path in {
+            f'/paje-ui/fonts/{family}/regular.ttf' for family in bundled_fonts}:
+        return await call_next(request)
     if Path('/etc/saci-desktop').is_file() and Path('/var/run/tribo-session-active').exists():
         try:
             session_user = Path('/etc/saci-session-user').read_text().strip()
