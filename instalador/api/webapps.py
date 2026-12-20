@@ -200,13 +200,19 @@ def file_handlers():
         icon='mime-'+DEFAULT_ICONS.get(ext.split()[0],group)
         types[mime]=dict(group=group,extensions=ext.split(),icon=icon)
     choices={key:[a['id'] for a in apps if key in a['types']] for key in ['browser',*types]}
+    preferred_reader = registry.POLICY['owners'].get('reading.epub')
+    epub_choices = choices['application/epub+zip']
+    if preferred_reader in epub_choices:
+        epub_choices.insert(0, epub_choices.pop(epub_choices.index(preferred_reader)))
     for group in {v['group'] for v in types.values()}:
         choices[group]=[a['id'] for a in apps if any(a['id'] in choices[k] for k,v in types.items() if v['group']==group)]
     defaults={k:v for k,v in preferences.get('defaults',{}).items() if v in choices.get(k,[])}
     overrides={k:v for k,v in preferences.get('icons',{}).items() if k in types and v in icons}
     for mime,item in types.items():
         options=choices[mime]
-        handler=defaults.get(mime,defaults.get(item['group']))
+        handler=defaults.get(mime)
+        if handler is None:
+            handler=preferred_reader if mime=='application/epub+zip' and preferred_reader in options else defaults.get(item['group'])
         item['handler']=handler if handler in options else next(iter(options),None)
         item['icon']=overrides.get(mime,item['icon'])
     return dict(apps=apps,types=types,icons=icons,choices=choices,defaults=defaults,overrides=overrides)
